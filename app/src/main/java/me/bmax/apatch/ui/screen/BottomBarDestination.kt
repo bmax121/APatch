@@ -2,16 +2,16 @@ package me.bmax.apatch.ui.screen
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.ramcosta.composedestinations.generated.destinations.APModuleScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.HomeScreenDestination
@@ -32,7 +32,7 @@ enum class BottomBarDestination(
     Home(
         HomeScreenDestination,
         R.string.home,
-        Icons.Filled.Home,
+        Icons.Rounded.Home,
         Icons.Outlined.Home,
         false,
         false
@@ -40,7 +40,7 @@ enum class BottomBarDestination(
     KModule(
         KPModuleScreenDestination,
         R.string.kpm,
-        Icons.Filled.Build,
+        Icons.Rounded.Build,
         Icons.Outlined.Build,
         true,
         false
@@ -48,7 +48,7 @@ enum class BottomBarDestination(
     SuperUser(
         SuperUserScreenDestination,
         R.string.su_title,
-        Icons.Filled.Security,
+        Icons.Rounded.Security,
         Icons.Outlined.Security,
         true,
         false
@@ -56,7 +56,7 @@ enum class BottomBarDestination(
     AModule(
         APModuleScreenDestination,
         R.string.apm,
-        Icons.Filled.Apps,
+        Icons.Rounded.Apps,
         Icons.Outlined.Apps,
         false,
         true
@@ -64,7 +64,7 @@ enum class BottomBarDestination(
     Settings(
         SettingScreenDestination,
         R.string.settings,
-        Icons.Filled.Settings,
+        Icons.Rounded.Settings,
         Icons.Outlined.Settings,
         false,
         false

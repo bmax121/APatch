@@ -1,8 +1,7 @@
 package me.bmax.apatch.util.ui
 
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -13,6 +12,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
+import me.bmax.apatch.ui.theme.APatchTheme
 import java.util.regex.Pattern
 
 @Composable
@@ -24,13 +24,14 @@ fun LinkifyText(
     val layoutResult = remember {
         mutableStateOf<TextLayoutResult?>(null)
     }
+    val colors = APatchTheme.colors
     val linksList = extractUrls(text)
     val annotatedString = buildAnnotatedString {
         append(text)
         linksList.forEach {
             addStyle(
                 style = SpanStyle(
-                    color = MaterialTheme.colorScheme.primary,
+                    color = colors.accent,
                     textDecoration = TextDecoration.Underline
                 ),
                 start = it.start,
@@ -44,8 +45,9 @@ fun LinkifyText(
             )
         }
     }
-    Text(
+    BasicText(
         text = annotatedString,
+        style = APatchTheme.typography.bodyMedium.copy(color = colors.textPrimary),
         modifier = modifier.pointerInput(Unit) {
             detectTapGestures { offsetPosition ->
                 layoutResult.value?.let {

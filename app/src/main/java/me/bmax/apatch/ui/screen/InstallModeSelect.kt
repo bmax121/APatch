@@ -6,22 +6,24 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material.icons.rounded.FileOpen
+import androidx.compose.material.icons.rounded.FlashOn
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,6 +32,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -40,37 +44,49 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.bmax.apatch.R
+import me.bmax.apatch.ui.component.APCard
+import me.bmax.apatch.ui.component.APIcon
+import me.bmax.apatch.ui.component.APRadioIndicator
+import me.bmax.apatch.ui.component.APScaffold
+import me.bmax.apatch.ui.component.APText
+import me.bmax.apatch.ui.component.APTopBar
 import me.bmax.apatch.ui.component.WarningCard
 import me.bmax.apatch.ui.component.rememberConfirmDialog
+import me.bmax.apatch.ui.theme.APatchTheme
 import me.bmax.apatch.ui.viewmodel.PatchesViewModel
 import me.bmax.apatch.util.isABDevice
 import me.bmax.apatch.util.isJailbreakMode
 import me.bmax.apatch.util.rootAvailable
 
-// Hand-off channel from this screen to the Patches screen; a plain var would not
-// notify the LaunchedEffect consuming it there.
 var selectedBootImage by mutableStateOf<Uri?>(null)
 
 @Destination<RootGraph>
 @Composable
 fun InstallModeSelectScreen(navigator: DestinationsNavigator) {
-    var installMethod by remember {
-        mutableStateOf<InstallMethod?>(null)
-    }
+    var installMethod by remember { mutableStateOf<InstallMethod?>(null) }
 
-    Scaffold(topBar = {
-        TopBar(
-            onBack = dropUnlessResumed { navigator.popBackStack() },
-        )
-    }) {
-        Column(modifier = Modifier.padding(it)) {
-            SelectInstallMethod(
-                onSelected = { method ->
-                    installMethod = method
-                },
-                navigator = navigator
+    APScaffold(
+        topBar = {
+            APTopBar(
+                title = stringResource(R.string.mode_select_page_title),
+                onBack = dropUnlessResumed { navigator.popBackStack() },
             )
-
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    top = innerPadding.calculateTopPadding() + 8.dp,
+                    bottom = innerPadding.calculateBottomPadding() + 24.dp,
+                    start = 16.dp,
+                    end = 16.dp,
+                )
+        ) {
+            SelectInstallMethod(
+                onSelected = { method -> installMethod = method },
+                navigator = navigator,
+            )
         }
     }
 }
@@ -95,11 +111,18 @@ sealed class InstallMethod {
     open val summary: String? = null
 }
 
+private fun InstallMethod.icon(): ImageVector = when (this) {
+    is InstallMethod.SelectFile -> Icons.Rounded.FileOpen
+    is InstallMethod.DirectInstall -> Icons.Rounded.FlashOn
+    is InstallMethod.DirectInstallToInactiveSlot -> Icons.Rounded.SwapHoriz
+}
+
 @Composable
 private fun SelectInstallMethod(
     onSelected: (InstallMethod) -> Unit = {},
     navigator: DestinationsNavigator
 ) {
+    val colors = APatchTheme.colors
     val rootAvailable = rootAvailable()
     val isAbDevice = isABDevice()
     var jailbreakBlocked by remember { mutableStateOf(false) }
@@ -107,8 +130,7 @@ private fun SelectInstallMethod(
         jailbreakBlocked = withContext(Dispatchers.IO) { isJailbreakMode() }
     }
 
-    val radioOptions =
-        mutableListOf<InstallMethod>(InstallMethod.SelectFile())
+    val radioOptions = mutableListOf<InstallMethod>(InstallMethod.SelectFile())
     if (rootAvailable) {
         radioOptions.add(InstallMethod.DirectInstall)
         if (isAbDevice) {
@@ -142,7 +164,6 @@ private fun SelectInstallMethod(
     val onClick = { option: InstallMethod ->
         when (option) {
             is InstallMethod.SelectFile -> {
-                // Reset before selecting
                 selectedBootImage = null
                 selectImageLauncher.launch(
                     Intent(Intent.ACTION_GET_CONTENT).apply {
@@ -163,66 +184,74 @@ private fun SelectInstallMethod(
         }
     }
 
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (jailbreakBlocked) {
-            Box(Modifier.padding(12.dp)) {
-                WarningCard(
-                    message = stringResource(R.string.jailbreak_no_patch),
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                )
-            }
+            WarningCard(
+                message = stringResource(R.string.jailbreak_no_patch),
+                color = colors.warningSubtle,
+                contentColor = colors.warning,
+                borderColor = colors.warning.copy(alpha = 0.35f),
+            )
         }
         if (!rootAvailable) {
-            Box(Modifier.padding(12.dp)) {
-                WarningCard(
-                    message = stringResource(R.string.home_install_unknown_summary),
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                )
-            }
+            WarningCard(
+                message = stringResource(R.string.home_install_unknown_summary),
+                color = colors.surfaceVariant,
+                contentColor = colors.textSecondary,
+                borderColor = colors.borderStrong,
+            )
         }
         if (!jailbreakBlocked) {
             radioOptions.forEach { option ->
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        onClick(option)
-                    }) {
-                RadioButton(selected = option.javaClass == selectedOption?.javaClass, onClick = {
-                    onClick(option)
-                })
-                Column {
-                    Text(
-                        text = stringResource(id = option.label),
-                        fontSize = MaterialTheme.typography.titleMedium.fontSize,
-                        fontFamily = MaterialTheme.typography.titleMedium.fontFamily,
-                        fontStyle = MaterialTheme.typography.titleMedium.fontStyle
-                    )
-                    option.summary?.let {
-                        Text(
-                            text = it,
-                            fontSize = MaterialTheme.typography.bodySmall.fontSize,
-                            fontFamily = MaterialTheme.typography.bodySmall.fontFamily,
-                            fontStyle = MaterialTheme.typography.bodySmall.fontStyle
-                        )
+                val isSelected = option.javaClass == selectedOption?.javaClass
+                APCard(
+                    shape = RoundedCornerShape(18.dp),
+                    borderColor = if (isSelected) colors.accentBorder else colors.border,
+                    containerColor = if (isSelected) colors.accentSubtle.copy(alpha = 0.35f) else colors.surface,
+                    onClick = { onClick(option) },
+                    contentPadding = PaddingValues(16.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (isSelected) colors.accentSubtle else colors.surfaceVariant),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            APIcon(
+                                imageVector = option.icon(),
+                                contentDescription = null,
+                                tint = if (isSelected) colors.accent else colors.textSecondary,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                        Spacer(Modifier.width(14.dp))
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            APText(
+                                text = stringResource(id = option.label),
+                                style = APatchTheme.typography.titleMedium,
+                                color = colors.textPrimary,
+                            )
+                            option.summary?.let {
+                                APText(
+                                    text = it,
+                                    style = APatchTheme.typography.bodySmall,
+                                    color = colors.textSecondary,
+                                )
+                            }
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        APRadioIndicator(selected = isSelected)
                     }
                 }
             }
         }
-        }
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TopBar(onBack: () -> Unit = {}) {
-    TopAppBar(
-        title = { Text(stringResource(R.string.mode_select_page_title)) },
-        navigationIcon = {
-            IconButton(
-                onClick = onBack
-            ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
-        },
-    )
 }
