@@ -11,8 +11,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -74,6 +76,7 @@ fun APDropdownMenu(
         ) {
             Column(
                 modifier = modifier
+                    .width(IntrinsicSize.Max)
                     .widthIn(min = 180.dp, max = 260.dp)
                     .shadow(
                         elevation = 16.dp,
@@ -102,9 +105,10 @@ fun APDropdownMenuItem(
     val shape = RoundedCornerShape(11.dp)
     Row(
         modifier = modifier
+            .fillMaxWidth()
             .clip(shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
@@ -120,7 +124,6 @@ fun APDropdownMenuItem(
             text = text,
             style = APatchTheme.typography.bodyMedium,
             color = tint,
-            modifier = Modifier.weight(1f, fill = false),
         )
     }
 }
