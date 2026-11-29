@@ -12,7 +12,9 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -63,10 +65,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation.NavBackStackEntry
@@ -219,8 +223,10 @@ class MainActivity : AppCompatActivity() {
 
                             AnimatedVisibility(
                                 visible = showFloatingDock,
-                                enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { it },
-                                exit = fadeOut(tween(150)) + slideOutVertically(tween(180)) { it },
+                                enter = fadeIn(tween(240, easing = FastOutSlowInEasing)) +
+                                    slideInVertically(tween(260, easing = FastOutSlowInEasing)) { it },
+                                exit = fadeOut(tween(200, easing = FastOutSlowInEasing)) +
+                                    slideOutVertically(tween(220, easing = FastOutSlowInEasing)) { it },
                                 modifier = Modifier
                                     .align(Alignment.BottomCenter)
                                     .windowInsetsPadding(
@@ -259,12 +265,13 @@ private fun FloatingDockBar(
     val navigator = navController.rememberDestinationsNavigator()
     val colors = APatchTheme.colors
     val dockShape = RoundedCornerShape(24.dp)
+    val itemShape = RoundedCornerShape(18.dp)
 
     Crossfade(
         targetState = visibleDestinations,
         label = "FloatingDockCrossfade",
     ) { destinations ->
-        Row(
+        Layout(
             modifier = Modifier
                 .widthIn(max = 500.dp)
                 .fillMaxWidth()
@@ -279,84 +286,128 @@ private fun FloatingDockBar(
                 .background(colors.surfaceDock, dockShape)
                 .border(1.dp, colors.borderStrong, dockShape)
                 .padding(horizontal = 6.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            destinations.forEach { destination ->
-                val selected by navController.isRouteOnBackStackAsState(destination.direction)
-                val interactionSource = remember { MutableInteractionSource() }
-                val bgColor by animateColorAsState(
-                    targetValue = if (selected) colors.accentSubtle else Color.Transparent,
-                    animationSpec = tween(180),
-                    label = "dockItemBg",
-                )
-                val iconTint by animateColorAsState(
-                    targetValue = if (selected) colors.accent else colors.textSecondary,
-                    animationSpec = tween(180),
-                    label = "dockItemTint",
-                )
-                val scale by animateFloatAsState(
-                    targetValue = if (selected) 1.04f else 1f,
-                    animationSpec = spring(stiffness = Spring.StiffnessMedium),
-                    label = "dockItemScale",
-                )
-
-                Row(
-                    modifier = Modifier
-                        .then(if (selected) Modifier else Modifier.weight(1f))
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(bgColor)
-                        .then(
-                            if (selected) {
-                                Modifier.border(1.dp, colors.accentBorder, RoundedCornerShape(18.dp))
-                            } else Modifier
-                        )
-                        .clickable(
-                            interactionSource = interactionSource,
-                            indication = null,
-                            onClick = {
-                                if (selected) {
-                                    navigator.popBackStack(destination.direction, false)
-                                }
-                                navigator.navigate(destination.direction) {
-                                    popUpTo(NavGraphs.root) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            }
-                        )
-                        .padding(horizontal = if (selected) 14.dp else 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    APIcon(
-                        imageVector = if (selected) destination.iconSelected else destination.iconNotSelected,
-                        contentDescription = stringResource(destination.label),
-                        tint = iconTint,
-                        modifier = Modifier
-                            .size(21.dp)
-                            .scale(scale),
+            content = {
+                destinations.forEach { destination ->
+                    val selected by navController.isRouteOnBackStackAsState(destination.direction)
+                    val interactionSource = remember { MutableInteractionSource() }
+                    val bgColor by animateColorAsState(
+                        targetValue = if (selected) colors.accentSubtle else Color.Transparent,
+                        animationSpec = tween(260, easing = FastOutSlowInEasing),
+                        label = "dockItemBg",
                     )
-                    AnimatedVisibility(
-                        visible = selected,
-                        enter = expandHorizontally(tween(180)) + fadeIn(tween(180)),
-                        exit = shrinkHorizontally(tween(140)) + fadeOut(tween(120)),
+                    val borderColor by animateColorAsState(
+                        targetValue = if (selected) colors.accentBorder else Color.Transparent,
+                        animationSpec = tween(260, easing = FastOutSlowInEasing),
+                        label = "dockItemBorder",
+                    )
+                    val iconTint by animateColorAsState(
+                        targetValue = if (selected) colors.accent else colors.textSecondary,
+                        animationSpec = tween(240, easing = FastOutSlowInEasing),
+                        label = "dockItemTint",
+                    )
+                    val scale by animateFloatAsState(
+                        targetValue = if (selected) 1.05f else 1f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMediumLow,
+                        ),
+                        label = "dockItemScale",
+                    )
+                    val horizontalPadding by animateDpAsState(
+                        targetValue = if (selected) 14.dp else 12.dp,
+                        animationSpec = tween(260, easing = FastOutSlowInEasing),
+                        label = "dockItemPad",
+                    )
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .clip(itemShape)
+                            .background(bgColor, itemShape)
+                            .border(1.dp, borderColor, itemShape)
+                            .clickable(
+                                interactionSource = interactionSource,
+                                indication = null,
+                                onClick = {
+                                    if (selected) {
+                                        navigator.popBackStack(destination.direction, false)
+                                    }
+                                    navigator.navigate(destination.direction) {
+                                        popUpTo(NavGraphs.root) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                }
+                            )
+                            .padding(horizontal = horizontalPadding),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
                     ) {
-                        Row {
-                            Spacer(Modifier.width(7.dp))
-                            APText(
-                                text = stringResource(destination.label),
-                                style = APatchTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                color = colors.accent,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
+                        Crossfade(
+                            targetState = selected,
+                            animationSpec = tween(200),
+                            label = "dockIconCrossfade",
+                        ) { isSelected ->
+                            APIcon(
+                                imageVector = if (isSelected) destination.iconSelected else destination.iconNotSelected,
+                                contentDescription = stringResource(destination.label),
+                                tint = iconTint,
+                                modifier = Modifier
+                                    .size(21.dp)
+                                    .scale(scale),
                             )
                         }
+                        AnimatedVisibility(
+                            visible = selected,
+                            enter = expandHorizontally(
+                                animationSpec = tween(260, easing = FastOutSlowInEasing),
+                                expandFrom = Alignment.Start,
+                            ) + fadeIn(tween(220, delayMillis = 40, easing = FastOutSlowInEasing)),
+                            exit = shrinkHorizontally(
+                                animationSpec = tween(260, easing = FastOutSlowInEasing),
+                                shrinkTowards = Alignment.Start,
+                            ) + fadeOut(tween(180, easing = FastOutSlowInEasing)),
+                        ) {
+                            Row {
+                                Spacer(Modifier.width(7.dp))
+                                APText(
+                                    text = stringResource(destination.label),
+                                    style = APatchTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = colors.accent,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
                     }
+                }
+            },
+        ) { measurables, constraints ->
+            val count = measurables.size.coerceAtLeast(1)
+            val maxTotalWidth = constraints.maxWidth
+            val itemHeight = constraints.maxHeight
+            val maxSingleWidth = (maxTotalWidth * 0.48f).toInt().coerceAtLeast(1)
+            val placeables = measurables.map {
+                it.measure(
+                    Constraints(
+                        minWidth = 0,
+                        maxWidth = maxSingleWidth,
+                        minHeight = itemHeight,
+                        maxHeight = itemHeight,
+                    )
+                )
+            }
+            val totalUsed = placeables.sumOf { it.width }
+            val leftover = (maxTotalWidth - totalUsed).coerceAtLeast(0)
+            val gap = leftover.toFloat() / count
+            layout(maxTotalWidth, itemHeight) {
+                var x = gap / 2f
+                placeables.forEach { placeable ->
+                    placeable.placeRelative(x.toInt(), 0)
+                    x += placeable.width + gap
                 }
             }
         }
@@ -394,12 +445,17 @@ private fun SideBar(
                 val selected by navController.isRouteOnBackStackAsState(destination.direction)
                 val bgColor by animateColorAsState(
                     targetValue = if (selected) colors.accentSubtle else Color.Transparent,
-                    animationSpec = tween(180),
+                    animationSpec = tween(240, easing = FastOutSlowInEasing),
                     label = "railBg",
+                )
+                val borderColor by animateColorAsState(
+                    targetValue = if (selected) colors.accentBorder else Color.Transparent,
+                    animationSpec = tween(240, easing = FastOutSlowInEasing),
+                    label = "railBorder",
                 )
                 val tint by animateColorAsState(
                     targetValue = if (selected) colors.accent else colors.textSecondary,
-                    animationSpec = tween(180),
+                    animationSpec = tween(240, easing = FastOutSlowInEasing),
                     label = "railTint",
                 )
 
@@ -408,11 +464,7 @@ private fun SideBar(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
                         .background(bgColor)
-                        .then(
-                            if (selected) {
-                                Modifier.border(1.dp, colors.accentBorder, RoundedCornerShape(16.dp))
-                            } else Modifier
-                        )
+                        .border(1.dp, borderColor, RoundedCornerShape(16.dp))
                         .clickable {
                             if (selected) {
                                 navigator.popBackStack(destination.direction, false)
