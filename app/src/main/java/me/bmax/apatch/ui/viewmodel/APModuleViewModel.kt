@@ -58,16 +58,22 @@ class APModuleViewModel : ViewModel() {
         private set
 
     private val collator = Collator.getInstance(Locale.getDefault())
+    private val displayOrder = ModuleDisplayOrder("apm_display_order")
 
-    val moduleList by derivedStateOf {
+    private val orderedModules by derivedStateOf {
         val comparator = compareByDescending<ModuleInfo> { it.metamodule && it.enabled }
             .thenBy(collator) { it.id }
+        displayOrder.apply(modules.sortedWith(comparator), ModuleInfo::id)
+    }
 
-        modules.filter {
+    val moduleList by derivedStateOf {
+        orderedModules.filter {
             it.id.contains(search, true) || it.name.contains(search, true) ||
                 it.pinyin.contains(search, true)
-        }.sortedWith(comparator)
+        }
     }
+
+    fun moveModule(id: String, targetId: String) = displayOrder.move(orderedModules.map(ModuleInfo::id), id, targetId)
 
     var isNeedRefresh by mutableStateOf(false)
         private set

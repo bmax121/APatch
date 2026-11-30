@@ -91,6 +91,7 @@ import me.bmax.apatch.ui.component.ModuleDownloadProgressDialog
 import me.bmax.apatch.ui.component.ModuleUpdateButton
 import me.bmax.apatch.ui.component.SearchAppBar
 import me.bmax.apatch.ui.component.rememberConfirmDialog
+import me.bmax.apatch.ui.component.ModuleReorder
 import me.bmax.apatch.ui.component.rememberLoadingDialog
 import me.bmax.apatch.ui.theme.APatchTheme
 import me.bmax.apatch.ui.viewmodel.KPModel
@@ -393,6 +394,7 @@ private fun KPModuleList(
     contentPadding: PaddingValues,
     state: LazyListState,
 ) {
+    val reorder = remember(state) { ModuleReorder(state) }
     val colors = APatchTheme.colors
     val moduleStr = stringResource(id = R.string.kpm)
     val moduleUninstallConfirm = stringResource(id = R.string.kpm_unload_confirm)
@@ -540,7 +542,9 @@ private fun KPModuleList(
         isRefreshing = viewModel.isRefreshing
     ) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = with(reorder) {
+                Modifier.fillMaxSize().dragModules(modules.map { it.moduleId }, viewModel::moveModule)
+            },
             state = state,
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(
@@ -568,10 +572,11 @@ private fun KPModuleList(
                 }
 
                 else -> {
-                    items(modules) { module ->
+                    items(reorder.arranged(modules) { it.moduleId }, key = { it.moduleId }) { module ->
                         val scope = rememberCoroutineScope()
                         KPModuleItem(
                             module = module,
+                            modifier = if (reorder.isDragging(module.moduleId)) reorder.itemModifier(module.moduleId) else Modifier.animateItem(),
                             update = viewModel.updates[module.moduleId],
                             onUninstall = { scope.launch { onModuleUninstall(module) } },
                             onControl = {

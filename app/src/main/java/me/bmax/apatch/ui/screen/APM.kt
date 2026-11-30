@@ -91,6 +91,7 @@ import me.bmax.apatch.ui.component.ModuleUpdateButton
 import me.bmax.apatch.ui.component.SearchAppBar
 import me.bmax.apatch.ui.component.WarningCard
 import me.bmax.apatch.ui.component.rememberConfirmDialog
+import me.bmax.apatch.ui.component.ModuleReorder
 import me.bmax.apatch.ui.component.rememberLoadingDialog
 import me.bmax.apatch.ui.theme.APatchTheme
 import me.bmax.apatch.ui.viewmodel.APModuleViewModel
@@ -291,6 +292,7 @@ private fun ModuleList(
     onClickModule: (id: String, name: String, hasWebUi: Boolean) -> Unit,
     snackBarHost: APSnackbarHostState,
 ) {
+    val reorder = remember(state) { ModuleReorder(state) }
     val failedEnable = stringResource(R.string.apm_failed_to_enable)
     val failedDisable = stringResource(R.string.apm_failed_to_disable)
     val failedUninstall = stringResource(R.string.apm_uninstall_failed)
@@ -441,7 +443,9 @@ private fun ModuleList(
         }
 
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = with(reorder) {
+                Modifier.fillMaxSize().dragModules(modules.map { it.id }, viewModel::moveModule)
+            },
             state = state,
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(
@@ -475,7 +479,7 @@ private fun ModuleList(
                 }
 
                 else -> {
-                    items(modules) { module ->
+                    items(reorder.arranged(modules) { it.id }, key = { it.id }) { module ->
                         var isChecked by rememberSaveable(module) { mutableStateOf(module.enabled) }
                         val scope = rememberCoroutineScope()
                         val updateInfo = module.updateInfo
@@ -485,6 +489,7 @@ private fun ModuleList(
                             module = module,
                             isChecked = isChecked,
                             updateUrl = updateInfo?.zipUrl ?: "",
+                            modifier = if (reorder.isDragging(module.id)) reorder.itemModifier(module.id) else Modifier.animateItem(),
                             onUninstall = { scope.launch { onModuleUninstall(module) } },
                             onUndoUninstall = { scope.launch { onUndoModuleUninstall(module) } },
                             onCheckChanged = {
