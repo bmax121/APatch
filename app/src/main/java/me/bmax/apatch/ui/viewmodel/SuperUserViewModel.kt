@@ -67,20 +67,17 @@ class SuperUserViewModel : ViewModel() {
 
     private val collator = Collator.getInstance(Locale.getDefault())
 
-    private val sortedList by derivedStateOf {
-        val comparator = compareBy<AppInfo> {
-            when {
-                it.config.allow != 0 -> 0
-                it.config.exclude == 1 -> 1
-                else -> 2
-            }
-        }.then(compareBy(collator, AppInfo::label))
-        apps.sortedWith(comparator)
-    }
+    private val appOrder = compareBy<AppInfo> {
+        when {
+            it.config.allow != 0 -> 0
+            it.config.exclude == 1 -> 1
+            else -> 2
+        }
+    }.then(compareBy(collator, AppInfo::label))
 
     val appList by derivedStateOf {
         val query = search.lowercase()
-        sortedList.filter {
+        apps.filter {
             it.label.lowercase().contains(query) || it.packageName.lowercase()
                 .contains(query) || it.pinyin.contains(query)
         }.filter {
@@ -167,7 +164,7 @@ class SuperUserViewModel : ViewModel() {
                         packageInfo = it,
                         config = config
                     )
-                }
+                }.sortedWith(appOrder)
 
                 withContext(Dispatchers.Main) {
                     synchronized(appsLock) {
