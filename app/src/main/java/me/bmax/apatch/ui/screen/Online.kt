@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,9 +40,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.InstallScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.OnlineModuleScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -55,8 +59,8 @@ import me.bmax.apatch.ui.component.APButtonVariant
 import me.bmax.apatch.ui.component.APCard
 import me.bmax.apatch.ui.component.APCircularProgress
 import me.bmax.apatch.ui.component.APDivider
-import me.bmax.apatch.ui.component.APFilterChip
 import me.bmax.apatch.ui.component.APIcon
+import me.bmax.apatch.ui.component.APIconButton
 import me.bmax.apatch.ui.component.APPullToRefreshBox
 import me.bmax.apatch.ui.component.APScaffold
 import me.bmax.apatch.ui.component.APSnackbarDuration
@@ -68,7 +72,6 @@ import me.bmax.apatch.ui.component.ModuleDownloadProgressDialog
 import me.bmax.apatch.ui.component.SearchAppBar
 import me.bmax.apatch.ui.component.rememberConfirmDialog
 import me.bmax.apatch.ui.theme.APatchTheme
-import me.bmax.apatch.ui.viewmodel.OnlineCategory
 import me.bmax.apatch.ui.viewmodel.OnlineModule
 import me.bmax.apatch.ui.viewmodel.OnlineModuleViewModel
 import me.bmax.apatch.util.DownloadCancelHandle
@@ -80,10 +83,27 @@ private data class DownloadTask(val title: String, val progress: Int)
 
 private val StarColor = Color(0xFFFFB300)
 
+@Composable
+internal fun OnlineModulesButton(navigator: DestinationsNavigator, kpm: Boolean) {
+    APIconButton(
+        onClick = { navigator.navigate(OnlineModuleScreenDestination(kpmOnly = kpm)) },
+        size = 44.dp,
+        shape = RoundedCornerShape(15.dp),
+    ) {
+        APIcon(
+            imageVector = Icons.Rounded.CloudDownload,
+            contentDescription = stringResource(R.string.online_module),
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
 @Destination<RootGraph>
 @Composable
 fun OnlineModuleScreen(navigator: DestinationsNavigator, kpmOnly: Boolean) {
-    val viewModel = viewModel<OnlineModuleViewModel>()
+    val viewModel = viewModel<OnlineModuleViewModel>(factory = viewModelFactory {
+        initializer { OnlineModuleViewModel(kpmOnly) }
+    })
     val snackBarHost = LocalSnackbarHost.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -105,7 +125,7 @@ fun OnlineModuleScreen(navigator: DestinationsNavigator, kpmOnly: Boolean) {
     val state by APApplication.apStateLiveData.observeAsState(APApplication.State.UNKNOWN_STATE)
     val kpatchReady = state != APApplication.State.UNKNOWN_STATE
 
-    LaunchedEffect(Unit) { viewModel.onEnter(kpmOnly) }
+    LaunchedEffect(viewModel) { viewModel.refresh() }
 
     var downloadTask by remember { mutableStateOf<DownloadTask?>(null) }
     var downloadHandle by remember { mutableStateOf<DownloadCancelHandle?>(null) }
@@ -175,26 +195,12 @@ fun OnlineModuleScreen(navigator: DestinationsNavigator, kpmOnly: Boolean) {
 
     APScaffold(
         topBar = {
-            Column {
-                SearchAppBar(
-                    searchText = viewModel.search,
-                    onSearchTextChange = { viewModel.onSearchChange(it) },
-                    onBackClick = { navigator.popBackStack() },
-                    searchBarPlaceHolderText = stringResource(R.string.search_modules)
-                )
-                Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OnlineCategory.entries.forEach { category ->
-                        APFilterChip(
-                            selected = viewModel.category == category,
-                            onClick = { viewModel.onCategoryChange(category) },
-                            label = stringResource(category.labelRes),
-                        )
-                    }
-                }
-            }
+            SearchAppBar(
+                searchText = viewModel.search,
+                onSearchTextChange = { viewModel.onSearchChange(it) },
+                onBackClick = { navigator.popBackStack() },
+                searchBarPlaceHolderText = stringResource(R.string.search_modules)
+            )
         },
         snackbarHost = { APSnackbarHost(snackBarHost) }
     ) { innerPadding ->
@@ -229,13 +235,6 @@ fun OnlineModuleScreen(navigator: DestinationsNavigator, kpmOnly: Boolean) {
         )
     }
 }
-
-private val OnlineCategory.labelRes: Int
-    get() = when (this) {
-        OnlineCategory.ALL -> R.string.online_filter_all
-        OnlineCategory.SYSTEM -> R.string.online_filter_system
-        OnlineCategory.KPM -> R.string.online_filter_kpm
-    }
 
 @Composable
 private fun OnlineModuleList(

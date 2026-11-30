@@ -31,7 +31,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,7 +59,6 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.ExecuteAPMActionScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.InstallScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.OnlineModuleScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import com.topjohnwu.superuser.io.SuFile
 import kotlinx.coroutines.Dispatchers
@@ -77,7 +75,6 @@ import me.bmax.apatch.ui.component.APCard
 import me.bmax.apatch.ui.component.APDivider
 import me.bmax.apatch.ui.component.APFloatingActionButton
 import me.bmax.apatch.ui.component.APIcon
-import me.bmax.apatch.ui.component.APIconButton
 import me.bmax.apatch.ui.component.APPullToRefreshBox
 import me.bmax.apatch.ui.component.APScaffold
 import me.bmax.apatch.ui.component.APSnackbarDuration
@@ -156,21 +153,7 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
                 searchText = viewModel.search,
                 onSearchTextChange = { viewModel.search = it },
                 searchBarPlaceHolderText = stringResource(R.string.search_modules),
-                dropdownContent = {
-                    APIconButton(
-                        onClick = {
-                            navigator.navigate(OnlineModuleScreenDestination(kpmOnly = false))
-                        },
-                        size = 44.dp,
-                        shape = RoundedCornerShape(15.dp),
-                    ) {
-                        APIcon(
-                            imageVector = Icons.Rounded.CloudDownload,
-                            contentDescription = stringResource(R.string.online_module),
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                }
+                dropdownContent = { OnlineModulesButton(navigator, kpm = false) },
             )
         },
         floatingActionButton = {

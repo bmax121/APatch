@@ -156,7 +156,8 @@ fun KPModuleScreen(navigator: DestinationsNavigator) {
             SearchAppBar(
                 searchText = viewModel.search,
                 onSearchTextChange = { viewModel.search = it },
-                searchBarPlaceHolderText = stringResource(R.string.search_modules)
+                searchBarPlaceHolderText = stringResource(R.string.search_modules),
+                dropdownContent = { OnlineModulesButton(navigator, kpm = true) },
             )
         },
         snackbarHost = { APSnackbarHost(snackBarHost) },
