@@ -526,7 +526,7 @@ private fun ModuleList(
                                     }
                                 }
                             },
-                            onClick = { onClickModule(it.id, it.name, it.hasWebUi) }
+                            onOpenWebUi = { onClickModule(module.id, module.name, module.hasWebUi) },
                         )
                     }
                 }
@@ -547,7 +547,7 @@ private fun ModuleItem(
     onUndoUninstall: (APModuleViewModel.ModuleInfo) -> Unit,
     onCheckChanged: (Boolean) -> Unit,
     onUpdate: (APModuleViewModel.ModuleInfo) -> Unit,
-    onClick: (APModuleViewModel.ModuleInfo) -> Unit,
+    onOpenWebUi: () -> Unit,
     modifier: Modifier = Modifier,
     alpha: Float = 1f,
 ) {
@@ -559,9 +559,6 @@ private fun ModuleItem(
     APCard(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
-        onClick = if (module.hasWebUi) {
-            { onClick(module) }
-        } else null,
     ) {
         Box(
             modifier = Modifier.fillMaxWidth(),
@@ -658,7 +655,7 @@ private fun ModuleItem(
 
                     if (module.hasWebUi) {
                         APButton(
-                            onClick = { onClick(module) },
+                            onClick = onOpenWebUi,
                             variant = APButtonVariant.Secondary,
                             shape = RoundedCornerShape(12.dp),
                             contentPadding = PaddingValues(10.dp),
