@@ -557,9 +557,7 @@ private fun KPModuleList(
                 modules.isEmpty() -> {
                     item {
                         Box(
-                            modifier = Modifier
-                                .fillParentMaxWidth()
-                                .height(360.dp),
+                            modifier = Modifier.fillParentMaxSize(),
                             contentAlignment = Alignment.Center
                         ) {
                             APText(
