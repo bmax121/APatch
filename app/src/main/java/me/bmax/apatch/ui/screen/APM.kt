@@ -559,11 +559,6 @@ private fun ModuleItem(
     APCard(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
-        borderColor = when {
-            module.remove -> colors.danger.copy(alpha = 0.35f)
-            updateUrl.isNotEmpty() -> colors.accentBorder
-            else -> colors.border
-        },
         onClick = if (module.hasWebUi) {
             { onClick(module) }
         } else null,
@@ -643,14 +638,28 @@ private fun ModuleItem(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    if (updateUrl.isNotEmpty()) {
-                        ModuleUpdateButton(onClick = { onUpdate(module) })
+                    if (module.hasActionScript) {
+                        APButton(
+                            onClick = {
+                                navigator.navigate(ExecuteAPMActionScreenDestination(module.id))
+                                viewModel.markNeedRefresh()
+                            },
+                            variant = APButtonVariant.Secondary,
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(10.dp),
+                        ) {
+                            APIcon(
+                                modifier = Modifier.size(19.dp),
+                                painter = painterResource(id = R.drawable.play_circle),
+                                contentDescription = stringResource(id = R.string.apm_action)
+                            )
+                        }
                     }
 
                     if (module.hasWebUi) {
                         APButton(
                             onClick = { onClick(module) },
-                            variant = APButtonVariant.Tonal,
+                            variant = APButtonVariant.Secondary,
                             shape = RoundedCornerShape(12.dp),
                             contentPadding = PaddingValues(10.dp),
                         ) {
@@ -662,22 +671,8 @@ private fun ModuleItem(
                         }
                     }
 
-                    if (module.hasActionScript) {
-                        APButton(
-                            onClick = {
-                                navigator.navigate(ExecuteAPMActionScreenDestination(module.id))
-                                viewModel.markNeedRefresh()
-                            },
-                            variant = APButtonVariant.Tonal,
-                            shape = RoundedCornerShape(12.dp),
-                            contentPadding = PaddingValues(10.dp),
-                        ) {
-                            APIcon(
-                                modifier = Modifier.size(19.dp),
-                                painter = painterResource(id = R.drawable.play_circle),
-                                contentDescription = stringResource(id = R.string.apm_action)
-                            )
-                        }
+                    if (updateUrl.isNotEmpty()) {
+                        ModuleUpdateButton(onClick = { onUpdate(module) })
                     }
 
                     Spacer(modifier = Modifier.weight(1f))

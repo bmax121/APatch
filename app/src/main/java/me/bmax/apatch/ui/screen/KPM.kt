@@ -628,7 +628,6 @@ private fun KPModuleItem(
     APCard(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
-        borderColor = if (update != null) colors.accentBorder else colors.border,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -718,15 +717,11 @@ private fun KPModuleItem(
                     .padding(horizontal = 16.dp, vertical = 10.dp)
                     .fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                if (update != null) {
-                    ModuleUpdateButton(onClick = { onUpdate(module) })
-                }
-
                 APButton(
                     onClick = { onControl(module) },
-                    variant = APButtonVariant.Tonal,
+                    variant = APButtonVariant.Secondary,
                     shape = RoundedCornerShape(12.dp),
                     contentPadding = PaddingValues(10.dp),
                 ) {
@@ -737,6 +732,11 @@ private fun KPModuleItem(
                     )
                 }
 
+                if (update != null) {
+                    ModuleUpdateButton(onClick = { onUpdate(module) })
+                }
+
+                Spacer(Modifier.weight(1f))
                 KPModuleRemoveButton(
                     enabled = true,
                     onClick = { onUninstall(module) },
