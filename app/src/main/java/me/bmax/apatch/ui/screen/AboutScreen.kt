@@ -137,25 +137,6 @@ fun AboutScreen(navigator: DestinationsNavigator) {
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     APButton(
-                        onClick = { uriHandler.openUri("https://github.com/bmax121/APatch") },
-                        variant = APButtonVariant.Tonal,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        APIcon(
-                            painter = painterResource(id = R.drawable.github),
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        APText(
-                            text = stringResource(id = R.string.about_github),
-                            style = APatchTheme.typography.labelLarge,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-
-                    APButton(
                         onClick = { uriHandler.openUri("https://t.me/APatchChannel") },
                         variant = APButtonVariant.Tonal,
                         modifier = Modifier.weight(1f),
@@ -173,12 +154,50 @@ fun AboutScreen(navigator: DestinationsNavigator) {
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
+
+                    APButton(
+                        onClick = { uriHandler.openUri("https://t.me/apatch_discuss") },
+                        variant = APButtonVariant.Tonal,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        APIcon(
+                            painter = painterResource(id = R.drawable.telegram),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        APText(
+                            text = stringResource(id = R.string.about_telegram_group),
+                            style = APatchTheme.typography.labelLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    APButton(
+                        onClick = { uriHandler.openUri("https://github.com/bmax121/APatch") },
+                        variant = APButtonVariant.Secondary,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        APIcon(
+                            painter = painterResource(id = R.drawable.github),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        APText(
+                            text = stringResource(id = R.string.about_github),
+                            style = APatchTheme.typography.labelLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+
                     APButton(
                         onClick = { uriHandler.openUri("https://hosted.weblate.org/engage/APatch") },
                         variant = APButtonVariant.Secondary,
@@ -192,25 +211,6 @@ fun AboutScreen(navigator: DestinationsNavigator) {
                         Spacer(modifier = Modifier.width(8.dp))
                         APText(
                             text = stringResource(id = R.string.about_weblate),
-                            style = APatchTheme.typography.labelLarge,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-
-                    APButton(
-                        onClick = { uriHandler.openUri("https://t.me/apatch_discuss") },
-                        variant = APButtonVariant.Secondary,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        APIcon(
-                            painter = painterResource(id = R.drawable.telegram),
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        APText(
-                            text = stringResource(id = R.string.about_telegram_group),
                             style = APatchTheme.typography.labelLarge,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
