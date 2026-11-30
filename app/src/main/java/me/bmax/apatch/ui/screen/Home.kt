@@ -38,6 +38,7 @@ import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Feedback
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.InstallMobile
@@ -375,6 +376,7 @@ private fun TopBar(
                 ) {
                     APDropdownMenuItem(
                         text = stringResource(R.string.home_more_menu_feedback_or_suggestion),
+                        icon = Icons.Rounded.Feedback,
                         onClick = {
                             showDropdownMoreOptions = false
                             uriHandler.openUri("https://github.com/bmax121/APatch/issues/new/choose")
