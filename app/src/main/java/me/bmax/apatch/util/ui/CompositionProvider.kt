@@ -9,3 +9,4 @@ val LocalSnackbarHost = compositionLocalOf<APSnackbarHostState> {
 }
 
 val LocalAPBottomBarPadding = compositionLocalOf { 0.dp }
+val LocalAPBottomBarVisible = compositionLocalOf { false }

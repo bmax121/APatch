@@ -99,6 +99,7 @@ import me.bmax.apatch.ui.screen.BottomBarDestination
 import me.bmax.apatch.ui.theme.APatchTheme
 import me.bmax.apatch.ui.viewmodel.SuperUserViewModel
 import me.bmax.apatch.util.ui.LocalAPBottomBarPadding
+import me.bmax.apatch.util.ui.LocalAPBottomBarVisible
 import me.bmax.apatch.util.ui.LocalSnackbarHost
 import kotlin.math.abs
 
@@ -202,7 +203,8 @@ class MainActivity : AppCompatActivity() {
                 var dockHeight by remember { mutableStateOf(0.dp) }
                 CompositionLocalProvider(
                     LocalSnackbarHost provides snackBarHostState,
-                    LocalAPBottomBarPadding provides if (showBottomBar) dockHeight else 0.dp,
+                    LocalAPBottomBarPadding provides if (isMainPage) dockHeight else 0.dp,
+                    LocalAPBottomBarVisible provides showBottomBar,
                 ) {
                     val navigationInsets = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
                     Box(

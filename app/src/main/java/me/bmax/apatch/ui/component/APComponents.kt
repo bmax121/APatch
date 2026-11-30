@@ -88,6 +88,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.bmax.apatch.ui.theme.APatchTheme
 import me.bmax.apatch.util.ui.LocalAPBottomBarPadding
+import me.bmax.apatch.util.ui.LocalAPBottomBarVisible
 import me.bmax.apatch.ui.theme.LocalAPContentColor
 
 @Composable
@@ -861,9 +862,10 @@ fun APScaffold(
     val colors = APatchTheme.colors
     val density = LocalDensity.current
     val dockPadding = LocalAPBottomBarPadding.current
+    val dockVisible = LocalAPBottomBarVisible.current
     val floatingBottomPadding by animateDpAsState(
-        dockPadding,
-        animationSpec = tween(if (dockPadding > 0.dp) 250 else 210),
+        if (dockVisible) dockPadding else 0.dp,
+        animationSpec = tween(if (dockVisible) 250 else 210),
         label = "floatingBottomPadding",
     )
     var topBarHeightDp by remember { mutableStateOf(0.dp) }
