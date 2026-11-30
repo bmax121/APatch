@@ -553,8 +553,7 @@ private fun ConfirmDialog(visuals: ConfirmDialogVisuals, confirm: () -> Unit, di
         Box(
             modifier = Modifier
                 .weight(weight = 1f, fill = false)
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 20.dp),
+                .verticalScroll(rememberScrollState()),
         ) {
             if (visuals.isMarkdown) {
                 MarkdownContent(content = visuals.content)
@@ -566,6 +565,7 @@ private fun ConfirmDialog(visuals: ConfirmDialogVisuals, confirm: () -> Unit, di
                 )
             }
         }
+        Spacer(Modifier.height(20.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
