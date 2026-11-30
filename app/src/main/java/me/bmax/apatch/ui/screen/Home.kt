@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,7 +53,6 @@ import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.VerifiedUser
-import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -74,6 +75,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -103,6 +105,7 @@ import me.bmax.apatch.ui.component.APDropdownMenu
 import me.bmax.apatch.ui.component.APDropdownMenuItem
 import me.bmax.apatch.ui.component.APIcon
 import me.bmax.apatch.ui.component.APIconButton
+import me.bmax.apatch.ui.component.APRadioIndicator
 import me.bmax.apatch.ui.component.APScaffold
 import me.bmax.apatch.ui.component.APText
 import me.bmax.apatch.ui.component.APTopBar
@@ -189,88 +192,75 @@ fun HomeScreen(navigator: DestinationsNavigator) {
 @Composable
 fun UninstallDialog(showDialog: MutableState<Boolean>, navigator: DestinationsNavigator) {
     val colors = APatchTheme.colors
-    APDialog(onDismissRequest = { showDialog.value = false }) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(bottom = 12.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(colors.dangerSubtle),
-                contentAlignment = Alignment.Center,
-            ) {
-                APIcon(
-                    imageVector = Icons.Rounded.WarningAmber,
-                    contentDescription = null,
-                    tint = colors.danger,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            Spacer(Modifier.width(12.dp))
-            APText(
-                text = stringResource(id = R.string.home_dialog_uninstall_title),
-                style = APatchTheme.typography.titleLarge,
-                color = colors.textPrimary,
-            )
-        }
+    var uninstallAll by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val title = stringResource(R.string.home_dialog_uninstall_title)
 
+    APDialog(onDismissRequest = { showDialog.value = false }) {
         APText(
-            text = stringResource(id = R.string.home_dialog_uninstall_message),
-            style = APatchTheme.typography.bodyMedium,
-            color = colors.textSecondary,
-            modifier = Modifier.padding(bottom = 20.dp),
+            text = title,
+            style = APatchTheme.typography.titleLarge,
+            modifier = Modifier.padding(bottom = 12.dp),
         )
 
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            APButton(
-                onClick = {
-                    showDialog.value = false
-                    APApplication.uninstallApatch()
-                    navigator.navigate(PatchesDestination(PatchesViewModel.PatchMode.UNPATCH))
-                },
-                variant = APButtonVariant.Danger,
-                modifier = Modifier.fillMaxWidth(),
+        Column(
+            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            APText(
+                text = stringResource(R.string.home_dialog_uninstall_message),
+                style = APatchTheme.typography.bodyMedium,
+                color = colors.textSecondary,
+            )
+            APCard(
+                modifier = Modifier.fillMaxWidth().selectableGroup(),
+                containerColor = colors.background,
             ) {
-                APText(
-                    text = stringResource(id = R.string.home_dialog_uninstall_all),
-                    style = APatchTheme.typography.labelLarge,
-                )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                APButton(
-                    onClick = { showDialog.value = false },
-                    variant = APButtonVariant.Secondary,
-                    modifier = Modifier.weight(1f),
-                ) {
-                    APText(
-                        text = stringResource(id = android.R.string.cancel),
-                        style = APatchTheme.typography.labelLarge,
-                    )
-                }
-
-                APButton(
-                    onClick = {
-                        showDialog.value = false
-                        APApplication.uninstallApatch()
-                    },
-                    variant = APButtonVariant.Tonal,
-                    modifier = Modifier.weight(1.3f),
-                ) {
-                    APText(
-                        text = stringResource(id = R.string.home_dialog_uninstall_ap_only),
-                        style = APatchTheme.typography.labelLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+                UninstallOption(R.string.home_dialog_uninstall_ap_only, uninstallAll == false) { uninstallAll = false }
+                APDivider(Modifier.padding(horizontal = 14.dp))
+                UninstallOption(R.string.home_dialog_uninstall_all, uninstallAll == true) { uninstallAll = true }
             }
         }
+
+        Spacer(Modifier.height(20.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+        ) {
+            APButton(
+                onClick = { showDialog.value = false },
+                variant = APButtonVariant.Secondary,
+                modifier = Modifier.weight(1f),
+            ) {
+                APText(stringResource(android.R.string.cancel), style = APatchTheme.typography.labelLarge)
+            }
+            APButton(
+                onClick = dropUnlessResumed {
+                    val removeAll = uninstallAll ?: return@dropUnlessResumed
+                    showDialog.value = false
+                    APApplication.uninstallApatch()
+                    if (removeAll) navigator.navigate(PatchesDestination(PatchesViewModel.PatchMode.UNPATCH))
+                },
+                enabled = uninstallAll != null,
+                variant = APButtonVariant.Danger,
+                modifier = Modifier.weight(1f),
+            ) {
+                APText(title, style = APatchTheme.typography.labelLarge)
+            }
+        }
+    }
+}
+
+@Composable
+private fun UninstallOption(@StringRes label: Int, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        APRadioIndicator(selected = selected)
+        APText(stringResource(label), style = APatchTheme.typography.titleSmall)
     }
 }
 

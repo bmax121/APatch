@@ -194,6 +194,7 @@
     <string name="home_dialog_uninstall_title">卸载</string>
     <string name="home_dialog_uninstall_ap_only">仅卸载系统补丁</string>
     <string name="home_dialog_uninstall_all">完全卸载</string>
+    <string name="home_dialog_uninstall_message">仅卸载系统补丁会保留已修补的启动映像。完全卸载还可恢复原厂启动映像；恢复后重启将失去 Root 权限。</string>
     <string name="kpm_control_dialog_title">调节内核模块</string>
     <string name="kpm_control_dialog_content">请输入调控参数：</string>
     <string name="kpm_control_paramters">控制参数</string>
