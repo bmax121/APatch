@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -157,10 +159,15 @@ fun Patches(mode: PatchesViewModel.PatchMode) {
     ) { innerPadding ->
         Column(
             modifier = Modifier
+                .fillMaxWidth()
+                .wrapContentWidth()
+                .widthIn(max = 640.dp)
+                .fillMaxWidth()
+                .padding(top = innerPadding.calculateTopPadding())
                 .verticalScroll(scrollState)
                 .padding(
-                    top = innerPadding.calculateTopPadding() + 6.dp,
-                    bottom = innerPadding.calculateBottomPadding() + 88.dp,
+                    top = 8.dp,
+                    bottom = innerPadding.calculateBottomPadding() + if (viewModel.needReboot) 88.dp else 24.dp,
                     start = 16.dp,
                     end = 16.dp,
                 ),
@@ -216,7 +223,7 @@ fun Patches(mode: PatchesViewModel.PatchMode) {
             }
 
             if (mode != PatchesViewModel.PatchMode.UNPATCH && viewModel.kimgInfo.banner.isNotEmpty()) {
-                APCard(shape = RoundedCornerShape(18.dp)) {
+                APCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp)) {
                     SwitchItem(
                         icon = Icons.Rounded.Key,
                         title = stringResource(R.string.patch_custom_superkey),
@@ -321,16 +328,12 @@ private fun StartButton(
     variant: APButtonVariant = APButtonVariant.Primary,
     onClick: () -> Unit,
 ) {
-    Row(
+    APButton(
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.End,
+        variant = variant,
     ) {
-        APButton(
-            onClick = onClick,
-            variant = variant,
-        ) {
-            APText(text = text, style = APatchTheme.typography.labelLarge)
-        }
+        APText(text = text, style = APatchTheme.typography.labelLarge)
     }
 }
 
@@ -470,6 +473,7 @@ private fun SetSuperKeyView(viewModel: PatchesViewModel) {
     var keyVisible by remember { mutableStateOf(false) }
 
     APCard(
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         contentPadding = PaddingValues(16.dp),
     ) {
@@ -528,6 +532,7 @@ private fun KernelPatchImageView(kpImgInfo: KPModel.KPImgInfo) {
     if (kpImgInfo.version.isEmpty()) return
     val colors = APatchTheme.colors
     APCard(
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         contentPadding = PaddingValues(16.dp),
     ) {
@@ -574,6 +579,7 @@ private fun KernelPatchImageView(kpImgInfo: KPModel.KPImgInfo) {
 private fun BootimgView(slot: String, boot: String) {
     val colors = APatchTheme.colors
     APCard(
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         contentPadding = PaddingValues(16.dp),
     ) {
@@ -615,6 +621,7 @@ private fun BootimgView(slot: String, boot: String) {
 private fun KernelImageView(kImgInfo: KPModel.KImgInfo) {
     val colors = APatchTheme.colors
     APCard(
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         contentPadding = PaddingValues(16.dp),
     ) {
@@ -648,20 +655,16 @@ private fun SelectFileButton(
         onSelected(data, uri)
     }
 
-    Row(
+    APButton(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.End,
-    ) {
-        APButton(
-            variant = variant,
-            onClick = {
-                val intent = Intent(Intent.ACTION_GET_CONTENT)
-                intent.type = "*/*"
-                selectFileLauncher.launch(intent)
-            }
-        ) {
-            APText(text = text, style = APatchTheme.typography.labelLarge)
+        variant = variant,
+        onClick = {
+            val intent = Intent(Intent.ACTION_GET_CONTENT)
+            intent.type = "*/*"
+            selectFileLauncher.launch(intent)
         }
+    ) {
+        APText(text = text, style = APatchTheme.typography.labelLarge)
     }
 }
 
@@ -670,6 +673,7 @@ private fun ErrorView(error: String) {
     if (error.isEmpty()) return
     val colors = APatchTheme.colors
     APCard(
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         containerColor = colors.dangerSubtle,
         borderColor = colors.danger.copy(alpha = 0.35f),
@@ -694,15 +698,15 @@ private fun ErrorView(error: String) {
 private fun PatchMode(mode: PatchesViewModel.PatchMode) {
     val colors = APatchTheme.colors
     APCard(
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        containerColor = colors.accentSubtle.copy(alpha = 0.45f),
-        borderColor = colors.accentBorder,
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        containerColor = colors.surfaceVariant,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     ) {
         APText(
             text = stringResource(id = mode.sId),
             style = APatchTheme.typography.titleSmall,
-            color = colors.accent,
+            color = colors.textPrimary,
         )
     }
 }
