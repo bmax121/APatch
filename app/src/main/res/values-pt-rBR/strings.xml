@@ -147,6 +147,7 @@
     <string name="mode_select_page_patch_and_install">Patch e instalação</string>
     <string name="home_more_menu_feedback_or_suggestion">Feedback ou sugestão</string>
     <string name="home_more_menu_about">Sobre</string>
+    <string name="home_more_options">Mais opções</string>
     <string name="apm_webui_open">Abrir</string>
     <string name="enable_web_debugging">Ativar depuração do WebView</string>
     <string name="enable_web_debugging_summary">Pode ser usado para depurar o WebUI. Por favor, ative somente quando necessário.</string>

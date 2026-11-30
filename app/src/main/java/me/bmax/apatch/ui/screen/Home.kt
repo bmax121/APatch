@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -144,40 +145,42 @@ fun HomeScreen(navigator: DestinationsNavigator) {
             )
         }
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .padding(
-                    top = innerPadding.calculateTopPadding(),
-                )
-                .verticalScroll(rememberScrollState())
-                .padding(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = 6.dp,
-                    bottom = innerPadding.calculateBottomPadding() + 20.dp,
-                ),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            WarningCard()
-            KStatusCard(kpState, apState, navigator)
-            if (kpState != APApplication.State.UNKNOWN_STATE && apState != APApplication.State.ANDROIDPATCH_INSTALLED) {
-                AStatusCard(apState)
-            }
-            val prefs = APApplication.sharedPreferences
-            val checkUpdate by produceState(initialValue = prefs.getBoolean("check_update", true)) {
-                val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { p, key ->
-                    if (key == "check_update") {
-                        value = p.getBoolean(key, true)
-                    }
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 640.dp)
+                    .fillMaxWidth()
+                    .padding(top = innerPadding.calculateTopPadding())
+                    .verticalScroll(rememberScrollState())
+                    .padding(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 6.dp,
+                        bottom = innerPadding.calculateBottomPadding() + 20.dp,
+                    ),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                WarningCard()
+                KStatusCard(kpState, apState, navigator)
+                if (kpState != APApplication.State.UNKNOWN_STATE && apState != APApplication.State.ANDROIDPATCH_INSTALLED) {
+                    AStatusCard(apState)
                 }
-                prefs.registerOnSharedPreferenceChangeListener(listener)
-                awaitDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+                val prefs = APApplication.sharedPreferences
+                val checkUpdate by produceState(initialValue = prefs.getBoolean("check_update", true)) {
+                    val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { p, key ->
+                        if (key == "check_update") {
+                            value = p.getBoolean(key, true)
+                        }
+                    }
+                    prefs.registerOnSharedPreferenceChangeListener(listener)
+                    awaitDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+                }
+                if (checkUpdate) {
+                    UpdateCard()
+                }
+                InfoCard(kpState, apState)
+                LearnMoreCard()
             }
-            if (checkUpdate) {
-                UpdateCard()
-            }
-            InfoCard(kpState, apState)
-            LearnMoreCard()
         }
     }
 }
@@ -361,7 +364,7 @@ private fun TopBar(
                 APIconButton(onClick = { showDropdownMoreOptions = true }) {
                     APIcon(
                         imageVector = Icons.Rounded.MoreVert,
-                        contentDescription = stringResource(id = R.string.settings),
+                        contentDescription = stringResource(id = R.string.home_more_options),
                         modifier = Modifier.size(19.dp),
                     )
                 }

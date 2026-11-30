@@ -171,6 +171,7 @@
     <string name="mode_select_page_select_file">یک نمونه بوت را برای وصله کردن انتخاب کنید</string>
     <string name="home_new_apatch_found">نسخه جدید %s در دسترس است، برای بروزرسانی کلیک کنید.</string>
     <string name="home_more_menu_about">درباره</string>
+    <string name="home_more_options">گزینه‌های بیشتر</string>
     <string name="kpm_control_paramters">پارامتر ها</string>
     <string name="kpm_control_ok">عملیات موفق بود!</string>
     <string name="kpm_control_failed">عملیات ناموفق بود!</string>

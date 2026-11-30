@@ -148,6 +148,7 @@
     <string name="red_theme">Czerwony</string>
     <string name="setting_reset_su_new_path">Nowa pełna ścieżka</string>
     <string name="home_more_menu_about">O aplikacji</string>
+    <string name="home_more_options">Więcej opcji</string>
     <string name="apm_webui_open">Otwórz</string>
     <string name="green_theme">Zielony</string>
     <string name="home_dialog_uninstall_ap_only">Usuń AndroidPatch</string>

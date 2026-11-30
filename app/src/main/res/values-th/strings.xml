@@ -183,6 +183,7 @@
     <string name="about_app_desc">โซลูชันรูทเคอร์เนลที่มีเพียงอิมเมจเคอร์เนลแบบสตริปเท่านั้น ซึ่งให้ความสามารถในการติดตั้งโมดูลระบบและเชื่อมต่อฟังก์ชันเคอร์เนล</string>
     <string name="home_more_menu_feedback_or_suggestion">สอบถามข้อมูลเพิ่มเติมได้หรือมีปัญญาทางเทคนิค</string>
     <string name="home_more_menu_about">เกี่ยวกับ</string>
+    <string name="home_more_options">ตัวเลือกเพิ่มเติม</string>
     <string name="kpm_control_failed">การดำเนินการล้มเหลว!</string>
     <string name="blue_theme">ธีมสีฟ้า</string>
     <string name="apm_action">การกระทำ</string>

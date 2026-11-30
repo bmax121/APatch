@@ -181,6 +181,7 @@
     <string name="home_more_menu_feedback_or_suggestion">Ανατροφοδότηση ή πρόταση</string>
     <string name="about_telegram_channel">Κανάλι Telegram</string>
     <string name="home_more_menu_about">Σχετικά με</string>
+    <string name="home_more_options">Περισσότερες επιλογές</string>
     <string name="home_dialog_uninstall_title">Απεγκατάσταση</string>
     <string name="settings_night_mode_follow_sys_summary">Αυτόματη εναλλαγή σε σκούρο θέμα με βάση τις ρυθμίσεις συστήματος</string>
     <string name="settings_night_theme_enabled">Ενεργοποίηση σκούρου θέματος</string>

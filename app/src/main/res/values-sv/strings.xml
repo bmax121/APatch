@@ -117,6 +117,7 @@
     <string name="enable_web_debugging">Aktivera felsökning för WebView</string>
     <string name="mode_select_page_patch_and_install">Patcha och installera</string>
     <string name="home_more_menu_about">Om</string>
+    <string name="home_more_options">Fler alternativ</string>
     <string name="home_more_menu_feedback_or_suggestion">Återkoppling eller förslag</string>
     <string name="kpm_control_ok">Åtgärden lyckades!</string>
     <string name="kpm_control_failed">Åtgärden misslyckades!</string>

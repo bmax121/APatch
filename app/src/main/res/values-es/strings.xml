@@ -140,6 +140,7 @@
     <string name="settings_check_update">Buscar actualizaciones</string>
     <string name="home_more_menu_feedback_or_suggestion">Comentarios o sugerencias</string>
     <string name="home_more_menu_about">Acerca de</string>
+    <string name="home_more_options">Más opciones</string>
     <string name="mode_select_page_install_inactive_slot">Instalar en la partición («slot») inactiva (tras una actualización OTA)</string>
     <string name="mode_select_page_select_file">Elige una imagen de arranque «boot» que parchear</string>
     <string name="mode_select_page_title">Instalar</string>

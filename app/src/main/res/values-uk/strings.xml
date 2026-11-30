@@ -150,6 +150,7 @@
     <string name="kpm_install">Встановити</string>
     <string name="mode_select_page_title">Встановити</string>
     <string name="home_more_menu_about">Про</string>
+    <string name="home_more_options">Інші параметри</string>
     <string name="mode_select_page_install_inactive_slot">Встановити в неактивний слот (після OTA)</string>
     <string name="home_dialog_uninstall_title">Видалити</string>
     <string name="home_dialog_uninstall_ap_only">Видалити AndroidPatch</string>

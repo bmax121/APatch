@@ -156,6 +156,7 @@
     <string name="indigo_theme">Indigo</string>
     <string name="patch_select_bootimg_btn">Odaberite pokretanje</string>
     <string name="home_more_menu_about">Informacije</string>
+    <string name="home_more_options">Više opcija</string>
     <string name="home_install_unknown_summary">Pritisnite za instalaciju</string>
     <string name="home_kpatch_info_title">Informacije</string>
     <string name="patch_start_unpatch_btn">Makni patch</string>

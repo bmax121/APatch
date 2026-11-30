@@ -98,6 +98,7 @@
     <string name="home_learn_apatch">Lær APatch</string>
     <string name="home_manager_version">Manager-version</string>
     <string name="home_more_menu_about">Om</string>
+    <string name="home_more_options">Flere muligheder</string>
     <string name="home_more_menu_feedback_or_suggestion">Feedback eller forslag</string>
     <string name="home_new_apatch_found">Ny version %s er tilgængelig. Klik for at opgradere.</string>
     <string name="home_patch_set_key_desc">Eneste adgangsoplysning for KernelPatch</string>

@@ -150,6 +150,7 @@
     <string name="apm_action">Akce</string>
     <string name="patch_item_kpimg">kpimg</string>
     <string name="home_more_menu_about">O projektu</string>
+    <string name="home_more_options">Další možnosti</string>
     <string name="patch_item_bootimg">bootimg</string>
     <string name="home_new_apatch_found">Je k dispozici nová verze: %s, kliknutím aktualizovat.</string>
     <string name="mode_select_page_select_file">Vybrat a záplatovat bootovací obraz</string>

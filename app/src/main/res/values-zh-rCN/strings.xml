@@ -164,6 +164,7 @@
 \n确定要继续吗？</string>
     <string name="home_more_menu_feedback_or_suggestion">反馈或建议</string>
     <string name="home_more_menu_about">关于</string>
+    <string name="home_more_options">更多选项</string>
     <string name="settings_check_update">检查更新</string>
     <string name="patch_mode_install_to_next_slot">修补另一槽位内核</string>
     <string name="apm_webui_open">打开</string>

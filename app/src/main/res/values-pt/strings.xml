@@ -162,6 +162,7 @@
 \nUse esta opção somente após a conclusão do OTA.
 \nContinuar?</string>
     <string name="home_more_menu_about">Acerca</string>
+    <string name="home_more_options">Mais opções</string>
     <string name="kpm_control_dialog_title">Controlar KPModule</string>
     <string name="settings_night_theme_enabled">Ativar tema escuro</string>
     <string name="save_log">Salvar logs</string>

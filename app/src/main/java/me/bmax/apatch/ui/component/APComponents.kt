@@ -30,12 +30,13 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -86,8 +87,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.bmax.apatch.ui.theme.APatchTheme
-import me.bmax.apatch.ui.theme.LocalAPContentColor
 import me.bmax.apatch.util.ui.LocalAPBottomBarPadding
+import me.bmax.apatch.ui.theme.LocalAPContentColor
 
 @Composable
 fun APText(
@@ -858,11 +859,8 @@ fun APScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val colors = APatchTheme.colors
-    val bottomDockPadding = LocalAPBottomBarPadding.current
-    val navBottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val effectiveBottomPadding = if (bottomDockPadding > 0.dp) bottomDockPadding else navBottomInset
-
     val density = LocalDensity.current
+    val dockPadding = LocalAPBottomBarPadding.current
     var topBarHeightDp by remember { mutableStateOf(0.dp) }
 
     CompositionLocalProvider(LocalAPContentColor provides colors.textPrimary) {
@@ -870,11 +868,14 @@ fun APScaffold(
             modifier = modifier
                 .fillMaxSize()
                 .background(containerColor)
+                .windowInsetsPadding(
+                    WindowInsets.navigationBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Bottom)
+                )
         ) {
             content(
                 PaddingValues(
                     top = topBarHeightDp,
-                    bottom = effectiveBottomPadding,
+                    bottom = dockPadding,
                 )
             )
 
@@ -893,7 +894,7 @@ fun APScaffold(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-                    .padding(end = 16.dp, bottom = effectiveBottomPadding + 16.dp)
+                    .padding(end = 16.dp, bottom = dockPadding + 16.dp)
             ) {
                 floatingActionButton()
             }
@@ -903,7 +904,7 @@ fun APScaffold(
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-                    .padding(bottom = effectiveBottomPadding + 14.dp)
+                    .padding(bottom = dockPadding + 14.dp)
             ) {
                 snackbarHost()
             }

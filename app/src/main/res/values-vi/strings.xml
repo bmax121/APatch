@@ -195,6 +195,7 @@
     <string name="about_powered_by">Được cung cấp bởi %1$s</string>
     <string name="kpatch_version_update">Phiên bản: %1$s -&gt; %2$s</string>
     <string name="home_more_menu_about">Giới thiệu</string>
+    <string name="home_more_options">Tùy chọn khác</string>
     <string name="home_dialog_uninstall_title">Gỡ cài đặt</string>
     <string name="save_log">Lưu nhật ký</string>
     <string name="log_saved">Đã lưu nhật ký</string>

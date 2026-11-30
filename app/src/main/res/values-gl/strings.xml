@@ -92,6 +92,7 @@
     <string name="home_learn_apatch">Coñece APatch</string>
     <string name="home_manager_version">Versión do xestor</string>
     <string name="home_more_menu_about">Acerca de</string>
+    <string name="home_more_options">Máis opcións</string>
     <string name="home_more_menu_feedback_or_suggestion">Comentarios ou suxestións</string>
     <string name="home_need_update">Hai unha nova versión dispoñible</string>
     <string name="home_new_apatch_found">Hai unha nova versión %s dispoñible, preme para actualizar.</string>

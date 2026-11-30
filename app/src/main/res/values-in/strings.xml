@@ -140,6 +140,7 @@
     <string name="settings_check_update_summary">Otomatis memeriksa pembaruan saat membuka manajer</string>
     <string name="apm_webui_open">Buka</string>
     <string name="home_more_menu_about">Tentang</string>
+    <string name="home_more_options">Opsi lainnya</string>
     <string name="mode_select_page_patch_and_install">Patch dan pasang</string>
     <string name="mode_select_page_select_file">Pilih Boot Image</string>
     <string name="home_more_menu_feedback_or_suggestion">Saran dan Masukan</string>

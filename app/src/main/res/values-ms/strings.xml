@@ -127,6 +127,7 @@
     <string name="home_kpatch_version">Versi KernelPatch</string>
     <string name="home_manager_version">Versi pengurus</string>
     <string name="home_more_menu_about">Perihal</string>
+    <string name="home_more_options">Lagi pilihan</string>
     <string name="home_more_menu_feedback_or_suggestion">Maklum balas atau cadangan</string>
     <string name="home_new_apatch_found">Versi baharu %s tersedia, klik untuk menaik taraf.</string>
     <string name="home_selinux_status">Status SELinux</string>
