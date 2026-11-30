@@ -154,6 +154,7 @@
     <string name="mode_select_page_select_file">Wählen Sie ein Boot-Image zum Patchen aus</string>
     <string name="home_more_menu_feedback_or_suggestion">Rückmeldung oder Anregung</string>
     <string name="home_more_menu_about">Über</string>
+    <string name="home_more_options">Weitere Optionen</string>
     <string name="home_dialog_uninstall_title">Deinstallieren</string>
     <string name="home_dialog_uninstall_ap_only">AndroidPatch entfernen</string>
     <string name="kpm_control_dialog_title">KPModule steuern</string>

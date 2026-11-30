@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MoreVert
@@ -37,7 +38,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -72,6 +72,15 @@ import me.bmax.apatch.ui.viewmodel.SuperUserViewModel
 fun SuperUserScreen() {
     val viewModel = viewModel<SuperUserViewModel>()
     val scope = rememberCoroutineScope()
+    val listState = rememberLazyListState()
+    val refresh: () -> Unit = {
+        if (!viewModel.isRefreshing) {
+            scope.launch {
+                viewModel.fetchAppList()
+                listState.scrollToItem(0)
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         if (viewModel.appList.isEmpty()) {
@@ -110,8 +119,8 @@ fun SuperUserScreen() {
                                 text = stringResource(R.string.su_refresh),
                                 icon = Icons.Rounded.Refresh,
                                 onClick = {
-                                    scope.launch { viewModel.fetchAppList() }
                                     showDropdown = false
+                                    refresh()
                                 },
                             )
 
@@ -134,20 +143,20 @@ fun SuperUserScreen() {
         },
     ) { innerPadding ->
         APPullToRefreshBox(
-            modifier = Modifier.fillMaxSize(),
-            topPaddingDp = innerPadding.calculateTopPadding(),
-            onRefresh = { scope.launch { viewModel.fetchAppList() } },
+            modifier = Modifier.fillMaxSize().padding(top = innerPadding.calculateTopPadding()),
+            onRefresh = refresh,
             isRefreshing = viewModel.isRefreshing,
         ) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
+                state = listState,
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     end = 16.dp,
-                    top = innerPadding.calculateTopPadding() + 4.dp,
+                    top = 4.dp,
                     bottom = innerPadding.calculateBottomPadding() + 20.dp,
                 ),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(viewModel.appList, key = { it.packageName + it.uid }) { app ->
                     AppItem(app, viewModel)
@@ -168,25 +177,21 @@ private fun AppItem(
     var showEditProfile by remember { mutableStateOf(false) }
     val rootGranted = config.allow != 0
     val excluded = config.exclude == 1
-
     APCard(
-        shape = RoundedCornerShape(18.dp),
-        borderColor = if (rootGranted) colors.accentBorder else colors.border,
-        onClick = { showEditProfile = !showEditProfile },
+        modifier = Modifier.fillMaxWidth(),
+        onClick = if (rootGranted) null else ({ showEditProfile = !showEditProfile }),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 13.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current).data(app.packageInfo)
                     .crossfade(true).build(),
-                contentDescription = app.label,
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(12.dp)),
+                contentDescription = null,
+                modifier = Modifier.size(44.dp),
             )
 
             Spacer(Modifier.width(12.dp))
@@ -257,7 +262,7 @@ private fun AppItem(
             exit = fadeOut() + shrinkVertically(),
         ) {
             Column {
-                APDivider(modifier = Modifier.padding(horizontal = 14.dp))
+                APDivider(modifier = Modifier.padding(horizontal = 16.dp))
                 SwitchItem(
                     icon = Icons.Rounded.Security,
                     title = stringResource(id = R.string.su_pkg_excluded_setting_title),

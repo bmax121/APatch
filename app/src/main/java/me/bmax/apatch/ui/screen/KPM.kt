@@ -25,7 +25,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.SaveAlt
@@ -42,6 +41,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -52,7 +53,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewModelScope
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.OnlineModuleScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.PatchesDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import com.topjohnwu.superuser.nio.ExtendedFile
@@ -91,6 +91,7 @@ import me.bmax.apatch.ui.component.ModuleDownloadProgressDialog
 import me.bmax.apatch.ui.component.ModuleUpdateButton
 import me.bmax.apatch.ui.component.SearchAppBar
 import me.bmax.apatch.ui.component.rememberConfirmDialog
+import me.bmax.apatch.ui.component.ModuleReorder
 import me.bmax.apatch.ui.component.rememberLoadingDialog
 import me.bmax.apatch.ui.theme.APatchTheme
 import me.bmax.apatch.ui.viewmodel.KPModel
@@ -156,7 +157,8 @@ fun KPModuleScreen(navigator: DestinationsNavigator) {
             SearchAppBar(
                 searchText = viewModel.search,
                 onSearchTextChange = { viewModel.search = it },
-                searchBarPlaceHolderText = stringResource(R.string.search_modules)
+                searchBarPlaceHolderText = stringResource(R.string.search_modules),
+                dropdownContent = { OnlineModulesButton(navigator, kpm = true) },
             )
         },
         snackbarHost = { APSnackbarHost(snackBarHost) },
@@ -164,7 +166,6 @@ fun KPModuleScreen(navigator: DestinationsNavigator) {
             val scope = rememberCoroutineScope()
             val context = LocalContext.current
 
-            val moduleOnline = stringResource(id = R.string.online_module)
             val moduleLoad = stringResource(id = R.string.kpm_load)
             val moduleInstall = stringResource(id = R.string.kpm_install)
             val moduleEmbed = stringResource(id = R.string.kpm_embed)
@@ -207,32 +208,29 @@ fun KPModuleScreen(navigator: DestinationsNavigator) {
             }
 
             var expanded by remember { mutableStateOf(false) }
+            val density = LocalDensity.current
+            var anchorHeight by remember { mutableStateOf(48.dp) }
 
             Box {
                 APFloatingActionButton(
+                    modifier = Modifier.onSizeChanged { anchorHeight = with(density) { it.height.toDp() } },
+                    tonal = true,
                     onClick = { expanded = !expanded }
                 ) {
                     APIcon(
-                        painter = painterResource(id = R.drawable.package_import),
+                        imageVector = Icons.Rounded.Add,
                         contentDescription = stringResource(R.string.kpm_add_kpm),
-                        modifier = Modifier.size(22.dp),
+                        tint = colors.accent,
+                        modifier = Modifier.size(24.dp),
                     )
                 }
 
                 APDropdownMenu(
                     expanded = expanded,
                     onDismissRequest = { expanded = false },
-                    anchorHeight = 56.dp,
+                    anchorHeight = anchorHeight,
                     openAbove = true,
                 ) {
-                    APDropdownMenuItem(
-                        text = moduleOnline,
-                        icon = Icons.Rounded.CloudDownload,
-                        onClick = {
-                            expanded = false
-                            navigator.navigate(OnlineModuleScreenDestination(kpmOnly = true))
-                        }
-                    )
                     APDropdownMenuItem(
                         text = moduleEmbed,
                         icon = Icons.Rounded.Memory,
@@ -396,6 +394,7 @@ private fun KPModuleList(
     contentPadding: PaddingValues,
     state: LazyListState,
 ) {
+    val reorder = remember(state) { ModuleReorder(state) }
     val colors = APatchTheme.colors
     val moduleStr = stringResource(id = R.string.kpm)
     val moduleUninstallConfirm = stringResource(id = R.string.kpm_unload_confirm)
@@ -543,7 +542,9 @@ private fun KPModuleList(
         isRefreshing = viewModel.isRefreshing
     ) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = with(reorder) {
+                Modifier.fillMaxSize().dragModules(modules.map { it.moduleId }, viewModel::moveModule)
+            },
             state = state,
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(
@@ -557,9 +558,7 @@ private fun KPModuleList(
                 modules.isEmpty() -> {
                     item {
                         Box(
-                            modifier = Modifier
-                                .fillParentMaxWidth()
-                                .height(360.dp),
+                            modifier = Modifier.fillParentMaxSize(),
                             contentAlignment = Alignment.Center
                         ) {
                             APText(
@@ -573,10 +572,11 @@ private fun KPModuleList(
                 }
 
                 else -> {
-                    items(modules) { module ->
+                    items(reorder.arranged(modules) { it.moduleId }, key = { it.moduleId }) { module ->
                         val scope = rememberCoroutineScope()
                         KPModuleItem(
                             module = module,
+                            modifier = if (reorder.isDragging(module.moduleId)) reorder.itemModifier(module.moduleId) else Modifier.animateItem(),
                             update = viewModel.updates[module.moduleId],
                             onUninstall = { scope.launch { onModuleUninstall(module) } },
                             onControl = {
@@ -633,7 +633,6 @@ private fun KPModuleItem(
     APCard(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
-        borderColor = if (update != null) colors.accentBorder else colors.border,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -723,15 +722,11 @@ private fun KPModuleItem(
                     .padding(horizontal = 16.dp, vertical = 10.dp)
                     .fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                if (update != null) {
-                    ModuleUpdateButton(onClick = { onUpdate(module) })
-                }
-
                 APButton(
                     onClick = { onControl(module) },
-                    variant = APButtonVariant.Tonal,
+                    variant = APButtonVariant.Secondary,
                     shape = RoundedCornerShape(12.dp),
                     contentPadding = PaddingValues(10.dp),
                 ) {
@@ -742,6 +737,11 @@ private fun KPModuleItem(
                     )
                 }
 
+                if (update != null) {
+                    ModuleUpdateButton(onClick = { onUpdate(module) })
+                }
+
+                Spacer(Modifier.weight(1f))
                 KPModuleRemoveButton(
                     enabled = true,
                     onClick = { onUninstall(module) },

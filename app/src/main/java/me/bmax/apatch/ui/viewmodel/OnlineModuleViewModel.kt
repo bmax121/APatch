@@ -27,15 +27,6 @@ private const val TAG = "OnlineModuleViewModel"
  */
 private const val MAX_PARALLEL_DOCS = 3
 
-/** Which half of the catalogue the listing shows. */
-enum class OnlineCategory(val kpm: Boolean?) {
-    ALL(null), SYSTEM(false), KPM(true);
-
-    companion object {
-        fun of(kpmOnly: Boolean): OnlineCategory = if (kpmOnly) KPM else ALL
-    }
-}
-
 /**
  * One row of the online listing: the catalogue entry, its document once it has
  * been read, and what the local stores say about it.
@@ -64,8 +55,7 @@ data class OnlineModule(
  * Drives the online listing: pages the catalogue, reads each entry's document
  * and compares it with what is installed.
  */
-class OnlineModuleViewModel : ViewModel() {
-    var category by mutableStateOf(OnlineCategory.ALL)
+class OnlineModuleViewModel(private val kpm: Boolean) : ViewModel() {
     var search by mutableStateOf("")
         private set
 
@@ -80,9 +70,6 @@ class OnlineModuleViewModel : ViewModel() {
     var errorMessage by mutableStateOf("")
         private set
 
-    /** Set once the destination has told us which category it was opened for. */
-    private var entered = false
-
     /** The next page to read; refresh resets it to 2 once page 1 is in. */
     private var nextPage = 1
 
@@ -91,15 +78,6 @@ class OnlineModuleViewModel : ViewModel() {
     private var pageJob: Job? = null
     private var searchJob: Job? = null
     private var enrichJob: Job? = null
-
-    /** Called when the screen is entered; refreshes on every visit. */
-    fun onEnter(kpmOnly: Boolean) {
-        if (!entered) {
-            entered = true
-            category = OnlineCategory.of(kpmOnly)
-        }
-        refresh()
-    }
 
     fun onSearchChange(text: String) {
         if (text == search) return
@@ -111,24 +89,18 @@ class OnlineModuleViewModel : ViewModel() {
         }
     }
 
-    fun onCategoryChange(value: OnlineCategory) {
-        if (category == value) return
-        category = value
-        searchJob?.cancel()
-        refresh()
-    }
-
     fun refresh() {
         pageJob?.cancel()
         enrichJob?.cancel()
         generation++
         val gen = generation
         isRefreshing = true
+        isLoadingMore = false
         errorMessage = ""
         pageJob = viewModelScope.launch(Dispatchers.IO) {
             val installed = installedModules()
             val fetched = runCatching {
-                ModuleRepo.listModules(1, ModuleRepo.PAGE_SIZE, category.kpm, search)
+                ModuleRepo.listModules(1, ModuleRepo.PAGE_SIZE, kpm, search)
             }
             if (gen != generation) return@launch
             val listed = fetched.getOrElse { error ->
@@ -139,7 +111,7 @@ class OnlineModuleViewModel : ViewModel() {
                 isRefreshing = false
                 return@launch
             }
-            val rows = listed.map { newRow(it, installed) }
+            val rows = listed.filter { it.kpm == kpm }.map { newRow(it, installed) }
             modules = rows
             hasMore = listed.size >= ModuleRepo.PAGE_SIZE
             nextPage = 2
@@ -158,7 +130,7 @@ class OnlineModuleViewModel : ViewModel() {
         pageJob = viewModelScope.launch(Dispatchers.IO) {
             val installed = installedModules()
             val fetched = runCatching {
-                ModuleRepo.listModules(target, ModuleRepo.PAGE_SIZE, category.kpm, search)
+                ModuleRepo.listModules(target, ModuleRepo.PAGE_SIZE, kpm, search)
             }
             if (gen != generation) return@launch
             val listed = fetched.getOrElse { error ->
@@ -167,7 +139,7 @@ class OnlineModuleViewModel : ViewModel() {
                 isLoadingMore = false
                 return@launch
             }
-            val rows = listed.map { newRow(it, installed) }
+            val rows = listed.filter { it.kpm == kpm }.map { newRow(it, installed) }
             modules = modules + rows
             hasMore = listed.size >= ModuleRepo.PAGE_SIZE
             nextPage = target + 1

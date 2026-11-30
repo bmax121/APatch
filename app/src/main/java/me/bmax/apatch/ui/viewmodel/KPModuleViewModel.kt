@@ -79,14 +79,21 @@ class KPModuleViewModel : ViewModel() {
     private data class CachedUpdate(val checkedAt: Long, val storedVersion: String, val update: KPModel.KpmUpdateInfo?)
 
     private val updateCache = mutableMapOf<String, CachedUpdate>()
+    private val displayOrder = ModuleDisplayOrder("kpm_display_order")
+
+    private val orderedModules by derivedStateOf {
+        val comparator = compareBy(Collator.getInstance(Locale.getDefault()), KPModel.KPMInfo::name)
+        displayOrder.apply(modules.sortedWith(comparator), KPModel.KPMInfo::moduleId)
+    }
 
     val moduleList by derivedStateOf {
-        val comparator = compareBy(Collator.getInstance(Locale.getDefault()), KPModel.KPMInfo::name)
-        modules.filter {
+        orderedModules.filter {
             it.name.contains(search, true) || it.moduleId.contains(search, true) ||
                 HanziToPinyin.getInstance().toPinyinString(it.name)?.contains(search, true) == true
-        }.sortedWith(comparator).also { isRefreshing = false }
+        }.also { isRefreshing = false }
     }
+
+    fun moveModule(id: String, targetId: String) = displayOrder.move(orderedModules.map(KPModel.KPMInfo::moduleId), id, targetId)
 
     fun markNeedRefresh() { isNeedRefresh = true }
 

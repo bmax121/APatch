@@ -159,6 +159,7 @@
     <string name="home_dialog_uninstall_title">Desinstal·la</string>
     <string name="home_manager_version">Versió del gestor</string>
     <string name="home_more_menu_about">Sobre</string>
+    <string name="home_more_options">Més opcions</string>
     <string name="home_more_menu_feedback_or_suggestion">Comentaris o suggeriments</string>
     <string name="home_new_apatch_found">La versió nova %s està disponible; feu clic per actualitzar-la.</string>
     <string name="home_selinux_status">Estat de SELinux</string>

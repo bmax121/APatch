@@ -249,12 +249,13 @@
 
     <string name="home_more_menu_feedback_or_suggestion">Feedback or suggestion</string>
     <string name="home_more_menu_about">About</string>
+    <string name="home_more_options">More options</string>
 
     <string name="home_dialog_uninstall_title">Uninstall</string>
 
     <string name="home_dialog_uninstall_ap_only">Remove AndroidPatch</string>
     <string name="home_dialog_uninstall_all">Uninstall all</string>
-    <string name="home_dialog_uninstall_message">Remove AndroidPatch only removes the manager app and keeps the patched boot image. Uninstall all also restores the stock boot image, and the device will lose root until it is patched again.</string>
+    <string name="home_dialog_uninstall_message">Remove AndroidPatch keeps the patched boot image. Uninstall all also lets you restore the stock boot image. Restoring it removes root access after reboot.</string>
 
     <string name="kpm_control_dialog_title">Control KPModule</string>
     <string name="kpm_control_dialog_content">Input control parameters:</string>

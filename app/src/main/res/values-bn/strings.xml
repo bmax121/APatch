@@ -164,6 +164,7 @@
     <string name="deep_orange_theme">গাড় কমলা</string>
     <string name="apm_webui_open">খুলুন</string>
     <string name="home_more_menu_about">বিস্তারিত</string>
+    <string name="home_more_options">আরও বিকল্প</string>
     <string name="home_dialog_uninstall_title">আনইনস্টল করুন</string>
     <string name="patch_item_kpimg">KPইমেজ</string>
     <string name="patch_mode_patch_and_install">মোড: প্যাচ এবং ইনস্টল</string>

@@ -134,6 +134,7 @@
     <string name="home_kpatch_info_title">Impormasyon</string>
     <string name="home_kpatch_version">Bersyon ng KernelPatch</string>
     <string name="home_more_menu_about">Tungkol</string>
+    <string name="home_more_options">Higit pang opsyon</string>
     <string name="home_more_menu_feedback_or_suggestion">Feedback o suhestiyon</string>
     <string name="home_new_apatch_found">May bagong bersyon na %s na available, i-click para i-upgrade.</string>
     <string name="home_system_version">Bersyon ng system</string>

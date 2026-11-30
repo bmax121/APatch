@@ -140,6 +140,7 @@
     <string name="settings_check_update">Vérifier les mises à jour</string>
     <string name="settings_check_update_summary">"Vérifier automatiquement les mises à jour à l\'ouverture de l\'application"</string>
     <string name="home_more_menu_about">À propos</string>
+    <string name="home_more_options">Plus d’options</string>
     <string name="home_install_unknown_summary">Cliquer pour installer</string>
     <string name="home_device_info">Appareil</string>
     <string name="home_system_version">Version du système</string>

@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -36,7 +37,6 @@ import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import me.bmax.apatch.BuildConfig
 import me.bmax.apatch.R
-import me.bmax.apatch.ui.component.APBadge
 import me.bmax.apatch.ui.component.APButton
 import me.bmax.apatch.ui.component.APButtonVariant
 import me.bmax.apatch.ui.component.APCard
@@ -97,40 +97,33 @@ fun AboutScreen(navigator: DestinationsNavigator) {
                 color = colors.textPrimary,
             )
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                APBadge(
-                    text = stringResource(
-                        id = R.string.about_app_version,
-                        if (BuildConfig.VERSION_NAME.contains(BuildConfig.VERSION_CODE.toString())) {
-                            "${BuildConfig.VERSION_CODE}"
-                        } else {
-                            "${BuildConfig.VERSION_CODE} (${BuildConfig.VERSION_NAME})"
-                        }
-                    ),
-                    containerColor = colors.accentSubtle,
-                    contentColor = colors.accent,
-                )
-                APBadge(
-                    text = "KP ${Version.buildKPVString()}",
-                    containerColor = colors.surfaceVariant,
-                    contentColor = colors.textSecondary,
-                )
-            }
+            val appVersion = stringResource(
+                id = R.string.about_app_version,
+                if (BuildConfig.VERSION_NAME.contains(BuildConfig.VERSION_CODE.toString())) {
+                    "${BuildConfig.VERSION_CODE}"
+                } else {
+                    "${BuildConfig.VERSION_CODE} (${BuildConfig.VERSION_NAME})"
+                }
+            )
+            APText(
+                text = "$appVersion · KP ${Version.buildKPVString()}",
+                style = APatchTheme.typography.labelMedium,
+                color = colors.textSecondary,
+                textAlign = TextAlign.Center,
+            )
 
             Spacer(modifier = Modifier.height(6.dp))
 
             APText(
                 text = stringResource(
                     id = R.string.about_powered_by,
-                    "KernelPatch (${Version.buildKPVString()})"
+                    "KernelPatch"
                 ),
                 style = APatchTheme.typography.bodySmall,
                 color = colors.textSecondary,
+                textAlign = TextAlign.Center,
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -143,25 +136,6 @@ fun AboutScreen(navigator: DestinationsNavigator) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    APButton(
-                        onClick = { uriHandler.openUri("https://github.com/bmax121/APatch") },
-                        variant = APButtonVariant.Tonal,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        APIcon(
-                            painter = painterResource(id = R.drawable.github),
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        APText(
-                            text = stringResource(id = R.string.about_github),
-                            style = APatchTheme.typography.labelLarge,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-
                     APButton(
                         onClick = { uriHandler.openUri("https://t.me/APatchChannel") },
                         variant = APButtonVariant.Tonal,
@@ -180,12 +154,50 @@ fun AboutScreen(navigator: DestinationsNavigator) {
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
+
+                    APButton(
+                        onClick = { uriHandler.openUri("https://t.me/apatch_discuss") },
+                        variant = APButtonVariant.Tonal,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        APIcon(
+                            painter = painterResource(id = R.drawable.telegram),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        APText(
+                            text = stringResource(id = R.string.about_telegram_group),
+                            style = APatchTheme.typography.labelLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    APButton(
+                        onClick = { uriHandler.openUri("https://github.com/bmax121/APatch") },
+                        variant = APButtonVariant.Secondary,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        APIcon(
+                            painter = painterResource(id = R.drawable.github),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        APText(
+                            text = stringResource(id = R.string.about_github),
+                            style = APatchTheme.typography.labelLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+
                     APButton(
                         onClick = { uriHandler.openUri("https://hosted.weblate.org/engage/APatch") },
                         variant = APButtonVariant.Secondary,
@@ -199,25 +211,6 @@ fun AboutScreen(navigator: DestinationsNavigator) {
                         Spacer(modifier = Modifier.width(8.dp))
                         APText(
                             text = stringResource(id = R.string.about_weblate),
-                            style = APatchTheme.typography.labelLarge,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-
-                    APButton(
-                        onClick = { uriHandler.openUri("https://t.me/apatch_discuss") },
-                        variant = APButtonVariant.Secondary,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        APIcon(
-                            painter = painterResource(id = R.drawable.telegram),
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        APText(
-                            text = stringResource(id = R.string.about_telegram_group),
                             style = APatchTheme.typography.labelLarge,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,

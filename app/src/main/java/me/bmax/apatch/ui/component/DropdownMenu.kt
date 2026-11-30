@@ -1,11 +1,15 @@
 package me.bmax.apatch.ui.component
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,6 +25,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,12 +36,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import me.bmax.apatch.ui.theme.APatchTheme
+
+private val LocalMenuActionsEnabled = compositionLocalOf { true }
 
 @Composable
 fun APDropdownMenu(
@@ -45,7 +56,9 @@ fun APDropdownMenu(
     openAbove: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    if (!expanded) return
+    val visibility = remember { MutableTransitionState(false) }
+    visibility.targetState = expanded
+    if (!expanded && !visibility.currentState && visibility.isIdle) return
     val colors = APatchTheme.colors
     val density = LocalDensity.current
     val shape = RoundedCornerShape(16.dp)
@@ -53,26 +66,30 @@ fun APDropdownMenu(
         if (openAbove) -(anchorHeight + 8.dp).roundToPx() else (anchorHeight + 6.dp).roundToPx()
     }
     val alignment = if (openAbove) Alignment.BottomEnd else Alignment.TopEnd
-    val origin = if (openAbove) TransformOrigin(1f, 1f) else TransformOrigin(1f, 0f)
+    val origin = TransformOrigin(
+        if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1f else 0f,
+        if (openAbove) 1f else 0f,
+    )
+    val travel = with(density) { if (openAbove) 8.dp.roundToPx() else -8.dp.roundToPx() }
 
     Popup(
         alignment = alignment,
         offset = IntOffset(0, offsetY),
-        onDismissRequest = onDismissRequest,
+        onDismissRequest = { if (expanded) onDismissRequest() },
         properties = PopupProperties(focusable = true),
     ) {
         AnimatedVisibility(
-            visible = true,
-            enter = fadeIn(tween(120)) + scaleIn(
-                initialScale = 0.92f,
+            visibleState = visibility,
+            enter = fadeIn(tween(150)) + scaleIn(
+                initialScale = 0.86f,
                 transformOrigin = origin,
-                animationSpec = tween(140),
-            ),
-            exit = fadeOut(tween(100)) + scaleOut(
+                animationSpec = tween(240, easing = FastOutSlowInEasing),
+            ) + slideInVertically(tween(240)) { travel },
+            exit = fadeOut(tween(130)) + scaleOut(
                 targetScale = 0.92f,
                 transformOrigin = origin,
-                animationSpec = tween(100),
-            ),
+                animationSpec = tween(160),
+            ) + slideOutVertically(tween(160)) { travel / 2 },
         ) {
             Column(
                 modifier = modifier
@@ -88,8 +105,11 @@ fun APDropdownMenu(
                     .background(colors.surface, shape)
                     .border(1.dp, colors.borderStrong, shape)
                     .padding(6.dp),
-                content = content,
-            )
+            ) {
+                CompositionLocalProvider(LocalMenuActionsEnabled provides expanded) {
+                    content()
+                }
+            }
         }
     }
 }
@@ -107,7 +127,7 @@ fun APDropdownMenuItem(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .clickable(onClick = onClick)
+            .clickable(enabled = LocalMenuActionsEnabled.current, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

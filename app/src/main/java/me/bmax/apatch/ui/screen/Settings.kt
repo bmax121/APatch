@@ -187,110 +187,6 @@ fun SettingScreen() {
                 ),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            if (kPatchReady || aPatchReady) {
-                APSettingsGroup(title = stringResource(R.string.kernel_patch)) {
-                    var hasPrev = false
-
-                    if (kPatchReady && aPatchReady) {
-                        SwitchItem(
-                            icon = Icons.Rounded.Engineering,
-                            title = stringResource(id = R.string.settings_global_namespace_mode),
-                            summary = stringResource(id = R.string.settings_global_namespace_mode_summary),
-                            checked = isGlobalNamespaceEnabled,
-                            enabled = namespaceLoaded,
-                            onCheckedChange = {
-                                setGlobalNamespaceEnabled(if (isGlobalNamespaceEnabled) "0" else "1")
-                                isGlobalNamespaceEnabled = it
-                            }
-                        )
-                        hasPrev = true
-
-                        val kernelVersion = remember { getKernelVersionCode() }
-                        val kernelSupported = (kernelVersion ?: 0) >= 419
-                        val isGki = remember { isGkiKernel() }
-                        var selinuxHideEnabled by rememberSaveable {
-                            mutableStateOf(prefs.getBoolean("selinux_hide_enabled", false))
-                        }
-                        val showSelinuxHideWarning = remember { mutableStateOf(false) }
-
-                        fun applySelinuxHide(enabled: Boolean) {
-                            scope.launch(Dispatchers.IO) {
-                                val command = if (enabled) {
-                                    "touch ${APApplication.SELINUX_HIDE_FILE}"
-                                } else {
-                                    "rm -f ${APApplication.SELINUX_HIDE_FILE}"
-                                }
-                                val result = rootShellForResult(command)
-                                Log.d("SelinuxHideToggle", "$command result: ${result.code}")
-                                if (result.isSuccess) {
-                                    prefs.edit { putBoolean("selinux_hide_enabled", enabled) }
-                                    selinuxHideEnabled = enabled
-                                }
-                            }
-                        }
-
-                        APDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        SwitchItem(
-                            icon = Icons.Rounded.Security,
-                            title = stringResource(id = R.string.settings_selinux_hide),
-                            summary = stringResource(id = R.string.settings_selinux_hide_summary),
-                            checked = selinuxHideEnabled,
-                            enabled = kernelSupported,
-                            onCheckedChange = { enabled ->
-                                if (enabled) {
-                                    val below510 = (kernelVersion ?: 0) < 510
-                                    if (below510 || !isGki) {
-                                        showSelinuxHideWarning.value = true
-                                    } else {
-                                        applySelinuxHide(true)
-                                    }
-                                } else {
-                                    applySelinuxHide(false)
-                                }
-                            }
-                        )
-
-                        if (showSelinuxHideWarning.value) {
-                            SelinuxHideWarningDialog(
-                                showDialog = showSelinuxHideWarning,
-                                kernelVersion = kernelVersion,
-                                isGki = isGki,
-                                onConfirm = { applySelinuxHide(true) },
-                            )
-                        }
-                    }
-
-                    if (aPatchReady) {
-                        if (hasPrev) APDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        var enableWebDebugging by rememberSaveable {
-                            mutableStateOf(prefs.getBoolean("enable_web_debugging", false))
-                        }
-                        SwitchItem(
-                            icon = Icons.Rounded.DeveloperMode,
-                            title = stringResource(id = R.string.enable_web_debugging),
-                            summary = stringResource(id = R.string.enable_web_debugging_summary),
-                            checked = enableWebDebugging
-                        ) {
-                            APApplication.sharedPreferences.edit {
-                                putBoolean("enable_web_debugging", it)
-                            }
-                            enableWebDebugging = it
-                        }
-                        hasPrev = true
-                    }
-
-                    if (kPatchReady) {
-                        if (hasPrev) APDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        ActionItem(
-                            icon = Icons.Rounded.Commit,
-                            title = stringResource(id = R.string.setting_reset_su_path),
-                            summary = Natives.suPath(),
-                            onClick = { showResetSuPathDialog.value = true },
-                        )
-                    }
-                }
-            }
-
             APSettingsGroup(title = stringResource(R.string.settings_custom_color_theme)) {
                 var checkUpdate by rememberSaveable {
                     mutableStateOf(prefs.getBoolean("check_update", true))
@@ -405,6 +301,110 @@ fun SettingScreen() {
                     } ?: stringResource(id = R.string.system_default),
                     onClick = { showLanguageDialog.value = true },
                 )
+            }
+
+            if (kPatchReady || aPatchReady) {
+                APSettingsGroup(title = stringResource(R.string.kernel_patch)) {
+                    var hasPrev = false
+
+                    if (kPatchReady && aPatchReady) {
+                        SwitchItem(
+                            icon = Icons.Rounded.Engineering,
+                            title = stringResource(id = R.string.settings_global_namespace_mode),
+                            summary = stringResource(id = R.string.settings_global_namespace_mode_summary),
+                            checked = isGlobalNamespaceEnabled,
+                            enabled = namespaceLoaded,
+                            onCheckedChange = {
+                                setGlobalNamespaceEnabled(if (isGlobalNamespaceEnabled) "0" else "1")
+                                isGlobalNamespaceEnabled = it
+                            }
+                        )
+                        hasPrev = true
+
+                        val kernelVersion = remember { getKernelVersionCode() }
+                        val kernelSupported = (kernelVersion ?: 0) >= 419
+                        val isGki = remember { isGkiKernel() }
+                        var selinuxHideEnabled by rememberSaveable {
+                            mutableStateOf(prefs.getBoolean("selinux_hide_enabled", false))
+                        }
+                        val showSelinuxHideWarning = remember { mutableStateOf(false) }
+
+                        fun applySelinuxHide(enabled: Boolean) {
+                            scope.launch(Dispatchers.IO) {
+                                val command = if (enabled) {
+                                    "touch ${APApplication.SELINUX_HIDE_FILE}"
+                                } else {
+                                    "rm -f ${APApplication.SELINUX_HIDE_FILE}"
+                                }
+                                val result = rootShellForResult(command)
+                                Log.d("SelinuxHideToggle", "$command result: ${result.code}")
+                                if (result.isSuccess) {
+                                    prefs.edit { putBoolean("selinux_hide_enabled", enabled) }
+                                    selinuxHideEnabled = enabled
+                                }
+                            }
+                        }
+
+                        APDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                        SwitchItem(
+                            icon = Icons.Rounded.Security,
+                            title = stringResource(id = R.string.settings_selinux_hide),
+                            summary = stringResource(id = R.string.settings_selinux_hide_summary),
+                            checked = selinuxHideEnabled,
+                            enabled = kernelSupported,
+                            onCheckedChange = { enabled ->
+                                if (enabled) {
+                                    val below510 = (kernelVersion ?: 0) < 510
+                                    if (below510 || !isGki) {
+                                        showSelinuxHideWarning.value = true
+                                    } else {
+                                        applySelinuxHide(true)
+                                    }
+                                } else {
+                                    applySelinuxHide(false)
+                                }
+                            }
+                        )
+
+                        if (showSelinuxHideWarning.value) {
+                            SelinuxHideWarningDialog(
+                                showDialog = showSelinuxHideWarning,
+                                kernelVersion = kernelVersion,
+                                isGki = isGki,
+                                onConfirm = { applySelinuxHide(true) },
+                            )
+                        }
+                    }
+
+                    if (aPatchReady) {
+                        if (hasPrev) APDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                        var enableWebDebugging by rememberSaveable {
+                            mutableStateOf(prefs.getBoolean("enable_web_debugging", false))
+                        }
+                        SwitchItem(
+                            icon = Icons.Rounded.DeveloperMode,
+                            title = stringResource(id = R.string.enable_web_debugging),
+                            summary = stringResource(id = R.string.enable_web_debugging_summary),
+                            checked = enableWebDebugging
+                        ) {
+                            APApplication.sharedPreferences.edit {
+                                putBoolean("enable_web_debugging", it)
+                            }
+                            enableWebDebugging = it
+                        }
+                        hasPrev = true
+                    }
+
+                    if (kPatchReady) {
+                        if (hasPrev) APDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                        ActionItem(
+                            icon = Icons.Rounded.Commit,
+                            title = stringResource(id = R.string.setting_reset_su_path),
+                            summary = Natives.suPath(),
+                            onClick = { showResetSuPathDialog.value = true },
+                        )
+                    }
+                }
             }
 
             APSettingsGroup {

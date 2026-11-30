@@ -111,6 +111,7 @@
     <string name="home_new_apatch_found">새 버전 사용 가능: %s, 업그레이드하려면 클릭하세요</string>
     <string name="kpatch_version_update">버전: %1$s -&gt; %2$s</string>
     <string name="home_more_menu_about">정보</string>
+    <string name="home_more_options">옵션 더보기</string>
     <string name="home_more_menu_feedback_or_suggestion">피드백 또는 제안</string>
     <string name="kpm_add_kpm">KPM 추가</string>
     <string name="home_install_unknown_summary">클릭하여 설치</string>

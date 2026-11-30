@@ -162,6 +162,7 @@
     <string name="mode_select_page_install_inactive_slot">Asenna ei-aktiiviseen kiinnittimeen (OTA:n jälkeen)</string>
     <string name="home_more_menu_feedback_or_suggestion">Palaute tai ehdotus</string>
     <string name="home_more_menu_about">Tietoja</string>
+    <string name="home_more_options">Lisää vaihtoehtoja</string>
     <string name="home_dialog_uninstall_title">Poista asennus</string>
     <string name="home_dialog_uninstall_ap_only">Poista AndroidPatch</string>
     <string name="home_dialog_uninstall_all">Poista koko asennus</string>
