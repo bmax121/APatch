@@ -793,7 +793,7 @@ private fun InfoCard(kpState: APApplication.State, apState: APApplication.State)
                 add(InfoRowData(Icons.Rounded.Memory, stringResource(R.string.home_kernel), uname.release, mono = true))
                 add(InfoRowData(Icons.Rounded.Android, stringResource(R.string.home_system_version), getSystemVersion()))
                 add(InfoRowData(Icons.Rounded.Fingerprint, stringResource(R.string.home_fingerprint), Build.FINGERPRINT, mono = true))
-                add(InfoRowData(Icons.Rounded.Security, stringResource(R.string.home_selinux_status), selinux, isSelinux = true))
+                add(InfoRowData(Icons.Rounded.Security, stringResource(R.string.home_selinux_status), selinux))
             }
 
             rows.forEachIndexed { index, item ->
@@ -831,26 +831,11 @@ private fun InfoCard(kpState: APApplication.State, apState: APApplication.State)
                             style = APatchTheme.typography.labelMedium,
                             color = colors.textSecondary,
                         )
-                        if (item.isSelinux) {
-                            val isEnforcing = item.value.equals(stringResource(R.string.home_selinux_status_enforcing), ignoreCase = true)
-                            val isPermissive = item.value.equals(stringResource(R.string.home_selinux_status_permissive), ignoreCase = true)
-                            val badgeColor = when {
-                                isEnforcing -> colors.success
-                                isPermissive -> colors.warning
-                                else -> colors.textSecondary
-                            }
-                            APBadge(
-                                text = item.value,
-                                containerColor = badgeColor.copy(alpha = 0.14f),
-                                contentColor = badgeColor,
-                            )
-                        } else {
-                            APText(
-                                text = item.value,
-                                style = if (item.mono) APatchTheme.typography.mono.copy(fontSize = 13.sp, lineHeight = 18.sp) else APatchTheme.typography.bodyMedium,
-                                color = colors.textPrimary,
-                            )
-                        }
+                        APText(
+                            text = item.value,
+                            style = if (item.mono) APatchTheme.typography.mono.copy(fontSize = 13.sp, lineHeight = 18.sp) else APatchTheme.typography.bodyMedium,
+                            color = colors.textPrimary,
+                        )
                     }
                 }
             }
@@ -863,7 +848,6 @@ private data class InfoRowData(
     val label: String,
     val value: String,
     val mono: Boolean = false,
-    val isSelinux: Boolean = false,
 )
 
 @Composable
