@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -36,7 +37,6 @@ import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import me.bmax.apatch.BuildConfig
 import me.bmax.apatch.R
-import me.bmax.apatch.ui.component.APBadge
 import me.bmax.apatch.ui.component.APButton
 import me.bmax.apatch.ui.component.APButtonVariant
 import me.bmax.apatch.ui.component.APCard
@@ -97,40 +97,33 @@ fun AboutScreen(navigator: DestinationsNavigator) {
                 color = colors.textPrimary,
             )
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                APBadge(
-                    text = stringResource(
-                        id = R.string.about_app_version,
-                        if (BuildConfig.VERSION_NAME.contains(BuildConfig.VERSION_CODE.toString())) {
-                            "${BuildConfig.VERSION_CODE}"
-                        } else {
-                            "${BuildConfig.VERSION_CODE} (${BuildConfig.VERSION_NAME})"
-                        }
-                    ),
-                    containerColor = colors.accentSubtle,
-                    contentColor = colors.accent,
-                )
-                APBadge(
-                    text = "KP ${Version.buildKPVString()}",
-                    containerColor = colors.surfaceVariant,
-                    contentColor = colors.textSecondary,
-                )
-            }
+            val appVersion = stringResource(
+                id = R.string.about_app_version,
+                if (BuildConfig.VERSION_NAME.contains(BuildConfig.VERSION_CODE.toString())) {
+                    "${BuildConfig.VERSION_CODE}"
+                } else {
+                    "${BuildConfig.VERSION_CODE} (${BuildConfig.VERSION_NAME})"
+                }
+            )
+            APText(
+                text = "$appVersion · KP ${Version.buildKPVString()}",
+                style = APatchTheme.typography.labelMedium,
+                color = colors.textSecondary,
+                textAlign = TextAlign.Center,
+            )
 
             Spacer(modifier = Modifier.height(6.dp))
 
             APText(
                 text = stringResource(
                     id = R.string.about_powered_by,
-                    "KernelPatch (${Version.buildKPVString()})"
+                    "KernelPatch"
                 ),
                 style = APatchTheme.typography.bodySmall,
                 color = colors.textSecondary,
+                textAlign = TextAlign.Center,
             )
 
             Spacer(modifier = Modifier.height(24.dp))
