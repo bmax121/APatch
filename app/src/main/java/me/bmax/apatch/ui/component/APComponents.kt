@@ -380,6 +380,7 @@ fun APFloatingActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     text: String? = null,
+    tonal: Boolean = false,
     icon: @Composable () -> Unit,
 ) {
     val colors = APatchTheme.colors
@@ -390,21 +391,24 @@ fun APFloatingActionButton(
         animationSpec = spring(stiffness = Spring.StiffnessMedium),
         label = "fabScale",
     )
-    val shape = RoundedCornerShape(if (text != null) 18.dp else 18.dp)
+    val shape = RoundedCornerShape(18.dp)
+    val background = if (tonal) colors.surface else colors.accent
+    val foreground = if (tonal) colors.textPrimary else colors.onAccent
 
-    CompositionLocalProvider(LocalAPContentColor provides colors.onAccent) {
+    CompositionLocalProvider(LocalAPContentColor provides foreground) {
         Row(
             modifier = modifier
+                .then(if (text == null) Modifier.size(if (tonal) 48.dp else 56.dp) else Modifier)
                 .scale(scale)
                 .shadow(
-                    elevation = 10.dp,
+                    elevation = if (tonal) 6.dp else 10.dp,
                     shape = shape,
-                    ambientColor = colors.accent.copy(alpha = 0.4f),
-                    spotColor = colors.accent.copy(alpha = 0.45f),
+                    ambientColor = if (tonal) colors.scrim else colors.accent.copy(alpha = 0.4f),
+                    spotColor = if (tonal) colors.scrim else colors.accent.copy(alpha = 0.45f),
                 )
                 .clip(shape)
-                .background(colors.accent, shape)
-                .border(1.dp, Color.White.copy(alpha = 0.18f), shape)
+                .background(background, shape)
+                .border(1.dp, if (tonal) colors.border else Color.White.copy(alpha = 0.18f), shape)
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -414,7 +418,7 @@ fun APFloatingActionButton(
                     if (text != null) {
                         Modifier.padding(horizontal = 18.dp, vertical = 14.dp)
                     } else {
-                        Modifier.size(56.dp)
+                        Modifier
                     }
                 ),
             verticalAlignment = Alignment.CenterVertically,
@@ -426,7 +430,7 @@ fun APFloatingActionButton(
                 APText(
                     text = text,
                     style = APatchTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                    color = colors.onAccent,
+                    color = foreground,
                 )
             }
         }

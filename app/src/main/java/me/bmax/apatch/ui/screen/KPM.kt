@@ -42,6 +42,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -207,22 +209,27 @@ fun KPModuleScreen(navigator: DestinationsNavigator) {
             }
 
             var expanded by remember { mutableStateOf(false) }
+            val density = LocalDensity.current
+            var anchorHeight by remember { mutableStateOf(48.dp) }
 
             Box {
                 APFloatingActionButton(
+                    modifier = Modifier.onSizeChanged { anchorHeight = with(density) { it.height.toDp() } },
+                    tonal = true,
                     onClick = { expanded = !expanded }
                 ) {
                     APIcon(
-                        painter = painterResource(id = R.drawable.package_import),
+                        imageVector = Icons.Rounded.Add,
                         contentDescription = stringResource(R.string.kpm_add_kpm),
-                        modifier = Modifier.size(22.dp),
+                        tint = colors.accent,
+                        modifier = Modifier.size(24.dp),
                     )
                 }
 
                 APDropdownMenu(
                     expanded = expanded,
                     onDismissRequest = { expanded = false },
-                    anchorHeight = 56.dp,
+                    anchorHeight = anchorHeight,
                     openAbove = true,
                 ) {
                     APDropdownMenuItem(

@@ -32,6 +32,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CloudDownload
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -190,6 +191,7 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
             }
 
             APFloatingActionButton(
+                tonal = true,
                 onClick = {
                     val intent = Intent(Intent.ACTION_GET_CONTENT)
                     intent.type = "application/zip"
@@ -197,9 +199,10 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
                 }
             ) {
                 APIcon(
-                    painter = painterResource(id = R.drawable.package_import),
+                    imageVector = Icons.Rounded.Add,
                     contentDescription = stringResource(R.string.apm_install),
-                    modifier = Modifier.size(22.dp),
+                    tint = colors.accent,
+                    modifier = Modifier.size(24.dp),
                 )
             }
         },
