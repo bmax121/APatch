@@ -25,7 +25,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.SaveAlt
@@ -54,7 +53,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewModelScope
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.OnlineModuleScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.PatchesDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import com.topjohnwu.superuser.nio.ExtendedFile
@@ -166,7 +164,6 @@ fun KPModuleScreen(navigator: DestinationsNavigator) {
             val scope = rememberCoroutineScope()
             val context = LocalContext.current
 
-            val moduleOnline = stringResource(id = R.string.online_module)
             val moduleLoad = stringResource(id = R.string.kpm_load)
             val moduleInstall = stringResource(id = R.string.kpm_install)
             val moduleEmbed = stringResource(id = R.string.kpm_embed)
@@ -232,14 +229,6 @@ fun KPModuleScreen(navigator: DestinationsNavigator) {
                     anchorHeight = anchorHeight,
                     openAbove = true,
                 ) {
-                    APDropdownMenuItem(
-                        text = moduleOnline,
-                        icon = Icons.Rounded.CloudDownload,
-                        onClick = {
-                            expanded = false
-                            navigator.navigate(OnlineModuleScreenDestination(kpmOnly = true))
-                        }
-                    )
                     APDropdownMenuItem(
                         text = moduleEmbed,
                         icon = Icons.Rounded.Memory,
