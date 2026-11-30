@@ -26,6 +26,8 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -63,6 +65,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -74,6 +78,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -85,6 +90,7 @@ import com.ramcosta.composedestinations.generated.NavGraphs
 import com.ramcosta.composedestinations.generated.destinations.HomeScreenDestination
 import com.ramcosta.composedestinations.rememberNavHostEngine
 import com.ramcosta.composedestinations.utils.rememberDestinationsNavigator
+import kotlinx.coroutines.delay
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.ui.component.APIcon
 import me.bmax.apatch.ui.component.APSnackbarHostState
@@ -94,6 +100,7 @@ import me.bmax.apatch.ui.theme.APatchTheme
 import me.bmax.apatch.ui.viewmodel.SuperUserViewModel
 import me.bmax.apatch.util.ui.LocalAPBottomBarPadding
 import me.bmax.apatch.util.ui.LocalSnackbarHost
+import kotlin.math.abs
 
 class MainActivity : AppCompatActivity() {
 
@@ -129,7 +136,22 @@ class MainActivity : AppCompatActivity() {
 
                 val currentBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = currentBackStackEntry?.destination?.route
-                val showBottomBar = currentRoute == null || currentRoute in bottomBarRoutes
+                val isMainPage = currentRoute == null || currentRoute in bottomBarRoutes
+                var dockVisible by remember(currentRoute) { mutableStateOf(true) }
+                var touching by remember(currentRoute) { mutableStateOf(false) }
+                var resumed by remember { mutableStateOf(false) }
+                LifecycleResumeEffect(currentRoute) {
+                    dockVisible = true
+                    resumed = true
+                    onPauseOrDispose { resumed = false }
+                }
+                val showBottomBar = isMainPage && dockVisible
+                LaunchedEffect(currentRoute, showBottomBar, resumed, touching) {
+                    if (showBottomBar && resumed && !touching) {
+                        delay(5_000)
+                        dockVisible = false
+                    }
+                }
                 val navigator = navController.rememberDestinationsNavigator()
 
                 val defaultTransitions = object : NavHostAnimatedDestinationStyle() {
@@ -187,7 +209,30 @@ class MainActivity : AppCompatActivity() {
                         modifier = Modifier
                             .fillMaxSize()
                             .background(colors.background)
-                            .windowInsetsPadding(navigationInsets.only(WindowInsetsSides.Horizontal)),
+                            .windowInsetsPadding(navigationInsets.only(WindowInsetsSides.Horizontal))
+                            .pointerInput(currentRoute) {
+                                if (!isMainPage) return@pointerInput
+                                val threshold = 24.dp.toPx()
+                                awaitEachGesture {
+                                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                    touching = true
+                                    try {
+                                        var origin = down.position
+                                        while (true) {
+                                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                                            val pointer = event.changes.firstOrNull { it.id == down.id } ?: break
+                                            if (!pointer.pressed) break
+                                            val delta = pointer.position - origin
+                                            if (abs(delta.y) >= threshold && abs(delta.y) > abs(delta.x)) {
+                                                dockVisible = delta.y > 0
+                                                origin = pointer.position
+                                            }
+                                        }
+                                    } finally {
+                                        touching = false
+                                    }
+                                }
+                            },
                     ) {
                         val selectedRoute = currentRoute ?: HomeScreenDestination.route
                         val onDestinationClick: (BottomBarDestination) -> Unit = { destination ->
@@ -213,8 +258,8 @@ class MainActivity : AppCompatActivity() {
                             visible = showBottomBar,
                             modifier = Modifier.align(Alignment.BottomCenter)
                                 .windowInsetsPadding(navigationInsets.only(WindowInsetsSides.Bottom)),
-                            enter = slideInVertically(tween(250)) { it / 2 } + fadeIn(tween(210)),
-                            exit = slideOutVertically(tween(210)) { it / 2 } + fadeOut(tween(170)),
+                            enter = slideInVertically(tween(250)) { it } + fadeIn(tween(210)),
+                            exit = slideOutVertically(tween(210)) { it } + fadeOut(tween(170)),
                         ) {
                             val dockInset = 6.dp
                             val dockRadius = 24.dp

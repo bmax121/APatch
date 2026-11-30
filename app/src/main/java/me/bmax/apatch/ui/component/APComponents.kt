@@ -861,6 +861,11 @@ fun APScaffold(
     val colors = APatchTheme.colors
     val density = LocalDensity.current
     val dockPadding = LocalAPBottomBarPadding.current
+    val floatingBottomPadding by animateDpAsState(
+        dockPadding,
+        animationSpec = tween(if (dockPadding > 0.dp) 250 else 210),
+        label = "floatingBottomPadding",
+    )
     var topBarHeightDp by remember { mutableStateOf(0.dp) }
 
     CompositionLocalProvider(LocalAPContentColor provides colors.textPrimary) {
@@ -894,7 +899,7 @@ fun APScaffold(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-                    .padding(end = 16.dp, bottom = dockPadding + 16.dp)
+                    .padding(end = 16.dp, bottom = floatingBottomPadding + 16.dp)
             ) {
                 floatingActionButton()
             }
@@ -904,7 +909,7 @@ fun APScaffold(
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-                    .padding(bottom = dockPadding + 14.dp)
+                    .padding(bottom = floatingBottomPadding + 14.dp)
             ) {
                 snackbarHost()
             }
