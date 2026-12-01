@@ -1,5 +1,6 @@
 package me.bmax.apatch.ui.page.home
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,7 +35,6 @@ import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.dialog.rememberJailbreakSoftRebootDialog
 import me.bmax.apatch.ui.navigation.LocalNavigator
 import me.bmax.apatch.ui.page.patch.PatchMode
-import me.bmax.apatch.ui.theme.isInDarkTheme
 import me.bmax.apatch.util.Version
 import me.bmax.apatch.util.Version.getManagerVersion
 import me.bmax.apatch.util.reboot
@@ -44,6 +44,7 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
 import top.yukonga.miuix.kmp.theme.MiuixTheme.isDynamicColor
@@ -66,6 +67,11 @@ fun KStatusCard(
     val navigator = LocalNavigator.current
     val cardState = remember(kpState, apState) {
         kpState.toKPatchCardState(apState, managerVersion)
+    }
+    val darkTheme = when (MiuixTheme.colorSchemeMode) {
+        ColorSchemeMode.Light -> false
+        ColorSchemeMode.Dark -> true
+        else -> isSystemInDarkTheme()
     }
 
     val softRebootDialog = rememberJailbreakSoftRebootDialog()
@@ -108,7 +114,7 @@ fun KStatusCard(
                         cardState.buttonAction == KPatchAction.UPDATE -> colorScheme.errorContainer
                         cardState.buttonAction == KPatchAction.UNKNOWN_STATE -> colorScheme.surfaceVariant
                         isDynamicColor -> colorScheme.secondaryContainer
-                        isInDarkTheme(0) -> Color(0xFF1A3825)
+                        darkTheme -> Color(0xFF1A3825)
                         else -> Color(0xFFDFFAE4)
                     }
                 ),
