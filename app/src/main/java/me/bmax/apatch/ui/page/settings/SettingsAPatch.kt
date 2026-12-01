@@ -4,7 +4,10 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -221,9 +224,11 @@ private fun LanguageDialogAPatch(
         APText(
             text = stringResource(R.string.settings_app_language),
             style = APatchTheme.typography.titleLarge,
+            color = APatchTheme.colors.textPrimary,
+            modifier = Modifier.padding(bottom = 10.dp),
         )
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-            languages.forEachIndexed { index, language ->
+        LazyColumn(modifier = Modifier.heightIn(max = 380.dp)) {
+            itemsIndexed(languages) { index, language ->
                 RadioItem(
                     title = language,
                     selected = current == index,
@@ -234,9 +239,6 @@ private fun LanguageDialogAPatch(
                     },
                 )
             }
-        }
-        APButton(onClick = onDismiss, variant = APButtonVariant.Secondary) {
-            APText(stringResource(android.R.string.cancel))
         }
     }
 }
