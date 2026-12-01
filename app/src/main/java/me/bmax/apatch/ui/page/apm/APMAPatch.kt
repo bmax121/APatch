@@ -45,6 +45,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
@@ -239,6 +240,7 @@ fun APModuleScreenAPatch(
                     )
                 ) {
                     APFloatingActionButton(
+                        tonal = true,
                         onClick = {
                             val intent =
                                 Intent(Intent.ACTION_GET_CONTENT).apply { type = "application/zip" }
@@ -246,8 +248,10 @@ fun APModuleScreenAPatch(
                         }
                     ) {
                         APIcon(
-                            imageVector = Icons.Filled.Add,
+                            imageVector = Icons.Rounded.Add,
                             contentDescription = stringResource(R.string.apm_install),
+                            tint = APatchTheme.colors.accent,
+                            modifier = Modifier.size(24.dp),
                         )
                     }
                 }
