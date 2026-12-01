@@ -8,27 +8,33 @@ import android.text.method.LinkMovementMethod
 import android.util.Log
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialogDefaults
-import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +45,8 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -61,6 +69,8 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.parcelize.Parcelize
+import me.bmax.apatch.ui.theme.APatchTheme
+import me.bmax.apatch.ui.theme.LocalAPContentColor
 import me.bmax.apatch.util.ui.APDialogBlurBehindUtils.Companion.setupWindowBlurListener
 import kotlin.coroutines.resume
 
@@ -173,11 +183,8 @@ private class LoadingDialogHandleImpl(
 typealias NullableCallback = (() -> Unit)?
 
 interface ConfirmCallback {
-
     val onConfirm: NullableCallback
-
     val onDismiss: NullableCallback
-
     val isEmpty: Boolean get() = onConfirm == null && onDismiss == null
 
     companion object {
@@ -227,9 +234,7 @@ private class ConfirmDialogHandleImpl(
     }
 
     private val resultCollector = ResultCollector(callback)
-
     private var awaitContinuation: CancellableContinuation<ConfirmResult>? = null
-
     private val isCallbackEmpty = callback.isEmpty
 
     init {
@@ -313,9 +318,7 @@ private class ConfirmDialogHandleImpl(
             callback: ConfirmCallback,
             resultChannel: ReceiveChannel<ConfirmResult>
         ) = Saver<ConfirmDialogHandle, ConfirmDialogVisuals>(
-            save = {
-                it.visuals
-            },
+            save = { it.visuals },
             restore = {
                 Log.d(TAG, "ConfirmDialog restore, visuals: $it")
                 ConfirmDialogHandleImpl(visible, coroutineScope, callback, it, resultChannel)
@@ -333,9 +336,7 @@ private class CustomDialogHandleImpl(
 
 @Composable
 fun rememberLoadingDialog(): LoadingDialogHandle {
-    val visible = remember {
-        mutableStateOf(false)
-    }
+    val visible = remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
 
     if (visible.value) {
@@ -352,13 +353,9 @@ private fun rememberConfirmDialog(
     visuals: ConfirmDialogVisuals,
     callback: ConfirmCallback
 ): ConfirmDialogHandle {
-    val visible = rememberSaveable {
-        mutableStateOf(false)
-    }
+    val visible = rememberSaveable { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
-    val resultChannel = remember {
-        Channel<ConfirmResult>()
-    }
+    val resultChannel = remember { Channel<ConfirmResult>() }
 
     val handle = rememberSaveable(
         saver = ConfirmDialogHandleImpl.Saver(visible, coroutineScope, callback, resultChannel),
@@ -405,9 +402,7 @@ fun rememberConfirmDialog(callback: ConfirmCallback): ConfirmDialogHandle {
 
 @Composable
 fun rememberCustomDialog(composable: @Composable (dismiss: () -> Unit) -> Unit): DialogHandle {
-    val visible = rememberSaveable {
-        mutableStateOf(false)
-    }
+    val visible = rememberSaveable { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
     if (visible.value) {
         composable { visible.value = false }
@@ -418,94 +413,188 @@ fun rememberCustomDialog(composable: @Composable (dismiss: () -> Unit) -> Unit):
 }
 
 @Composable
+fun APDialog(
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    properties: DialogProperties = DialogProperties(
+        decorFitsSystemWindows = true,
+        usePlatformDefaultWidth = false,
+        securePolicy = SecureFlagPolicy.SecureOff,
+    ),
+    contentPadding: PaddingValues = PaddingValues(24.dp),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = APatchTheme.colors
+    val shape = RoundedCornerShape(24.dp)
+
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = properties,
+    ) {
+        (LocalView.current.parent as? DialogWindowProvider)?.window?.let { window ->
+            setupWindowBlurListener(window)
+        }
+        CompositionLocalProvider(LocalAPContentColor provides colors.textPrimary) {
+            Column(
+                modifier = modifier
+                    .widthIn(min = 280.dp, max = 360.dp)
+                    .fillMaxWidth(0.88f)
+                    .wrapContentHeight()
+                    .shadow(24.dp, shape, ambientColor = colors.scrim, spotColor = colors.scrim)
+                    .clip(shape)
+                    .background(colors.surface, shape)
+                    .border(1.dp, colors.borderStrong, shape)
+                    .padding(contentPadding),
+                content = content,
+            )
+        }
+    }
+}
+
+@Composable
+fun APBottomSheet(
+    onDismissRequest: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = APatchTheme.colors
+    val shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
+
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = DialogProperties(
+            decorFitsSystemWindows = false,
+            usePlatformDefaultWidth = false,
+        ),
+    ) {
+        (LocalView.current.parent as? DialogWindowProvider)?.window?.let { window ->
+            setupWindowBlurListener(window)
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(colors.scrim)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onDismissRequest,
+                ),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            CompositionLocalProvider(LocalAPContentColor provides colors.textPrimary) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = {},
+                        )
+                        .clip(shape)
+                        .background(colors.surface, shape)
+                        .border(1.dp, colors.borderStrong, shape)
+                        .navigationBarsPadding()
+                        .padding(top = 12.dp, bottom = 20.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .width(40.dp)
+                            .height(4.dp)
+                            .clip(CircleShape)
+                            .background(colors.borderStrong)
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    content()
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun LoadingDialog() {
+    val colors = APatchTheme.colors
+    val shape = RoundedCornerShape(22.dp)
     Dialog(
         onDismissRequest = {},
         properties = DialogProperties(
             dismissOnClickOutside = false,
             dismissOnBackPress = false,
-            usePlatformDefaultWidth = false
-        )
+            usePlatformDefaultWidth = false,
+        ),
     ) {
-        Surface(
-            modifier = Modifier.size(100.dp), shape = RoundedCornerShape(8.dp)
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
-            }
+        (LocalView.current.parent as? DialogWindowProvider)?.window?.let { window ->
+            setupWindowBlurListener(window)
         }
-        val dialogWindowProvider = LocalView.current.parent as DialogWindowProvider
-        setupWindowBlurListener(dialogWindowProvider.window)
+        Box(
+            modifier = Modifier
+                .size(96.dp)
+                .shadow(20.dp, shape)
+                .clip(shape)
+                .background(colors.surface, shape)
+                .border(1.dp, colors.borderStrong, shape),
+            contentAlignment = Alignment.Center,
+        ) {
+            APCircularProgress(size = 34.dp, strokeWidth = 3.2.dp)
+        }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ConfirmDialog(visuals: ConfirmDialogVisuals, confirm: () -> Unit, dismiss: () -> Unit) {
-    BasicAlertDialog(
-        onDismissRequest = {
-            dismiss()
-        },
-        properties = DialogProperties(
-            decorFitsSystemWindows = true,
-            usePlatformDefaultWidth = false,
-            securePolicy = SecureFlagPolicy.SecureOff
+    val colors = APatchTheme.colors
+    APDialog(onDismissRequest = dismiss) {
+        APText(
+            text = visuals.title,
+            style = APatchTheme.typography.titleLarge,
+            color = colors.textPrimary,
+            modifier = Modifier.padding(bottom = 12.dp),
         )
-    ) {
-        Surface(
+        Box(
             modifier = Modifier
-                .width(320.dp)
-                .wrapContentHeight(),
-            shape = RoundedCornerShape(20.dp),
-            tonalElevation = AlertDialogDefaults.TonalElevation,
-            color = AlertDialogDefaults.containerColor,
+                .weight(weight = 1f, fill = false)
+                .verticalScroll(rememberScrollState()),
         ) {
-            Column(modifier = Modifier.padding(PaddingValues(all = 24.dp))) {
-                Box(
-                    Modifier
-                        .padding(PaddingValues(bottom = 16.dp))
-                        .align(Alignment.Start)
-                ) {
-                    Text(text = visuals.title, style = MaterialTheme.typography.headlineSmall)
-                }
-                Box(
-                    Modifier
-                        .weight(weight = 1f, fill = false)
-                        .padding(PaddingValues(bottom = 24.dp))
-                        .align(Alignment.Start)
-                ) {
-
-                    if (visuals.isMarkdown) {
-                        MarkdownContent(content = visuals.content)
-                    } else {
-                        Text(text = visuals.content, style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(onClick = dismiss) {
-                        Text(text = visuals.dismiss ?: stringResource(id = android.R.string.cancel))
-                    }
-
-                    TextButton(onClick = confirm) {
-                        Text(text = visuals.confirm ?: stringResource(id = android.R.string.ok))
-                    }
-                }
+            if (visuals.isMarkdown) {
+                MarkdownContent(content = visuals.content)
+            } else {
+                APText(
+                    text = visuals.content,
+                    style = APatchTheme.typography.bodyMedium,
+                    color = colors.textSecondary,
+                )
             }
-            val dialogWindowProvider = LocalView.current.parent as DialogWindowProvider
-            setupWindowBlurListener(dialogWindowProvider.window)
+        }
+        Spacer(Modifier.height(20.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+        ) {
+            APButton(
+                onClick = dismiss,
+                variant = APButtonVariant.Secondary,
+            ) {
+                APText(
+                    text = visuals.dismiss ?: stringResource(id = android.R.string.cancel),
+                    style = APatchTheme.typography.labelLarge,
+                )
+            }
+            APButton(
+                onClick = confirm,
+                variant = APButtonVariant.Primary,
+            ) {
+                APText(
+                    text = visuals.confirm ?: stringResource(id = android.R.string.ok),
+                    style = APatchTheme.typography.labelLarge,
+                )
+            }
         }
     }
-
 }
 
 @Composable
 private fun MarkdownContent(content: String) {
-    val contentColor = LocalContentColor.current
+    val contentColor = APatchTheme.colors.textSecondary
 
     AndroidView(
         factory = { context ->

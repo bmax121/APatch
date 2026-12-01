@@ -164,6 +164,7 @@
 \n确定要继续吗？</string>
     <string name="home_more_menu_feedback_or_suggestion">反馈或建议</string>
     <string name="home_more_menu_about">关于</string>
+    <string name="home_more_options">更多选项</string>
     <string name="settings_check_update">检查更新</string>
     <string name="patch_mode_install_to_next_slot">修补另一槽位内核</string>
     <string name="apm_webui_open">打开</string>
@@ -193,6 +194,7 @@
     <string name="home_dialog_uninstall_title">卸载</string>
     <string name="home_dialog_uninstall_ap_only">仅卸载系统补丁</string>
     <string name="home_dialog_uninstall_all">完全卸载</string>
+    <string name="home_dialog_uninstall_message">仅卸载系统补丁会保留已修补的启动映像。完全卸载还可恢复原厂启动映像；恢复后重启将失去 Root 权限。</string>
     <string name="kpm_control_dialog_title">调节内核模块</string>
     <string name="kpm_control_dialog_content">请输入调控参数：</string>
     <string name="kpm_control_paramters">控制参数</string>

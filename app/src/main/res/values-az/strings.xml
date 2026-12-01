@@ -158,6 +158,7 @@
     <string name="setting_reset_su_path">Su yolunu sıfırla</string>
     <string name="home_more_menu_feedback_or_suggestion">Geri bildirmə və ya təklif</string>
     <string name="home_more_menu_about">Haqqında</string>
+    <string name="home_more_options">Daha çox seçim</string>
     <string name="home_dialog_uninstall_title">Sil</string>
     <string name="home_dialog_uninstall_ap_only">AndroidYamasını silin</string>
     <string name="home_dialog_uninstall_all">Hamısını Silin</string>

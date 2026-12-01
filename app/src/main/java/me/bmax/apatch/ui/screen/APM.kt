@@ -14,7 +14,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +22,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,24 +31,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CloudDownload
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SearchBarScrollBehavior
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -64,26 +45,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.ExecuteAPMActionScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.InstallScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.OnlineModuleScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import com.topjohnwu.superuser.io.SuFile
 import kotlinx.coroutines.Dispatchers
@@ -93,6 +68,21 @@ import me.bmax.apatch.APApplication
 import me.bmax.apatch.R
 import me.bmax.apatch.apApp
 import me.bmax.apatch.ui.WebUIActivity
+import me.bmax.apatch.ui.component.APBadge
+import me.bmax.apatch.ui.component.APButton
+import me.bmax.apatch.ui.component.APButtonVariant
+import me.bmax.apatch.ui.component.APCard
+import me.bmax.apatch.ui.component.APDivider
+import me.bmax.apatch.ui.component.APFloatingActionButton
+import me.bmax.apatch.ui.component.APIcon
+import me.bmax.apatch.ui.component.APPullToRefreshBox
+import me.bmax.apatch.ui.component.APScaffold
+import me.bmax.apatch.ui.component.APSnackbarDuration
+import me.bmax.apatch.ui.component.APSnackbarHost
+import me.bmax.apatch.ui.component.APSnackbarHostState
+import me.bmax.apatch.ui.component.APSnackbarResult
+import me.bmax.apatch.ui.component.APSwitch
+import me.bmax.apatch.ui.component.APText
 import me.bmax.apatch.ui.component.ConfirmResult
 import me.bmax.apatch.ui.component.ModuleRemoveButton
 import me.bmax.apatch.ui.component.ModuleStateIndicator
@@ -100,9 +90,10 @@ import me.bmax.apatch.ui.component.ModuleUndoRemoveButton
 import me.bmax.apatch.ui.component.ModuleUpdateButton
 import me.bmax.apatch.ui.component.SearchAppBar
 import me.bmax.apatch.ui.component.WarningCard
-import me.bmax.apatch.ui.component.pinnedScrollBehavior
 import me.bmax.apatch.ui.component.rememberConfirmDialog
+import me.bmax.apatch.ui.component.ModuleReorder
 import me.bmax.apatch.ui.component.rememberLoadingDialog
+import me.bmax.apatch.ui.theme.APatchTheme
 import me.bmax.apatch.ui.viewmodel.APModuleViewModel
 import me.bmax.apatch.util.DownloadListener
 import me.bmax.apatch.util.download
@@ -115,26 +106,26 @@ import me.bmax.apatch.util.undoRemoveModule
 import me.bmax.apatch.util.uninstallModule
 import okhttp3.Request
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Destination<RootGraph>
 @Composable
 fun APModuleScreen(navigator: DestinationsNavigator) {
     val snackBarHost = LocalSnackbarHost.current
     val context = LocalContext.current
+    val colors = APatchTheme.colors
 
     val state by APApplication.apStateLiveData.observeAsState(APApplication.State.UNKNOWN_STATE)
     if (state != APApplication.State.ANDROIDPATCH_INSTALLED && state != APApplication.State.ANDROIDPATCH_NEED_UPDATE) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Row {
-                Text(
+        APScaffold {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                APText(
                     text = stringResource(id = R.string.apm_not_installed),
-                    style = MaterialTheme.typography.titleMedium
+                    style = APatchTheme.typography.titleMedium,
+                    color = colors.textSecondary,
                 )
             }
         }
@@ -151,33 +142,23 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
     val webUILauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { viewModel.fetchModuleList() }
-    val scrollBehavior = pinnedScrollBehavior()
 
     val hasMagisk = hasMagisk()
     val hideInstallButton = hasMagisk
 
     val moduleListState = rememberLazyListState()
 
-    Scaffold(
+    APScaffold(
         topBar = {
             SearchAppBar(
                 searchText = viewModel.search,
                 onSearchTextChange = { viewModel.search = it },
                 searchBarPlaceHolderText = stringResource(R.string.search_modules),
-                dropdownContent = {
-                    IconButton(onClick = {
-                        navigator.navigate(OnlineModuleScreenDestination(kpmOnly = false))
-                    }) {
-                        Icon(
-                            imageVector = Icons.Filled.CloudDownload,
-                            contentDescription = stringResource(R.string.online_module)
-                        )
-                    }
-                }
+                dropdownContent = { OnlineModulesButton(navigator, kpm = false) },
             )
         },
         floatingActionButton = {
-            if (hideInstallButton) return@Scaffold
+            if (hideInstallButton) return@APScaffold
             val selectZipLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.StartActivityForResult()
             ) {
@@ -190,37 +171,40 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
                 Log.i("ModuleScreen", "select zip result: $uri")
 
                 navigator.navigate(InstallScreenDestination(uri, MODULE_TYPE.APM))
-
                 viewModel.markNeedRefresh()
             }
 
-            FloatingActionButton(
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                containerColor = MaterialTheme.colorScheme.primary,
+            APFloatingActionButton(
+                tonal = true,
                 onClick = {
-                    // select the zip file to install
                     val intent = Intent(Intent.ACTION_GET_CONTENT)
                     intent.type = "application/zip"
                     selectZipLauncher.launch(intent)
-                }) {
-                Icon(
-                    painter = painterResource(id = R.drawable.package_import),
-                    contentDescription = null
+                }
+            ) {
+                APIcon(
+                    imageVector = Icons.Rounded.Add,
+                    contentDescription = stringResource(R.string.apm_install),
+                    tint = colors.accent,
+                    modifier = Modifier.size(24.dp),
                 )
             }
         },
-        snackbarHost = { SnackbarHost(snackBarHost) }
+        snackbarHost = { APSnackbarHost(snackBarHost) }
     ) { innerPadding ->
         when {
             hasMagisk -> {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .padding(innerPadding)
                         .padding(24.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        stringResource(R.string.apm_magisk_conflict),
+                    APText(
+                        text = stringResource(R.string.apm_magisk_conflict),
+                        style = APatchTheme.typography.titleMedium,
+                        color = colors.danger,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -231,9 +215,8 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
                     navigator = navigator,
                     viewModel = viewModel,
                     modules = viewModel.moduleList,
-                    modifier = Modifier
-                        .padding(innerPadding)
-                        .fillMaxSize(),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = innerPadding,
                     state = moduleListState,
                     onInstallModule = {
                         navigator.navigate(InstallScreenDestination(it, MODULE_TYPE.APM))
@@ -249,7 +232,6 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
                         }
                     },
                     snackBarHost = snackBarHost,
-                    scrollBehavior = scrollBehavior
                 )
             }
         }
@@ -259,14 +241,11 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
 private fun getMetaModuleWarningText(
     viewModel: APModuleViewModel,
     context: Context
-) : String? {
+): String? {
     val needsMountModule = viewModel.moduleList.any { module ->
         val moduleDir = "/data/adb/modules/${module.id}"
-
-        // Module requires mounting if it has a system dir and no skip_mount file
         val hasSystem = SuFile.open("$moduleDir/system").isDirectory
         val isSkipped = SuFile.open("$moduleDir/skip_mount").isFile
-
         hasSystem && !isSkipped
     }
 
@@ -285,11 +264,8 @@ private fun getMetaModuleWarningText(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MetaModuleWarningCard(
-    text: String
-) {
+private fun MetaModuleWarningCard(text: String) {
     var show by rememberSaveable { mutableStateOf(true) }
 
     AnimatedVisibility(
@@ -299,26 +275,24 @@ private fun MetaModuleWarningCard(
     ) {
         WarningCard(
             message = text,
-            onClose = {
-                show = false
-            }
+            onClose = { show = false }
         )
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ModuleList(
     navigator: DestinationsNavigator,
     viewModel: APModuleViewModel,
     modules: List<APModuleViewModel.ModuleInfo>,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues,
     state: LazyListState,
     onInstallModule: (Uri) -> Unit,
     onClickModule: (id: String, name: String, hasWebUi: Boolean) -> Unit,
-    snackBarHost: SnackbarHostState,
-    scrollBehavior: SearchBarScrollBehavior
+    snackBarHost: APSnackbarHostState,
 ) {
+    val reorder = remember(state) { ModuleReorder(state) }
     val failedEnable = stringResource(R.string.apm_failed_to_enable)
     val failedDisable = stringResource(R.string.apm_failed_to_disable)
     val failedUninstall = stringResource(R.string.apm_uninstall_failed)
@@ -340,6 +314,7 @@ private fun ModuleList(
     val context = LocalContext.current
     val loadingDialog = rememberLoadingDialog()
     val confirmDialog = rememberConfirmDialog()
+    val colors = APatchTheme.colors
 
     suspend fun onModuleUpdate(
         module: APModuleViewModel.ModuleInfo,
@@ -352,8 +327,8 @@ private fun ModuleList(
                 runCatching {
                     if (Patterns.WEB_URL.matcher(changelogUrl).matches()) {
                         apApp.okhttpClient.newCall(
-                                Request.Builder().url(changelogUrl).build()
-                            ).execute().use { it.body?.string().orEmpty() }
+                            Request.Builder().url(changelogUrl).build()
+                        ).execute().use { it.body?.string().orEmpty() }
                     } else {
                         changelogUrl
                     }
@@ -361,9 +336,7 @@ private fun ModuleList(
             }
         }
 
-
         if (changelog.isNotEmpty()) {
-            // changelog is not empty, show it and wait for confirm
             val confirmResult = confirmDialog.awaitConfirm(
                 changelogText,
                 content = changelog,
@@ -424,15 +397,11 @@ private fun ModuleList(
         } else {
             failedUninstall.format(module.name)
         }
-        val actionLabel = if (success) {
-            reboot
-        } else {
-            null
-        }
+        val actionLabel = if (success) reboot else null
         val result = snackBarHost.showSnackbar(
-            message = message, actionLabel = actionLabel, duration = SnackbarDuration.Long
+            message = message, actionLabel = actionLabel, duration = APSnackbarDuration.Long
         )
-        if (result == SnackbarResult.ActionPerformed) {
+        if (result == APSnackbarResult.ActionPerformed) {
             reboot()
         }
     }
@@ -452,21 +421,18 @@ private fun ModuleList(
         } else {
             failedUndoUninstall.format(module.name)
         }
-        val actionLabel = if (success) {
-            reboot
-        } else {
-            null
-        }
+        val actionLabel = if (success) reboot else null
         val result = snackBarHost.showSnackbar(
-            message = message, actionLabel = actionLabel, duration = SnackbarDuration.Long
+            message = message, actionLabel = actionLabel, duration = APSnackbarDuration.Long
         )
-        if (result == SnackbarResult.ActionPerformed) {
+        if (result == APSnackbarResult.ActionPerformed) {
             reboot()
         }
     }
 
-    PullToRefreshBox(
+    APPullToRefreshBox(
         modifier = modifier,
+        topPaddingDp = contentPadding.calculateTopPadding(),
         onRefresh = { viewModel.fetchModuleList() },
         isRefreshing = viewModel.isRefreshing
     ) {
@@ -477,17 +443,17 @@ private fun ModuleList(
         }
 
         LazyColumn(
-            modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
-            state = state,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = remember {
-                PaddingValues(
-                    start = 16.dp,
-                    top = 11.dp, // spacedBy - TopBar padding
-                    end = 16.dp,
-                    bottom = 16.dp + 16.dp + 56.dp /*  Scaffold Fab Spacing + Fab container height */
-                )
+            modifier = with(reorder) {
+                Modifier.fillMaxSize().dragModules(modules.map { it.id }, viewModel::moveModule)
             },
+            state = state,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                top = contentPadding.calculateTopPadding() + 4.dp,
+                end = 16.dp,
+                bottom = contentPadding.calculateBottomPadding() + 88.dp,
+            ),
         ) {
             if (metaModuleWarningText != null) {
                 item {
@@ -502,30 +468,30 @@ private fun ModuleList(
                             modifier = Modifier.fillParentMaxSize(),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                stringResource(R.string.apm_empty), textAlign = TextAlign.Center
+                            APText(
+                                text = stringResource(R.string.apm_empty),
+                                style = APatchTheme.typography.bodyLarge,
+                                color = colors.textSecondary,
+                                textAlign = TextAlign.Center
                             )
                         }
                     }
                 }
 
                 else -> {
-                    items(modules) { module ->
+                    items(reorder.arranged(modules) { it.id }, key = { it.id }) { module ->
                         var isChecked by rememberSaveable(module) { mutableStateOf(module.enabled) }
                         val scope = rememberCoroutineScope()
                         val updateInfo = module.updateInfo
 
                         ModuleItem(
-                            navigator,
-                            module,
-                            isChecked,
-                            updateInfo?.zipUrl ?: "",
-                            onUninstall = {
-                                scope.launch { onModuleUninstall(module) }
-                            },
-                            onUndoUninstall = {
-                                scope.launch { onUndoModuleUninstall(module) }
-                            },
+                            navigator = navigator,
+                            module = module,
+                            isChecked = isChecked,
+                            updateUrl = updateInfo?.zipUrl ?: "",
+                            modifier = if (reorder.isDragging(module.id)) reorder.itemModifier(module.id) else Modifier.animateItem(),
+                            onUninstall = { scope.launch { onModuleUninstall(module) } },
+                            onUndoUninstall = { scope.launch { onUndoModuleUninstall(module) } },
                             onCheckChanged = {
                                 scope.launch {
                                     val success = loadingDialog.withLoading {
@@ -537,15 +503,13 @@ private fun ModuleList(
                                         isChecked = it
                                         viewModel.fetchModuleList()
 
-                                        // In jailbreak mode a full reboot would unload the
-                                        // runtime-loaded module, so apply without the prompt.
                                         if (!withContext(Dispatchers.IO) { isJailbreakMode() }) {
                                             val result = snackBarHost.showSnackbar(
                                                 message = rebootToApply,
                                                 actionLabel = reboot,
-                                                duration = SnackbarDuration.Long
+                                                duration = APSnackbarDuration.Long
                                             )
-                                            if (result == SnackbarResult.ActionPerformed) {
+                                            if (result == APSnackbarResult.ActionPerformed) {
                                                 reboot()
                                             }
                                         }
@@ -567,11 +531,8 @@ private fun ModuleList(
                                     }
                                 }
                             },
-                            onClick = {
-                                onClickModule(it.id, it.name, it.hasWebUi)
-                            })
-                        // fix last item shadow incomplete in LazyColumn
-                        Spacer(Modifier.height(1.dp))
+                            onOpenWebUi = { onClickModule(module.id, module.name, module.hasWebUi) },
+                        )
                     }
                 }
             }
@@ -591,162 +552,129 @@ private fun ModuleItem(
     onUndoUninstall: (APModuleViewModel.ModuleInfo) -> Unit,
     onCheckChanged: (Boolean) -> Unit,
     onUpdate: (APModuleViewModel.ModuleInfo) -> Unit,
-    onClick: (APModuleViewModel.ModuleInfo) -> Unit,
+    onOpenWebUi: () -> Unit,
     modifier: Modifier = Modifier,
     alpha: Float = 1f,
 ) {
+    val colors = APatchTheme.colors
     val decoration = if (!module.remove) TextDecoration.None else TextDecoration.LineThrough
     val moduleAuthor = stringResource(id = R.string.apm_author)
     val viewModel = viewModel<APModuleViewModel>()
-    Surface(
-        modifier = modifier,
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp,
-        shape = RoundedCornerShape(20.dp)
-    ) {
 
+    APCard(
+        modifier = modifier,
+        shape = RoundedCornerShape(20.dp),
+    ) {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onClick(module) },
-            contentAlignment = Alignment.Center
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center,
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
-                    modifier = Modifier.padding(all = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(
                         modifier = Modifier
-                            .alpha(alpha = alpha)
+                            .alpha(alpha)
                             .weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        SubcomposeLayout { constraints ->
-                            val spacingPx = 6.dp.roundToPx()
-                            var nameTextLayout: TextLayoutResult? = null
-                            val metaPlaceable = if (module.metamodule) {
-                                subcompose("meta") {
-                                    Surface(
-                                        shape = RoundedCornerShape(4.dp),
-                                        color = MaterialTheme.colorScheme.tertiary
-                                    ) {
-                                        Text(
-                                            text = "META",
-                                            style = MaterialTheme.typography.labelSmall.copy(
-                                                fontSize = 10.sp
-                                            ),
-                                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
-                                            color = MaterialTheme.colorScheme.onTertiary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }.first().measure(Constraints(0, constraints.maxWidth, 0, constraints.maxHeight))
-                            } else null
-
-                            val reserved = (metaPlaceable?.width ?: 0) + if (metaPlaceable != null) spacingPx else 0
-                            val nameMax = (constraints.maxWidth - reserved).coerceAtLeast(0)
-                            val namePlaceable = subcompose("name") {
-                                Text(
-                                    text = module.name,
-                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                    maxLines = 2,
-                                    textDecoration = decoration,
-                                    overflow = TextOverflow.Ellipsis,
-                                    onTextLayout = { nameTextLayout = it }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            APText(
+                                text = module.name,
+                                style = APatchTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = colors.textPrimary,
+                                maxLines = 2,
+                                textDecoration = decoration,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            if (module.metamodule) {
+                                APBadge(
+                                    text = "META",
+                                    containerColor = colors.warningSubtle,
+                                    contentColor = colors.warning,
                                 )
-                            }.first().measure(Constraints(constraints.minWidth, nameMax, constraints.minHeight, constraints.maxHeight))
-
-                            val width = (namePlaceable.width + reserved).coerceIn(constraints.minWidth, constraints.maxWidth)
-                            val height = maxOf(namePlaceable.height, metaPlaceable?.height ?: 0)
-
-                            layout(width, height) {
-                                namePlaceable.placeRelative(0, 0)
-                                val endX = nameTextLayout?.let { layoutRes ->
-                                    val last = (layoutRes.lineCount - 1).coerceAtLeast(0)
-                                    layoutRes.getLineRight(last).toInt()
-                                } ?: namePlaceable.width
-                                metaPlaceable?.placeRelative(endX + spacingPx, (height - (metaPlaceable.height)) / 2)
                             }
                         }
 
-                        Text(
-                            text = "${module.version}, $moduleAuthor ${module.author}",
-                            style = MaterialTheme.typography.bodySmall,
+                        APText(
+                            text = "${module.version} · $moduleAuthor ${module.author}",
+                            style = APatchTheme.typography.bodySmall,
                             textDecoration = decoration,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = colors.textSecondary,
                         )
                     }
 
-                    Switch(
+                    Spacer(Modifier.width(12.dp))
+
+                    APSwitch(
                         enabled = !module.update,
                         checked = isChecked,
-                        onCheckedChange = onCheckChanged
+                        onCheckedChange = onCheckChanged,
                     )
                 }
 
-                Text(
-                    modifier = Modifier
-                        .alpha(alpha = alpha)
-                        .padding(horizontal = 16.dp),
-                    text = module.description,
-                    style = MaterialTheme.typography.bodySmall,
-                    textDecoration = decoration,
-                    color = MaterialTheme.colorScheme.outline
-                )
+                if (module.description.isNotBlank()) {
+                    APText(
+                        modifier = Modifier
+                            .alpha(alpha)
+                            .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                        text = module.description,
+                        style = APatchTheme.typography.bodySmall,
+                        textDecoration = decoration,
+                        color = colors.textSecondary,
+                    )
+                }
 
-                HorizontalDivider(
-                    thickness = 1.5.dp,
-                    color = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
+                APDivider(modifier = Modifier.padding(horizontal = 16.dp))
 
                 Row(
                     modifier = Modifier
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .padding(horizontal = 16.dp, vertical = 10.dp)
                         .fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    if (updateUrl.isNotEmpty()) {
-                        ModuleUpdateButton(onClick = { onUpdate(module) })
-
-                        Spacer(modifier = Modifier.width(12.dp))
-                    }
-
-                    if (module.hasWebUi) {
-                        FilledTonalButton(
-                            onClick = { onClick(module) },
-                            enabled = true,
-                            contentPadding = PaddingValues(12.dp)
-                        ) {
-                            Icon(
-                                modifier = Modifier.size(20.dp),
-                                painter = painterResource(id = R.drawable.webui),
-                                contentDescription = stringResource(id = R.string.apm_webui_open)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(12.dp))
-                    }
-
                     if (module.hasActionScript) {
-                        FilledTonalButton(
+                        APButton(
                             onClick = {
                                 navigator.navigate(ExecuteAPMActionScreenDestination(module.id))
                                 viewModel.markNeedRefresh()
-                            }, enabled = true, contentPadding = PaddingValues(12.dp)
+                            },
+                            variant = APButtonVariant.Secondary,
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(10.dp),
                         ) {
-                            Icon(
-                                modifier = Modifier.size(20.dp),
+                            APIcon(
+                                modifier = Modifier.size(19.dp),
                                 painter = painterResource(id = R.drawable.play_circle),
                                 contentDescription = stringResource(id = R.string.apm_action)
                             )
                         }
+                    }
 
-                        Spacer(modifier = Modifier.width(12.dp))
+                    if (module.hasWebUi) {
+                        APButton(
+                            onClick = onOpenWebUi,
+                            variant = APButtonVariant.Secondary,
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(10.dp),
+                        ) {
+                            APIcon(
+                                modifier = Modifier.size(19.dp),
+                                painter = painterResource(id = R.drawable.webui),
+                                contentDescription = stringResource(id = R.string.apm_webui_open)
+                            )
+                        }
+                    }
+
+                    if (updateUrl.isNotEmpty()) {
+                        ModuleUpdateButton(onClick = { onUpdate(module) })
                     }
 
                     Spacer(modifier = Modifier.weight(1f))
@@ -766,10 +694,10 @@ private fun ModuleItem(
             }
 
             if (module.remove) {
-                ModuleStateIndicator(R.drawable.trash)
+                ModuleStateIndicator(R.drawable.trash, color = colors.danger)
             }
             if (module.update) {
-                ModuleStateIndicator(R.drawable.device_mobile_down)
+                ModuleStateIndicator(R.drawable.device_mobile_down, color = colors.accent)
             }
         }
     }

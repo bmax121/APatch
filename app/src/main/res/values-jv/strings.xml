@@ -93,6 +93,7 @@
     <string name="home_kpatch_version">Versi KernelPatch</string>
     <string name="home_manager_version">Versi manager</string>
     <string name="home_more_menu_about">Tentang</string>
+    <string name="home_more_options">Pilihan liyane</string>
     <string name="home_more_menu_feedback_or_suggestion">Tanggapan utawa saran</string>
     <string name="home_need_update">Versi anyar kasedhiya</string>
     <string name="home_new_apatch_found">Versi anyar %s kasedhiya, klik kanggo upgrade.</string>

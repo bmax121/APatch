@@ -147,6 +147,7 @@
     <string name="mode_select_page_select_file">اختر صورة تهميد لـAPatch</string>
     <string name="home_more_menu_feedback_or_suggestion">التعليقات أو الاقتراحات</string>
     <string name="home_more_menu_about">حول</string>
+    <string name="home_more_options">المزيد من الخيارات</string>
     <string name="home_dialog_uninstall_title">إلغاء تثبيت</string>
     <string name="home_dialog_uninstall_ap_only">إزالة AndroidPatch</string>
     <string name="home_dialog_uninstall_all">إلغاء تثبيت الكل</string>

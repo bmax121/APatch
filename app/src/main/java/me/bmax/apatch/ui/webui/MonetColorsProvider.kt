@@ -1,16 +1,13 @@
 package me.bmax.apatch.ui.webui
 
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
+import me.bmax.apatch.ui.theme.APatchTheme
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * @author rifsxd
- * @date 2025/6/2.
+ * Generates CSS variables for WebUI modules from APatch's custom design tokens.
  */
 object MonetColorsProvider {
 
@@ -22,57 +19,55 @@ object MonetColorsProvider {
 
     @Composable
     fun UpdateCss() {
-        val colorScheme = MaterialTheme.colorScheme
+        val colors = APatchTheme.colors
 
-        LaunchedEffect(colorScheme) {
-            // Generate CSS only when colorScheme changes
+        LaunchedEffect(colors) {
             val monetColors = mapOf(
-                // App Base Colors
-                "primary" to colorScheme.primary.toCssValue(),
-                "onPrimary" to colorScheme.onPrimary.toCssValue(),
-                "primaryContainer" to colorScheme.primaryContainer.toCssValue(),
-                "onPrimaryContainer" to colorScheme.onPrimaryContainer.toCssValue(),
-                "inversePrimary" to colorScheme.inversePrimary.toCssValue(),
-                "secondary" to colorScheme.secondary.toCssValue(),
-                "onSecondary" to colorScheme.onSecondary.toCssValue(),
-                "secondaryContainer" to colorScheme.secondaryContainer.toCssValue(),
-                "onSecondaryContainer" to colorScheme.onSecondaryContainer.toCssValue(),
-                "tertiary" to colorScheme.tertiary.toCssValue(),
-                "onTertiary" to colorScheme.onTertiary.toCssValue(),
-                "tertiaryContainer" to colorScheme.tertiaryContainer.toCssValue(),
-                "onTertiaryContainer" to colorScheme.onTertiaryContainer.toCssValue(),
-                "background" to colorScheme.background.toCssValue(),
-                "onBackground" to colorScheme.onBackground.toCssValue(),
-                "surface" to colorScheme.surface.toCssValue(),
-                "tonalSurface" to colorScheme.surfaceColorAtElevation(1.dp).toCssValue(),
-                "onSurface" to colorScheme.onSurface.toCssValue(),
-                "surfaceVariant" to colorScheme.surfaceVariant.toCssValue(),
-                "onSurfaceVariant" to colorScheme.onSurfaceVariant.toCssValue(),
-                "surfaceTint" to colorScheme.surfaceTint.toCssValue(),
-                "inverseSurface" to colorScheme.inverseSurface.toCssValue(),
-                "inverseOnSurface" to colorScheme.inverseOnSurface.toCssValue(),
-                "error" to colorScheme.error.toCssValue(),
-                "onError" to colorScheme.onError.toCssValue(),
-                "errorContainer" to colorScheme.errorContainer.toCssValue(),
-                "onErrorContainer" to colorScheme.onErrorContainer.toCssValue(),
-                "outline" to colorScheme.outline.toCssValue(),
-                "outlineVariant" to colorScheme.outlineVariant.toCssValue(),
-                "scrim" to colorScheme.scrim.toCssValue(),
-                "surfaceBright" to colorScheme.surfaceBright.toCssValue(),
-                "surfaceDim" to colorScheme.surfaceDim.toCssValue(),
-                "surfaceContainer" to colorScheme.surfaceContainer.toCssValue(),
-                "surfaceContainerHigh" to colorScheme.surfaceContainerHigh.toCssValue(),
-                "surfaceContainerHighest" to colorScheme.surfaceContainerHighest.toCssValue(),
-                "surfaceContainerLow" to colorScheme.surfaceContainerLow.toCssValue(),
-                "surfaceContainerLowest" to colorScheme.surfaceContainerLowest.toCssValue(),
-                "filledTonalButtonContentColor" to colorScheme.onPrimaryContainer.toCssValue(),
-                "filledTonalButtonContainerColor" to colorScheme.secondaryContainer.toCssValue(),
-                "filledTonalButtonDisabledContentColor" to colorScheme.onSurfaceVariant.toCssValue(),
-                "filledTonalButtonDisabledContainerColor" to colorScheme.surfaceVariant.toCssValue(),
-                "filledCardContentColor" to colorScheme.onPrimaryContainer.toCssValue(),
-                "filledCardContainerColor" to colorScheme.primaryContainer.toCssValue(),
-                "filledCardDisabledContentColor" to colorScheme.onSurfaceVariant.toCssValue(),
-                "filledCardDisabledContainerColor" to colorScheme.surfaceVariant.toCssValue()
+                "primary" to colors.accent.toCssValue(),
+                "onPrimary" to colors.onAccent.toCssValue(),
+                "primaryContainer" to colors.accentSubtle.toCssValue(),
+                "onPrimaryContainer" to colors.textPrimary.toCssValue(),
+                "inversePrimary" to colors.accent.toCssValue(),
+                "secondary" to colors.textSecondary.toCssValue(),
+                "onSecondary" to colors.background.toCssValue(),
+                "secondaryContainer" to colors.surfaceVariant.toCssValue(),
+                "onSecondaryContainer" to colors.textPrimary.toCssValue(),
+                "tertiary" to colors.warning.toCssValue(),
+                "onTertiary" to colors.onWarning.toCssValue(),
+                "tertiaryContainer" to colors.warningSubtle.toCssValue(),
+                "onTertiaryContainer" to colors.textPrimary.toCssValue(),
+                "background" to colors.background.toCssValue(),
+                "onBackground" to colors.textPrimary.toCssValue(),
+                "surface" to colors.surface.toCssValue(),
+                "tonalSurface" to colors.surfaceVariant.toCssValue(),
+                "onSurface" to colors.textPrimary.toCssValue(),
+                "surfaceVariant" to colors.surfaceVariant.toCssValue(),
+                "onSurfaceVariant" to colors.textSecondary.toCssValue(),
+                "surfaceTint" to colors.accent.toCssValue(),
+                "inverseSurface" to colors.textPrimary.toCssValue(),
+                "inverseOnSurface" to colors.background.toCssValue(),
+                "error" to colors.danger.toCssValue(),
+                "onError" to colors.onDanger.toCssValue(),
+                "errorContainer" to colors.dangerSubtle.toCssValue(),
+                "onErrorContainer" to colors.danger.toCssValue(),
+                "outline" to colors.borderStrong.toCssValue(),
+                "outlineVariant" to colors.border.toCssValue(),
+                "scrim" to colors.scrim.toCssValue(),
+                "surfaceBright" to colors.backgroundElevated.toCssValue(),
+                "surfaceDim" to colors.background.toCssValue(),
+                "surfaceContainer" to colors.surface.toCssValue(),
+                "surfaceContainerHigh" to colors.surfaceVariant.toCssValue(),
+                "surfaceContainerHighest" to colors.surfacePressed.toCssValue(),
+                "surfaceContainerLow" to colors.backgroundElevated.toCssValue(),
+                "surfaceContainerLowest" to colors.background.toCssValue(),
+                "filledTonalButtonContentColor" to colors.textPrimary.toCssValue(),
+                "filledTonalButtonContainerColor" to colors.surfaceVariant.toCssValue(),
+                "filledTonalButtonDisabledContentColor" to colors.textTertiary.toCssValue(),
+                "filledTonalButtonDisabledContainerColor" to colors.surfaceVariant.toCssValue(),
+                "filledCardContentColor" to colors.textPrimary.toCssValue(),
+                "filledCardContainerColor" to colors.surface.toCssValue(),
+                "filledCardDisabledContentColor" to colors.textTertiary.toCssValue(),
+                "filledCardDisabledContainerColor" to colors.surfaceVariant.toCssValue()
             )
 
             colorsCss.set(monetColors.toCssVars())

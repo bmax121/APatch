@@ -85,6 +85,7 @@
     <string name="home_learn_apatch">Sužinokite apie APatch</string>
     <string name="home_manager_version">Valdiklio versija</string>
     <string name="home_more_menu_about">Apie</string>
+    <string name="home_more_options">Daugiau parinkčių</string>
     <string name="home_more_menu_feedback_or_suggestion">Atsiliepimas arba pasiūlymas</string>
     <string name="home_need_update">Galima nauja versija</string>
     <string name="home_new_apatch_found">Galima nauja %s versija, spustelėkite, kad atnaujintumėte.</string>

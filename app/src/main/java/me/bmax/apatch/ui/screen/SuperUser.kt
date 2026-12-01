@@ -1,33 +1,34 @@
 package me.bmax.apatch.ui.screen
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,13 +36,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -50,20 +51,36 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import kotlinx.coroutines.launch
 import me.bmax.apatch.R
-import me.bmax.apatch.ui.component.ProvideMenuShape
+import me.bmax.apatch.ui.component.APBadge
+import me.bmax.apatch.ui.component.APCard
+import me.bmax.apatch.ui.component.APDivider
+import me.bmax.apatch.ui.component.APDropdownMenu
+import me.bmax.apatch.ui.component.APDropdownMenuItem
+import me.bmax.apatch.ui.component.APIcon
+import me.bmax.apatch.ui.component.APIconButton
+import me.bmax.apatch.ui.component.APPullToRefreshBox
+import me.bmax.apatch.ui.component.APScaffold
+import me.bmax.apatch.ui.component.APSwitch
+import me.bmax.apatch.ui.component.APText
 import me.bmax.apatch.ui.component.SearchAppBar
 import me.bmax.apatch.ui.component.SwitchItem
-import me.bmax.apatch.ui.component.pinnedScrollBehavior
+import me.bmax.apatch.ui.theme.APatchTheme
 import me.bmax.apatch.ui.viewmodel.SuperUserViewModel
 
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Destination<RootGraph>
 @Composable
 fun SuperUserScreen() {
     val viewModel = viewModel<SuperUserViewModel>()
-    val scrollBehavior = pinnedScrollBehavior()
     val scope = rememberCoroutineScope()
+    val listState = rememberLazyListState()
+    val refresh: () -> Unit = {
+        if (!viewModel.isRefreshing) {
+            scope.launch {
+                viewModel.fetchAppList()
+                listState.scrollToItem(0)
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         if (viewModel.appList.isEmpty()) {
@@ -71,7 +88,7 @@ fun SuperUserScreen() {
         }
     }
 
-    Scaffold(
+    APScaffold(
         topBar = {
             SearchAppBar(
                 searchText = viewModel.search,
@@ -80,53 +97,67 @@ fun SuperUserScreen() {
                 dropdownContent = {
                     var showDropdown by remember { mutableStateOf(false) }
 
-                    IconButton(
-                        onClick = { showDropdown = true },
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.MoreVert,
-                            contentDescription = stringResource(id = R.string.settings)
-                        )
+                    Box {
+                        APIconButton(
+                            onClick = { showDropdown = true },
+                            size = 44.dp,
+                            shape = RoundedCornerShape(15.dp),
+                        ) {
+                            APIcon(
+                                imageVector = Icons.Rounded.MoreVert,
+                                contentDescription = stringResource(id = R.string.settings),
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
 
-                        ProvideMenuShape(RoundedCornerShape(10.dp)) {
-                            DropdownMenu(expanded = showDropdown, onDismissRequest = {
-                                showDropdown = false
-                            }) {
-                                DropdownMenuItem(text = {
-                                    Text(stringResource(R.string.su_refresh))
-                                }, onClick = {
-                                    scope.launch {
-                                        viewModel.fetchAppList()
-                                    }
+                        APDropdownMenu(
+                            expanded = showDropdown,
+                            onDismissRequest = { showDropdown = false },
+                            anchorHeight = 44.dp,
+                        ) {
+                            APDropdownMenuItem(
+                                text = stringResource(R.string.su_refresh),
+                                icon = Icons.Rounded.Refresh,
+                                onClick = {
                                     showDropdown = false
-                                })
+                                    refresh()
+                                },
+                            )
 
-                                DropdownMenuItem(text = {
-                                    Text(
-                                        if (viewModel.showSystemApps) {
-                                            stringResource(R.string.su_hide_system_apps)
-                                        } else {
-                                            stringResource(R.string.su_show_system_apps)
-                                        }
-                                    )
-                                }, onClick = {
+                            APDropdownMenuItem(
+                                text = if (viewModel.showSystemApps) {
+                                    stringResource(R.string.su_hide_system_apps)
+                                } else {
+                                    stringResource(R.string.su_show_system_apps)
+                                },
+                                icon = if (viewModel.showSystemApps) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                onClick = {
                                     viewModel.showSystemApps = !viewModel.showSystemApps
                                     showDropdown = false
-                                })
-                            }
+                                },
+                            )
                         }
                     }
                 }
             )
         },
     ) { innerPadding ->
-
-        PullToRefreshBox(
-            modifier = Modifier.padding(innerPadding),
-            onRefresh = { scope.launch { viewModel.fetchAppList() } },
-            isRefreshing = viewModel.isRefreshing
+        APPullToRefreshBox(
+            modifier = Modifier.fillMaxSize().padding(top = innerPadding.calculateTopPadding()),
+            onRefresh = refresh,
+            isRefreshing = viewModel.isRefreshing,
         ) {
-            LazyColumn(Modifier.fillMaxSize()) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                state = listState,
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 4.dp,
+                    bottom = innerPadding.calculateBottomPadding() + 20.dp,
+                ),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 items(viewModel.appList, key = { it.packageName + it.uid }) { app ->
                     AppItem(app, viewModel)
                 }
@@ -141,94 +172,105 @@ private fun AppItem(
     app: SuperUserViewModel.AppInfo,
     viewModel: SuperUserViewModel,
 ) {
+    val colors = APatchTheme.colors
     val config = app.config
     var showEditProfile by remember { mutableStateOf(false) }
     val rootGranted = config.allow != 0
     val excluded = config.exclude == 1
-
-    ListItem(
-        modifier = Modifier.clickable(onClick = {
-            // Tapping the row only toggles the profile editor; granting or
-            // revoking root goes through the Switch alone so a stray tap can
-            // never strip an app's root access.
-            showEditProfile = !showEditProfile
-        }),
-        headlineContent = { Text(app.label) },
-        leadingContent = {
+    APCard(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = if (rootGranted) null else ({ showEditProfile = !showEditProfile }),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current).data(app.packageInfo)
                     .crossfade(true).build(),
-                contentDescription = app.label,
-                modifier = Modifier
-                    .padding(4.dp)
-                    .width(48.dp)
-                    .height(48.dp)
+                contentDescription = null,
+                modifier = Modifier.size(44.dp),
             )
-        },
-        supportingContent = {
 
-            Column {
-                Text(app.packageName)
-                FlowRow {
+            Spacer(Modifier.width(12.dp))
 
-                    if (excluded) {
-                        LabelText(label = stringResource(id = R.string.su_pkg_excluded_label))
-                    }
-                    if (rootGranted) {
-                        LabelText(label = config.profile.uid.toString())
-                        LabelText(label = config.profile.toUid.toString())
-                        LabelText(
-                            label = when {
-                                // todo: valid scontext ?
-                                config.profile.scontext.isNotEmpty() -> config.profile.scontext
-                                else -> stringResource(id = R.string.su_selinux_via_hook)
-                            }
-                        )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                APText(
+                    text = app.label,
+                    style = APatchTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                APText(
+                    text = app.packageName,
+                    style = APatchTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+
+                if (excluded || rootGranted) {
+                    Spacer(Modifier.height(2.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        if (excluded) {
+                            APBadge(
+                                text = stringResource(id = R.string.su_pkg_excluded_label),
+                                containerColor = colors.warningSubtle,
+                                contentColor = colors.warning,
+                            )
+                        }
+                        if (rootGranted) {
+                            APBadge(
+                                text = "UID ${config.profile.uid} → ${config.profile.toUid}",
+                                containerColor = colors.accentSubtle,
+                                contentColor = colors.accent,
+                            )
+                            APBadge(
+                                text = if (config.profile.scontext.isNotEmpty()) {
+                                    config.profile.scontext
+                                } else {
+                                    stringResource(id = R.string.su_selinux_via_hook)
+                                },
+                                containerColor = colors.surfaceVariant,
+                                contentColor = colors.textSecondary,
+                            )
+                        }
                     }
                 }
             }
-        },
-        trailingContent = {
-            Switch(checked = rootGranted, onCheckedChange = {
-                viewModel.setRootGranted(app, it)
-            })
-        },
-    )
 
-    AnimatedVisibility(
-        visible = showEditProfile && !rootGranted,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp)
-    ) {
-        SwitchItem(
-            icon = Icons.Filled.Security,
-            title = stringResource(id = R.string.su_pkg_excluded_setting_title),
-            summary = stringResource(id = R.string.su_pkg_excluded_setting_summary),
-            checked = excluded,
-            onCheckedChange = {
-                viewModel.setExcluded(app, it)
-            },
-        )
-    }
-}
+            Spacer(Modifier.width(12.dp))
 
-@Composable
-fun LabelText(label: String) {
-    Box(
-        modifier = Modifier
-            .padding(top = 4.dp, end = 4.dp)
-            .background(
-                Color.Black, shape = RoundedCornerShape(4.dp)
+            APSwitch(
+                checked = rootGranted,
+                onCheckedChange = { viewModel.setRootGranted(app, it) },
             )
-    ) {
-        Text(
-            text = label,
-            modifier = Modifier.padding(vertical = 2.dp, horizontal = 5.dp),
-            style = TextStyle(
-                fontSize = 8.sp,
-                color = Color.White,
-            )
-        )
+        }
+
+        AnimatedVisibility(
+            visible = showEditProfile && !rootGranted,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            Column {
+                APDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                SwitchItem(
+                    icon = Icons.Rounded.Security,
+                    title = stringResource(id = R.string.su_pkg_excluded_setting_title),
+                    summary = stringResource(id = R.string.su_pkg_excluded_setting_summary),
+                    checked = excluded,
+                    onCheckedChange = { viewModel.setExcluded(app, it) },
+                )
+            }
+        }
     }
 }

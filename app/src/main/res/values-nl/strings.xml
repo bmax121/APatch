@@ -168,6 +168,7 @@
     <string name="mode_select_page_patch_and_install">Oplappen en Installeren</string>
     <string name="home_more_menu_feedback_or_suggestion">Feedback of suggestie</string>
     <string name="home_more_menu_about">Over</string>
+    <string name="home_more_options">Meer opties</string>
     <string name="home_dialog_uninstall_title">Verwijder</string>
     <string name="kpm_control_paramters">Parameters</string>
     <string name="kpm_control_dialog_content">Ingave controle parameters:</string>

@@ -174,6 +174,7 @@
     <string name="purple_theme">パープル</string>
     <string name="save_log">ログを保存</string>
     <string name="home_more_menu_about">APatch について</string>
+    <string name="home_more_options">その他のオプション</string>
     <string name="settings_use_system_color_theme">ダイナミックテーマ</string>
     <string name="settings_night_mode_follow_sys">システムテーマに従う</string>
     <string name="settings_custom_color_theme">カラーテーマ</string>

@@ -4,31 +4,25 @@ import android.content.Context
 import android.net.Uri
 import android.os.Environment
 import android.util.Log
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Save
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,14 +31,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.dropUnlessResumed
 import com.ramcosta.composedestinations.annotation.Destination
@@ -55,8 +49,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.bmax.apatch.R
+import me.bmax.apatch.ui.component.APButton
+import me.bmax.apatch.ui.component.APButtonVariant
+import me.bmax.apatch.ui.component.APDialog
+import me.bmax.apatch.ui.component.APFloatingActionButton
+import me.bmax.apatch.ui.component.APIcon
+import me.bmax.apatch.ui.component.APIconButton
+import me.bmax.apatch.ui.component.APScaffold
+import me.bmax.apatch.ui.component.APSnackbarHost
+import me.bmax.apatch.ui.component.APText
+import me.bmax.apatch.ui.component.APTopBar
 import me.bmax.apatch.ui.component.KeyEventBlocker
 import me.bmax.apatch.ui.component.rememberCustomDialog
+import me.bmax.apatch.ui.theme.APatchTheme
 import me.bmax.apatch.util.hasMetaModule
 import me.bmax.apatch.util.installModule
 import me.bmax.apatch.util.reboot
@@ -76,6 +81,7 @@ enum class MODULE_TYPE {
 @Composable
 @Destination<RootGraph>
 fun InstallScreen(navigator: DestinationsNavigator, uri: Uri, type: MODULE_TYPE) {
+    val colors = APatchTheme.colors
     var text by rememberSaveable { mutableStateOf("") }
     val logContent = remember { StringBuilder() }
     var showFloatAction by rememberSaveable { mutableStateOf(false) }
@@ -88,7 +94,7 @@ fun InstallScreen(navigator: DestinationsNavigator, uri: Uri, type: MODULE_TYPE)
     }
 
     fun appendLog(line: String) {
-        if (line.startsWith(clearScreenSequence)) { // clear command
+        if (line.startsWith(clearScreenSequence)) {
             text = ""
             line.removePrefix(clearScreenSequence)
                 .takeIf { it.isNotEmpty() }
@@ -100,35 +106,48 @@ fun InstallScreen(navigator: DestinationsNavigator, uri: Uri, type: MODULE_TYPE)
 
     val metaModuleAlertDialog = rememberCustomDialog { dismiss: () -> Unit ->
         val uriHandler = LocalUriHandler.current
-        AlertDialog(
-            onDismissRequest = { dismiss() },
-            icon = {
-                Icon(Icons.Outlined.Info, contentDescription = null)
-            },
-            title = {
-                Row(modifier = Modifier
-                    .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center
+        APDialog(onDismissRequest = { dismiss() }) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(bottom = 12.dp),
+            ) {
+                APIcon(
+                    imageVector = Icons.Outlined.Info,
+                    contentDescription = null,
+                    tint = colors.accent,
+                    modifier = Modifier.size(22.dp),
+                )
+                Spacer(Modifier.width(10.dp))
+                APText(
+                    text = stringResource(R.string.warning_of_meta_module_title),
+                    style = APatchTheme.typography.titleLarge,
+                    color = colors.textPrimary,
+                )
+            }
+            APText(
+                text = stringResource(R.string.warning_of_meta_module_summary),
+                style = APatchTheme.typography.bodyMedium,
+                color = colors.textSecondary,
+                modifier = Modifier.padding(bottom = 18.dp),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+            ) {
+                APButton(
+                    onClick = { uriHandler.openUri("https://apatch.dev/meta-module.html") },
+                    variant = APButtonVariant.Secondary,
                 ) {
-                    Text(text = stringResource(R.string.warning_of_meta_module_title))
+                    APText(text = stringResource(id = R.string.learn_more), style = APatchTheme.typography.labelLarge)
                 }
-            },
-            text = {
-                Text(text = stringResource(R.string.warning_of_meta_module_summary))
-            },
-            confirmButton = {
-                FilledTonalButton(onClick = { dismiss() }) {
-                    Text(text = stringResource(id = android.R.string.ok))
+                APButton(
+                    onClick = { dismiss() },
+                    variant = APButtonVariant.Primary,
+                ) {
+                    APText(text = stringResource(id = android.R.string.ok), style = APatchTheme.typography.labelLarge)
                 }
-            },
-            dismissButton = {
-                OutlinedButton(onClick = {
-                    uriHandler.openUri("https://apatch.dev/meta-module.html")
-                }) {
-                    Text(text = stringResource(id = R.string.learn_more))
-                }
-            },
-        )
+            }
+        }
     }
 
     val context = LocalContext.current
@@ -147,7 +166,6 @@ fun InstallScreen(navigator: DestinationsNavigator, uri: Uri, type: MODULE_TYPE)
                 scope.launch {
                     showFloatAction = true
 
-                    // check metamodule
                     if (hasMetaModule()) return@launch
                     val mountOldDirectory =
                         SuFile.open("/data/adb/modules/${getModuleIdFromUri(context, uri)}/system")
@@ -166,56 +184,82 @@ fun InstallScreen(navigator: DestinationsNavigator, uri: Uri, type: MODULE_TYPE)
         }
     }
 
-    Scaffold(topBar = {
-        TopBar(onBack = dropUnlessResumed {
-            navigator.popBackStack()
-        }, onSave = {
-            scope.launch {
-                val format = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault())
-                val date = format.format(Date())
-                val file = File(
-                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                    "APatch_install_${type}_log_${date}.log"
-                )
-                file.writeText(logContent.toString())
-                snackBarHost.showSnackbar("Log saved to ${file.absolutePath}")
-            }
-        })
-    }, floatingActionButton = {
-        if (showFloatAction) {
-            val reboot = stringResource(id = R.string.reboot)
-            ExtendedFloatingActionButton(
-                onClick = {
-                    scope.launch {
-                        withContext(Dispatchers.IO) {
-                            reboot()
+    APScaffold(
+        topBar = {
+            APTopBar(
+                title = stringResource(R.string.apm_install),
+                onBack = dropUnlessResumed { navigator.popBackStack() },
+                actions = {
+                    APIconButton(
+                        onClick = {
+                            scope.launch {
+                                val format = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault())
+                                val date = format.format(Date())
+                                val file = File(
+                                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+                                    "APatch_install_${type}_log_${date}.log"
+                                )
+                                file.writeText(logContent.toString())
+                                snackBarHost.showSnackbar("Log saved to ${file.absolutePath}")
+                            }
+                        }
+                    ) {
+                        APIcon(
+                            imageVector = Icons.Rounded.Save,
+                            contentDescription = stringResource(R.string.save_log),
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
+                }
+            )
+        },
+        floatingActionButton = {
+            if (showFloatAction) {
+                val rebootLabel = stringResource(id = R.string.reboot)
+                APFloatingActionButton(
+                    text = rebootLabel,
+                    onClick = {
+                        scope.launch {
+                            withContext(Dispatchers.IO) { reboot() }
                         }
                     }
-                },
-                icon = { Icon(Icons.Filled.Refresh, reboot) },
-                text = { Text(text = reboot) },
-            )
-        }
-
-    }, snackbarHost = { SnackbarHost(snackBarHost) }) { innerPadding ->
+                ) {
+                    APIcon(
+                        imageVector = Icons.Rounded.Refresh,
+                        contentDescription = rebootLabel,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+        },
+        snackbarHost = { APSnackbarHost(snackBarHost) }
+    ) { innerPadding ->
         KeyEventBlocker {
             it.key == Key.VolumeDown || it.key == Key.VolumeUp
         }
+        val consoleShape = RoundedCornerShape(18.dp)
         Column(
             modifier = Modifier
-                .fillMaxSize(1f)
-                .padding(innerPadding)
-                .verticalScroll(scrollState),
+                .fillMaxSize()
+                .padding(
+                    top = innerPadding.calculateTopPadding() + 8.dp,
+                    bottom = innerPadding.calculateBottomPadding() + 84.dp,
+                    start = 16.dp,
+                    end = 16.dp,
+                )
+                .clip(consoleShape)
+                .background(colors.consoleBg, consoleShape)
+                .border(1.dp, colors.consoleBorder, consoleShape)
+                .verticalScroll(scrollState)
+                .padding(14.dp),
         ) {
             LaunchedEffect(text) {
                 scrollState.animateScrollTo(scrollState.maxValue)
             }
-            Text(
-                modifier = Modifier.padding(8.dp),
+            APText(
                 text = text,
-                fontSize = MaterialTheme.typography.bodySmall.fontSize,
-                fontFamily = FontFamily.Monospace,
-                lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
+                style = APatchTheme.typography.mono,
+                color = colors.consoleText,
             )
         }
     }
@@ -231,7 +275,6 @@ fun isUriAccessible(context: Context, uri: Uri): Boolean {
         false
     }
 }
-
 
 fun extractModuleId(context: Context, uri: Uri): String? {
     if (uri == Uri.EMPTY) return null
@@ -256,37 +299,11 @@ fun extractModuleId(context: Context, uri: Uri): String? {
 suspend fun getModuleIdFromUri(context: Context, uri: Uri): String? {
     return withContext(Dispatchers.IO) {
         try {
-            if (uri == Uri.EMPTY) {
-                return@withContext null
-            }
-            if (!isUriAccessible(context, uri)) {
-                return@withContext null
-            }
+            if (uri == Uri.EMPTY) return@withContext null
+            if (!isUriAccessible(context, uri)) return@withContext null
             extractModuleId(context, uri)
         } catch (_: Exception) {
             null
         }
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TopBar(onBack: () -> Unit = {}, onSave: () -> Unit = {}) {
-    TopAppBar(title = { Text(stringResource(R.string.apm_install)) }, navigationIcon = {
-        IconButton(
-            onClick = onBack
-        ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
-    }, actions = {
-        IconButton(onClick = onSave) {
-            Icon(
-                imageVector = Icons.Filled.Save, contentDescription = "Localized description"
-            )
-        }
-    })
-}
-
-@Preview
-@Composable
-fun InstallPreview() {
-//    InstallScreen(DestinationsNavigator(), uri = Uri.EMPTY)
 }

@@ -1,105 +1,102 @@
 package me.bmax.apatch.ui.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import me.bmax.apatch.ui.theme.APatchTheme
 
 @Composable
 fun WarningCard(
     message: String,
     color: Color? = null,
+    contentColor: Color? = null,
+    borderColor: Color? = null,
     onClick: (() -> Unit)? = null,
     onClose: (() -> Unit)? = null,
     icon: (@Composable () -> Unit)? = null
 ) {
-    val cardColors = CardDefaults.cardColors(
-        containerColor = color ?: MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        disabledContainerColor = MaterialTheme.colorScheme.errorContainer,
-        disabledContentColor = MaterialTheme.colorScheme.onErrorContainer
-    )
+    val colors = APatchTheme.colors
+    val container = color ?: colors.dangerSubtle
+    val fg = contentColor ?: if (color != null) colors.textPrimary else colors.danger
+    val border = borderColor ?: if (color != null) colors.borderStrong else colors.danger.copy(alpha = 0.3f)
 
-    ElevatedCard(
-        colors = cardColors,
+    APCard(
+        containerColor = container,
+        contentColor = fg,
+        borderColor = border,
+        shape = RoundedCornerShape(18.dp),
+        onClick = onClick,
     ) {
-        Box(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(onClick?.let { Modifier.clickable { it() } } ?: Modifier)
-                .padding(20.dp)
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().align(Alignment.CenterStart).padding(end = 40.dp)
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(fg.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center,
             ) {
                 if (icon != null) {
                     icon()
                 } else {
-                    Icon(
-                        imageVector = Icons.Default.Error,
+                    APIcon(
+                        imageVector = Icons.Rounded.ErrorOutline,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.size(18.dp)
+                        tint = fg,
+                        modifier = Modifier.size(18.dp),
                     )
                 }
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Text(
-                    text = message,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier
-                        .wrapContentHeight(Alignment.CenterVertically)
-                )
             }
 
+            Spacer(modifier = Modifier.width(12.dp))
+
+            APText(
+                text = message,
+                style = APatchTheme.typography.bodyMedium,
+                color = if (color != null) colors.textPrimary else colors.textPrimary,
+                modifier = Modifier.weight(1f),
+            )
 
             if (onClose != null) {
-                Icon(
-                    imageVector = Icons.Default.Close,
-                    contentDescription = stringResource(android.R.string.cancel),
-                    tint = MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.clickable {
-                        onClose()
-                    }.size(18.dp).align(Alignment.TopEnd)
-                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(CircleShape)
+                        .background(fg.copy(alpha = 0.12f))
+                        .clickable { onClose() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    APIcon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = stringResource(android.R.string.cancel),
+                        tint = fg,
+                        modifier = Modifier.size(15.dp),
+                    )
+                }
             }
         }
-    }
-}
-
-@Preview
-@Composable
-private fun WarningCardPreview() {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        WarningCard(message = "Warning message")
-        WarningCard(message = "Warning message", onClose = {})
-        WarningCard(
-            message = "Warning message ",
-            MaterialTheme.colorScheme.outlineVariant,
-        ) {}
     }
 }

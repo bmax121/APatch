@@ -176,6 +176,7 @@
     <string name="home_dialog_uninstall_ap_only">AndroidPatch eltávolítása</string>
     <string name="home_dialog_uninstall_title">Eltávolítás</string>
     <string name="home_more_menu_about">Rólunk</string>
+    <string name="home_more_options">További lehetőségek</string>
     <string name="home_more_menu_feedback_or_suggestion">Visszajelzés vagy javaslat</string>
     <string name="home_new_apatch_found">Új verzió (%s) érhető el, kattints a frissítéshez.</string>
     <string name="indigo_theme">Indigó</string>
