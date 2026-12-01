@@ -4,6 +4,8 @@ import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.MutatePriority
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -25,6 +27,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.activity.compose.BackHandler
@@ -131,11 +134,18 @@ fun MainScreen() {
         LocalSelectedPage provides mainPagerState.selectedPage,
         LocalEnableBlur provides blurEnabled
     ) {
+        val focusManager = LocalFocusManager.current
+        val clearFocusInteraction = remember { MutableInteractionSource() }
+
         val pagerContent = @Composable { innerPadding: PaddingValues ->
             HorizontalPager(
                 modifier = Modifier
                     .fillMaxSize()
-                    .withBackdrop(backdrop),
+                    .withBackdrop(backdrop)
+                    .clickable(
+                        interactionSource = clearFocusInteraction,
+                        indication = null,
+                    ) { focusManager.clearFocus(force = true) },
                 state = mainPagerState.pagerState,
                 beyondViewportPageCount = if (contentReady) 1 else 0,
                 userScrollEnabled = availablePages.contains(BottomBarDestination.AModule),
