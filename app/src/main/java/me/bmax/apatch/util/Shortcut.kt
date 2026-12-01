@@ -179,6 +179,11 @@ object Shortcut {
         deleteShortcut(context, "module_webui_$moduleId")
     }
 
+    fun moduleIconUri(moduleId: String, iconPath: String?): String? {
+        val path = iconPath?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return "su:" + if (path.startsWith("/")) path else "/data/adb/modules/$moduleId/$path"
+    }
+
     fun loadShortcutBitmap(context: Context, iconUri: String?): Bitmap? {
         if (iconUri.isNullOrBlank()) {
             return null

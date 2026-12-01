@@ -804,12 +804,8 @@ private fun ModuleList(
         currentModuleHasAction = module.hasActionScript
         currentModuleHasWebUi = module.hasWebUi
 
-        defaultActionShortcutIconUri = module.actionIconPath
-            ?.takeIf { it.isNotBlank() }
-            ?.let { "su:$it" }
-        defaultWebUiShortcutIconUri = module.webUiIconPath
-            ?.takeIf { it.isNotBlank() }
-            ?.let { "su:$it" }
+        defaultActionShortcutIconUri = Shortcut.moduleIconUri(module.id, module.actionIconPath)
+        defaultWebUiShortcutIconUri = Shortcut.moduleIconUri(module.id, module.webUiIconPath)
 
         if (module.hasActionScript && module.hasWebUi) {
             openShortcutDialogForType(ShortcutType.Action)
