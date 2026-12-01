@@ -3,12 +3,18 @@ package me.bmax.apatch.ui.page.settings
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
@@ -24,7 +30,10 @@ import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Palette
 import me.bmax.apatch.ui.component.APButton
 import me.bmax.apatch.ui.component.APButtonVariant
+import me.bmax.apatch.ui.component.APCard
 import me.bmax.apatch.ui.component.APDialog
+import me.bmax.apatch.ui.component.APDivider
+import me.bmax.apatch.ui.component.APRadioIndicator
 import me.bmax.apatch.ui.component.APScaffold
 import me.bmax.apatch.ui.component.APSettingsGroup
 import me.bmax.apatch.ui.component.APText
@@ -37,11 +46,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -246,6 +258,11 @@ private fun LanguageDialogAPatch(
 @Composable
 private fun UninstallDialogAPatch(onDismiss: () -> Unit) {
     val navigator = LocalNavigator.current
+    val colors = APatchTheme.colors
+    var selected by rememberSaveable { mutableStateOf<UninstallType?>(null) }
+    val options = UninstallType.entries.filter { it != UninstallType.NONE }
+    val title = stringResource(R.string.home_dialog_uninstall_title)
+
     val runAction = { type: UninstallType ->
         onDismiss()
         when (type) {
@@ -261,19 +278,83 @@ private fun UninstallDialogAPatch(onDismiss: () -> Unit) {
 
     APDialog(onDismissRequest = onDismiss) {
         APText(
-            text = stringResource(R.string.home_dialog_uninstall_title),
+            text = title,
             style = APatchTheme.typography.titleLarge,
+            modifier = Modifier.padding(bottom = 12.dp),
         )
-        UninstallType.entries.filter { it != UninstallType.NONE }.forEach { type ->
-            ActionItem(
-                icon = type.icon,
-                title = stringResource(type.titleRes),
-                summary = stringResource(type.summaryRes),
-                onClick = { runAction(type) },
+        Column(
+            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            APText(
+                text = stringResource(R.string.home_dialog_uninstall_message),
+                style = APatchTheme.typography.bodyMedium,
+                color = colors.textSecondary,
             )
+            APCard(
+                modifier = Modifier.fillMaxWidth().selectableGroup(),
+                containerColor = colors.background,
+            ) {
+                options.forEachIndexed { index, type ->
+                    if (index > 0) {
+                        APDivider(Modifier.padding(horizontal = 14.dp))
+                    }
+                    UninstallOptionRow(
+                        title = stringResource(type.titleRes),
+                        summary = stringResource(type.summaryRes),
+                        selected = selected == type,
+                        onClick = { selected = type },
+                    )
+                }
+            }
         }
-        APButton(onClick = onDismiss, variant = APButtonVariant.Secondary) {
-            APText(stringResource(android.R.string.cancel))
+        Spacer(Modifier.height(20.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+        ) {
+            APButton(
+                onClick = onDismiss,
+                variant = APButtonVariant.Secondary,
+                modifier = Modifier.weight(1f),
+            ) {
+                APText(stringResource(android.R.string.cancel), style = APatchTheme.typography.labelLarge)
+            }
+            APButton(
+                onClick = { selected?.let(runAction) },
+                enabled = selected != null,
+                variant = APButtonVariant.Danger,
+                modifier = Modifier.weight(1f),
+            ) {
+                APText(title, style = APatchTheme.typography.labelLarge)
+            }
+        }
+    }
+}
+
+@Composable
+private fun UninstallOptionRow(
+    title: String,
+    summary: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        APRadioIndicator(selected = selected)
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            APText(title, style = APatchTheme.typography.titleSmall)
+            APText(
+                summary,
+                style = APatchTheme.typography.bodySmall,
+                color = APatchTheme.colors.textSecondary,
+            )
         }
     }
 }
