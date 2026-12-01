@@ -27,7 +27,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
-import me.bmax.apatch.ui.theme.APatchTheme
+import me.bmax.apatch.ui.theme.apatch.APatchTheme
 
 @Composable
 fun APPullToRefreshBox(

@@ -2,6 +2,7 @@ package me.bmax.apatch.util
 
 import android.content.ContentResolver
 import android.content.Context
+import android.os.Environment
 import android.content.Intent
 import android.database.Cursor
 import android.net.Uri
@@ -16,8 +17,9 @@ import com.topjohnwu.superuser.io.SuFile
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.APApplication.Companion.SUPERCMD
 import me.bmax.apatch.BuildConfig
+import me.bmax.apatch.R
 import me.bmax.apatch.apApp
-import me.bmax.apatch.ui.screen.MODULE_TYPE
+import me.bmax.apatch.ui.navigation.MODULE_TYPE
 import java.io.File
 import java.util.Properties
 
@@ -26,6 +28,19 @@ private const val TAG = "APatchCli"
 private fun getKPatchPath(): String {
     return apApp.applicationInfo.nativeLibraryDir + File.separator + "libkpatch.so"
 }
+
+/** Reboot destinations offered by the reboot menus. */
+enum class RebootMode(val labelRes: Int, val reason: String) {
+    NORMAL(R.string.reboot, ""),
+    SOFT(R.string.reboot_soft, "soft_reboot"),
+    RECOVERY(R.string.reboot_recovery, "recovery"),
+    BOOTLOADER(R.string.reboot_bootloader, "bootloader"),
+    DOWNLOAD(R.string.reboot_download, "download"),
+    EDL(R.string.reboot_edl, "edl"),
+}
+
+val dataDir: String
+    get() = Environment.getDataDirectory().absolutePath
 
 class RootShellInitializer : Shell.Initializer() {
     override fun onInit(context: Context, shell: Shell): Boolean {
@@ -472,3 +487,41 @@ fun getFileNameFromUri(context: Context, uri: Uri): String? {
     return fileName
 }
 
+
+/**
+ * Lists installed system modules as JSON. Throws when the command fails so callers can
+ * distinguish "no modules" from "could not load"; a failed shell must not look like an
+ * empty list, otherwise the UI silently stops retrying.
+ */
+fun listModuleJson(): String {
+    val shell = getRootShell()
+    val out = ArrayList<String>()
+    val err = ArrayList<String>()
+    val result = shell.newJob()
+        .add("${APApplication.APD_PATH} module list")
+        .to(out, err)
+        .exec()
+    check(result.isSuccess) {
+        "apd module list failed (${result.code}): ${err.joinToString("\n").ifBlank { "no output" }}"
+    }
+    return out.joinToString("\n").ifBlank { "[]" }
+}
+
+/**
+ * Reboot that respects jailbreak mode: in jailbreak mode a full reboot would
+ * unload the runtime-loaded module, so fall back to a soft reboot instead.
+ */
+fun rebootJailbreakAware() {
+    if (isJailbreakMode()) {
+        softReboot()
+    } else {
+        reboot()
+    }
+}
+
+/** Raw `uname -r` of the running kernel, or null when it cannot be read. */
+fun getKernelRelease(): String? = runCatching { Os.uname().release }.getOrNull()
+
+fun reboot(mode: RebootMode) {
+    if (mode == RebootMode.SOFT) softReboot() else reboot(mode.reason)
+}

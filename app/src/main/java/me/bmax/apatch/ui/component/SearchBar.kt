@@ -48,7 +48,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import me.bmax.apatch.R
-import me.bmax.apatch.ui.theme.APatchTheme
+import me.bmax.apatch.ui.theme.apatch.APatchTheme
 
 @Composable
 fun SearchAppBar(
