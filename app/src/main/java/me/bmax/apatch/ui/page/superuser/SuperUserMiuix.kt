@@ -116,7 +116,10 @@ fun SuperUserScreenMiuix(
                     stringResource(R.string.refresh_refresh),
                     stringResource(R.string.refresh_complete)
                 ),
-                onRefresh = { viewModel.fetchAppList() },
+                onRefresh = {
+                viewModel.fetchAppList()
+                listState.requestScrollToItem(0)
+            },
                 contentPadding = innerPadding
             ) {
                 val appList = uiState.filteredApps

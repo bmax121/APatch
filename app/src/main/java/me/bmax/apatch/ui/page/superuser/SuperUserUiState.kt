@@ -16,5 +16,7 @@ data class SuperUserUiState(
     val error: Throwable? = null,
     val search: String = "",
     val showSystemApps: Boolean = false,
-    val sortBy: SortBy = SortBy.NAME
+    val sortBy: SortBy = SortBy.NAME,
+    /** Row order captured on the last explicit refresh, so grants keep their position. */
+    val orderKeys: List<String> = emptyList()
 )
