@@ -87,17 +87,23 @@ fun PageScaleDialogAPatch(viewModel: ThemeViewModel) {
             }
         },
         confirmButton = {
-            APButton(onClick = {
-                val scale = (text.toIntOrNull()?.coerceIn(80, 110) ?: (currentPageScale * 100).toInt()) / 100f
-                viewModel.setPageScale(scale)
-                viewModel.dismissPageScaleDialog()
-            }) {
-                APText(stringResource(android.R.string.ok))
+            APButton(
+                onClick = {
+                    val scale = (text.toIntOrNull()?.coerceIn(80, 110) ?: (currentPageScale * 100).toInt()) / 100f
+                    viewModel.setPageScale(scale)
+                    viewModel.dismissPageScaleDialog()
+                },
+                variant = APButtonVariant.Primary,
+            ) {
+                APText(stringResource(android.R.string.ok), style = APatchTheme.typography.labelLarge)
             }
         },
         dismissButton = {
-            APButton(onClick = { viewModel.dismissPageScaleDialog() }) {
-                APText(stringResource(android.R.string.cancel))
+            APButton(
+                onClick = { viewModel.dismissPageScaleDialog() },
+                variant = APButtonVariant.Secondary,
+            ) {
+                APText(stringResource(android.R.string.cancel), style = APatchTheme.typography.labelLarge)
             }
         }
     )
@@ -285,44 +291,44 @@ fun SelinuxHideWarningDialogAPatch(
     viewModel: SettingsViewModel
 ) {
     APDialog(onDismissRequest = { viewModel.dismissDialog() }) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp)
-        ) {
+        APText(
+            text = stringResource(R.string.settings_selinux_hide_warning_title),
+            style = APatchTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(bottom = 14.dp),
+        )
+        if ((uiState.kernelVersionCode ?: 0) < 510) {
             APText(
-                text = stringResource(R.string.settings_selinux_hide_warning_title),
-                style = APatchTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold
+                text = stringResource(R.string.settings_selinux_hide_warning_below_5_10),
+                style = APatchTheme.typography.bodyMedium,
+                color = APatchTheme.colors.textSecondary,
+                modifier = Modifier.padding(bottom = 8.dp),
             )
-            if ((uiState.kernelVersionCode ?: 0) < 510) {
-                Spacer(Modifier.height(8.dp))
-                APText(
-                    text = stringResource(R.string.settings_selinux_hide_warning_below_5_10),
-                    style = APatchTheme.typography.bodyMedium,
-                    color = APatchTheme.colors.textSecondary
-                )
-            }
-            if (!uiState.isGki) {
-                Spacer(Modifier.height(8.dp))
-                APText(
-                    text = stringResource(R.string.settings_selinux_hide_warning_non_gki),
-                    style = APatchTheme.typography.bodyMedium,
-                    color = APatchTheme.colors.textSecondary
-                )
-            }
-            Spacer(Modifier.height(16.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+        }
+        if (!uiState.isGki) {
+            APText(
+                text = stringResource(R.string.settings_selinux_hide_warning_non_gki),
+                style = APatchTheme.typography.bodyMedium,
+                color = APatchTheme.colors.textSecondary,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+        }
+        Spacer(Modifier.height(18.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+        ) {
+            APButton(
+                onClick = { viewModel.dismissDialog() },
+                variant = APButtonVariant.Secondary,
             ) {
-                APButton(onClick = { viewModel.dismissDialog() }) {
-                    APText(stringResource(android.R.string.cancel))
-                }
-                Spacer(Modifier.width(8.dp))
-                APButton(onClick = { viewModel.confirmSelinuxHide() }) {
-                    APText(stringResource(android.R.string.ok))
-                }
+                APText(stringResource(android.R.string.cancel), style = APatchTheme.typography.labelLarge)
+            }
+            APButton(
+                onClick = { viewModel.confirmSelinuxHide() },
+                variant = APButtonVariant.Primary,
+            ) {
+                APText(stringResource(android.R.string.ok), style = APatchTheme.typography.labelLarge)
             }
         }
     }

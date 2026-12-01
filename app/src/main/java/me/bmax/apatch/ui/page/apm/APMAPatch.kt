@@ -630,9 +630,10 @@ private fun ModuleListAPatch(
                     variant = APButtonVariant.Secondary,
                     onClick = { showShortcutDialog.value = false },
                 ) {
-                    APText(cancel)
+                    APText(cancel, style = APatchTheme.typography.labelLarge)
                 }
                 APButton(
+                    variant = APButtonVariant.Primary,
                     onClick = {
                         val moduleId = shortcutModuleId
                         val type = selectedShortcutType
@@ -653,7 +654,8 @@ private fun ModuleListAPatch(
                             stringResource(id = R.string.apm_update)
                         } else {
                             stringResource(id = android.R.string.ok)
-                        }
+                        },
+                        style = APatchTheme.typography.labelLarge,
                     )
                 }
             }

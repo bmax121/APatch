@@ -92,7 +92,7 @@ internal fun APAlertDialog(
         Spacer(Modifier.height(16.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
         ) {
             dismissButton?.invoke()
             confirmButton()

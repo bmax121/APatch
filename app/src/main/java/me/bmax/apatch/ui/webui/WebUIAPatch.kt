@@ -11,8 +11,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import me.bmax.apatch.ui.component.APAlertDialog
 import me.bmax.apatch.ui.component.APButton
+import me.bmax.apatch.ui.component.APButtonVariant
 import me.bmax.apatch.ui.component.APText
 import me.bmax.apatch.ui.component.APTextField
+import me.bmax.apatch.ui.theme.apatch.APatchTheme
 
 @Composable
 fun HandleWebUIEventAPatch(
@@ -61,8 +63,9 @@ fun HandleWebUIEventAPatch(
                                 onConfirmResult(true)
                                 showDialog.value = false
                             },
+                            variant = APButtonVariant.Primary,
                         ) {
-                            APText(stringResource(android.R.string.ok))
+                            APText(stringResource(android.R.string.ok), style = APatchTheme.typography.labelLarge)
                         }
                     },
                     dismissButton = {
@@ -71,8 +74,9 @@ fun HandleWebUIEventAPatch(
                                 onConfirmResult(false)
                                 showDialog.value = false
                             },
+                            variant = APButtonVariant.Secondary,
                         ) {
-                            APText(stringResource(android.R.string.cancel))
+                            APText(stringResource(android.R.string.cancel), style = APatchTheme.typography.labelLarge)
                         }
                     },
                     text = {
@@ -97,8 +101,9 @@ fun HandleWebUIEventAPatch(
                                 onPromptResult(text)
                                 showDialog.value = false
                             },
+                            variant = APButtonVariant.Primary,
                         ) {
-                            APText(stringResource(android.R.string.ok))
+                            APText(stringResource(android.R.string.ok), style = APatchTheme.typography.labelLarge)
                         }
                     },
                     dismissButton = {
@@ -107,8 +112,9 @@ fun HandleWebUIEventAPatch(
                                 onPromptResult(null)
                                 showDialog.value = false
                             },
+                            variant = APButtonVariant.Secondary,
                         ) {
-                            APText(stringResource(android.R.string.cancel))
+                            APText(stringResource(android.R.string.cancel), style = APatchTheme.typography.labelLarge)
                         }
                     },
                     text = {

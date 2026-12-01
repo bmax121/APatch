@@ -31,6 +31,7 @@ import me.bmax.apatch.ui.LocalUiMode
 import me.bmax.apatch.ui.UiMode
 import me.bmax.apatch.ui.component.APAlertDialog
 import me.bmax.apatch.ui.component.APButton
+import me.bmax.apatch.ui.component.APButtonVariant
 import me.bmax.apatch.ui.component.APCircularProgress
 import me.bmax.apatch.ui.component.APDivider
 import me.bmax.apatch.ui.component.APSurface
@@ -254,23 +255,28 @@ private fun OnlineDetailDialogAPatch(
                 doc != null && doc.downloadUrl.isNotBlank() &&
                     (!module.installed || canUpdate) -> APButton(
                     onClick = { onInstall(doc) },
-                    enabled = !module.kpm || kpatchReady
+                    enabled = !module.kpm || kpatchReady,
+                    variant = APButtonVariant.Primary,
                 ) {
                     APText(
                         stringResource(
                             if (canUpdate) R.string.online_update else R.string.online_install
-                        )
+                        ),
+                        style = APatchTheme.typography.labelLarge,
                     )
                 }
 
-                failed && doc == null -> APButton(onClick = onRetry) {
-                    APText(stringResource(R.string.online_retry))
+                failed && doc == null -> APButton(
+                    onClick = onRetry,
+                    variant = APButtonVariant.Primary,
+                ) {
+                    APText(stringResource(R.string.online_retry), style = APatchTheme.typography.labelLarge)
                 }
             }
         },
         dismissButton = {
-            APButton(onClick = onDismiss) {
-                APText(stringResource(android.R.string.cancel))
+            APButton(onClick = onDismiss, variant = APButtonVariant.Secondary) {
+                APText(stringResource(android.R.string.cancel), style = APatchTheme.typography.labelLarge)
             }
         }
     )
