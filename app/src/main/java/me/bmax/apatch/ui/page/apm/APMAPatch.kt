@@ -52,9 +52,9 @@ import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.HorizontalSplit
 import androidx.compose.material.icons.filled.Photo
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.RadioButtonChecked
+import androidx.compose.material.icons.filled.CheckBox
+import androidx.compose.material.icons.outlined.CheckBoxOutlineBlank
 import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 
 import me.bmax.apatch.ui.component.APButton
 import me.bmax.apatch.ui.component.APButtonVariant
@@ -71,7 +71,6 @@ import me.bmax.apatch.ui.component.APSurface
 import me.bmax.apatch.ui.component.APSwitch
 import me.bmax.apatch.ui.component.APText
 import me.bmax.apatch.ui.component.APTextField
-import me.bmax.apatch.ui.component.ModuleReorder
 import me.bmax.apatch.ui.theme.apatch.APatchTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -310,40 +309,38 @@ private fun SortDropdown(
     viewModel: APModuleViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val sortIndex = when {
-        uiState.sortEnabledFirst -> 1
-        uiState.sortActionFirst -> 2
-        uiState.sortWebFirst -> 3
-        else -> 0
-    }
     var expanded by remember { mutableStateOf(false) }
     Box {
         APIconButton(onClick = { expanded = true }) {
             APIcon(Icons.AutoMirrored.Filled.Sort, stringResource(R.string.apm_sort))
         }
         APDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            listOf(
-                R.string.apm_sort_default,
-                R.string.apm_sort_enabled_first,
-                R.string.apm_sort_action_first,
-                R.string.apm_sort_web_first,
-            ).forEachIndexed { index, label ->
-                APDropdownMenuItem(
-                    text = stringResource(label),
-                    icon = if (sortIndex == index) Icons.Filled.RadioButtonChecked else Icons.Outlined.RadioButtonUnchecked,
-                    onClick = {
-                        when (index) {
-                            0 -> viewModel.resetSort()
-                            1 -> viewModel.selectSortEnabledFirst()
-                            2 -> viewModel.selectSortActionFirst()
-                            3 -> viewModel.selectSortWebFirst()
-                        }
-                        expanded = false
-                    },
-                )
-            }
+            SortOption(
+                text = stringResource(R.string.apm_sort_enabled_first),
+                checked = uiState.sortEnabledFirst,
+                onClick = { viewModel.toggleSortEnabledFirst() },
+            )
+            SortOption(
+                text = stringResource(R.string.apm_sort_web_first),
+                checked = uiState.sortWebFirst,
+                onClick = { viewModel.toggleSortWebFirst() },
+            )
+            SortOption(
+                text = stringResource(R.string.apm_sort_action_first),
+                checked = uiState.sortActionFirst,
+                onClick = { viewModel.toggleSortActionFirst() },
+            )
         }
     }
+}
+
+@Composable
+private fun SortOption(text: String, checked: Boolean, onClick: () -> Unit) {
+    APDropdownMenuItem(
+        text = text,
+        icon = if (checked) Icons.Filled.CheckBox else Icons.Outlined.CheckBoxOutlineBlank,
+        onClick = onClick,
+    )
 }
 
 @Composable
@@ -805,13 +802,8 @@ private fun ModuleListAPatch(
 
     var isWarningManuallyClosed by rememberSaveable { mutableStateOf(false) }
 
-    val reorder = remember(state) { ModuleReorder(state) }
-    val ids = if (uiState.allowsManualSort) filteredModules.map(ModuleInfo::id) else emptyList()
-
     LazyColumn(
-        modifier = with(reorder) {
-            Modifier.fillMaxSize().dragModules(ids, viewModel::moveModule)
-        },
+        modifier = Modifier.fillMaxSize(),
         state = state,
         verticalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = PaddingValues(
@@ -896,7 +888,7 @@ private fun ModuleListAPatch(
 
             else -> {
                 items(
-                    items = reorder.arranged(filteredModules, ModuleInfo::id),
+                    items = filteredModules,
                     key = { it.id }
                 ) { module ->
                     val scope = rememberCoroutineScope()
@@ -904,7 +896,7 @@ private fun ModuleListAPatch(
                         updateResults[module.id] ?: Triple("", "", "")
 
                     ModuleItemAPatch(
-                        modifier = if (reorder.isDragging(module.id)) reorder.itemModifier(module.id) else Modifier.animateItem(),
+                        modifier = Modifier.animateItem(),
                         navigator = navigator,
                         module = module,
                         viewModel = viewModel,
@@ -962,7 +954,7 @@ private fun ModuleListAPatch(
                         onClick = {
                             onClickModule(module.id, module.name, module.hasWebUi)
                         },
-                        onModuleAddShortcut = if (ids.size > 1) null else ::onModuleAddShortcut
+                        onModuleAddShortcut = ::onModuleAddShortcut
                     )
                 }
             }

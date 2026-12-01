@@ -20,7 +20,6 @@ import kotlinx.coroutines.withContext
 import me.bmax.apatch.Natives
 import me.bmax.apatch.data.repository.KPModuleRepository
 import me.bmax.apatch.data.repository.KPModuleRepositoryImpl
-import me.bmax.apatch.ui.page.ModuleDisplayOrder
 import me.bmax.apatch.ui.page.home.ModuleCountsRefresher
 import me.bmax.apatch.util.HanziToPinyin
 import me.bmax.apatch.util.ModuleRepo
@@ -32,7 +31,6 @@ private const val UPDATE_CACHE_TTL_MS = 5 * 60 * 1000L
 class KPModuleViewModel(
     private val moduleRepo: KPModuleRepository = KPModuleRepositoryImpl
 ) : ViewModel() {
-    private val displayOrder = ModuleDisplayOrder("kpm_display_order")
 
     private val _uiState = MutableStateFlow(KPModuleUiState())
     val uiState = _uiState.asStateFlow()
@@ -62,12 +60,7 @@ class KPModuleViewModel(
                     it.description.contains(trimmed, true) ||
                     it.pinyinName.contains(trimmed, true)
         }
-        return copy(filteredModules = displayOrder.apply(visible, KPModel.KPMInfo::displayOrderId))
-    }
-
-    fun moveModule(id: String, targetId: String) {
-        displayOrder.move(_uiState.value.filteredModules.map(KPModel.KPMInfo::displayOrderId), id, targetId)
-        _uiState.update { it.withVisibleModules() }
+        return copy(filteredModules = visible)
     }
 
     /**

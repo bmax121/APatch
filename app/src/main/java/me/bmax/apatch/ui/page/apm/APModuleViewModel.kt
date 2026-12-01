@@ -20,7 +20,6 @@ import me.bmax.apatch.data.repository.ApModuleRepository
 import me.bmax.apatch.data.repository.ApModuleRepositoryImpl
 import me.bmax.apatch.data.repository.SettingsRepository
 import me.bmax.apatch.data.repository.SettingsRepositoryImpl
-import me.bmax.apatch.ui.page.ModuleDisplayOrder
 import me.bmax.apatch.ui.page.home.ModuleCountsRefresher
 import me.bmax.apatch.util.hasMagisk
 import java.text.Collator
@@ -37,7 +36,6 @@ class APModuleViewModel(
         private const val TAG = "ModuleViewModel"
     }
 
-    private val displayOrder = ModuleDisplayOrder("apm_display_order")
 
     private val _uiState = MutableStateFlow(APMUiState().loadSortMode())
     val uiState = _uiState.asStateFlow()
@@ -68,13 +66,20 @@ class APModuleViewModel(
         }
     }
 
-    private fun APMUiState.loadSortMode(): APMUiState =
-        when (settingsRepo.getString("apm_sort_mode", "")) {
-            "ENABLED_FIRST" -> copy(sortEnabledFirst = true)
-            "ACTION_FIRST" -> copy(sortActionFirst = true)
-            "WEB_FIRST" -> copy(sortWebFirst = true)
-            else -> this
-        }
+    private fun APMUiState.loadSortMode(): APMUiState {
+        val modes = settingsRepo.getString("apm_sort_modes", "")
+            .split(',')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .ifEmpty {
+                listOf(settingsRepo.getString("apm_sort_mode", "")).filter { it.isNotEmpty() }
+            }
+        return copy(
+            sortEnabledFirst = "ENABLED_FIRST" in modes,
+            sortActionFirst = "ACTION_FIRST" in modes,
+            sortWebFirst = "WEB_FIRST" in modes
+        )
+    }
 
     private val staticCollator = Collator.getInstance(Locale.getDefault())
 
@@ -87,15 +92,7 @@ class APModuleViewModel(
                     it.name.contains(trimmedQuery, true) ||
                     it.pinyinName.contains(trimmedQuery, true)
         }.sortedWith(moduleComparator(sortEnabledFirst, sortActionFirst, sortWebFirst))
-        val ordered = if (allowsManualSort) displayOrder.apply(visible, ModuleInfo::id) else visible
-        return copy(filteredModules = ordered)
-    }
-
-    fun moveModule(id: String, targetId: String) {
-        val state = _uiState.value
-        if (!state.allowsManualSort) return
-        displayOrder.move(state.filteredModules.map(ModuleInfo::id), id, targetId)
-        _uiState.update { it.withVisibleModules() }
+        return copy(filteredModules = visible)
     }
 
     private fun moduleComparator(
@@ -103,21 +100,11 @@ class APModuleViewModel(
         sortActionFirst: Boolean,
         sortWebFirst: Boolean
     ): Comparator<ModuleInfo> {
-        return compareBy<ModuleInfo>(
-            {
-                val executable = it.hasWebUi || it.hasActionScript
-                when {
-                    it.metamodule && it.enabled -> 0
-                    sortWebFirst && it.hasWebUi -> 1
-                    sortEnabledFirst && it.enabled -> 2
-                    sortActionFirst && executable -> 3
-                    else -> 4
-                }
-            },
-            { if (sortWebFirst) !it.hasWebUi else 0 },
-            { if (sortEnabledFirst) !it.enabled else 0 },
-            { if (sortActionFirst) !(it.hasWebUi || it.hasActionScript) else 0 }
-        ).thenBy(staticCollator) { it.id }
+        var comparator = compareBy<ModuleInfo> { if (it.metamodule) 0 else 1 }
+        if (sortEnabledFirst) comparator = comparator.thenBy { !it.enabled }
+        if (sortWebFirst) comparator = comparator.thenBy { !it.hasWebUi }
+        if (sortActionFirst) comparator = comparator.thenBy { !it.hasActionScript }
+        return comparator.thenBy(staticCollator) { it.id }
     }
 
     fun onSearchChange(newSearch: String) {
@@ -190,15 +177,29 @@ class APModuleViewModel(
         persistSort()
     }
 
+    fun toggleSortEnabledFirst() {
+        _uiState.update { it.copy(sortEnabledFirst = !it.sortEnabledFirst).withVisibleModules() }
+        persistSort()
+    }
+
+    fun toggleSortActionFirst() {
+        _uiState.update { it.copy(sortActionFirst = !it.sortActionFirst).withVisibleModules() }
+        persistSort()
+    }
+
+    fun toggleSortWebFirst() {
+        _uiState.update { it.copy(sortWebFirst = !it.sortWebFirst).withVisibleModules() }
+        persistSort()
+    }
+
     private fun persistSort() {
         val s = _uiState.value
-        val mode = when {
-            s.sortEnabledFirst -> "ENABLED_FIRST"
-            s.sortActionFirst -> "ACTION_FIRST"
-            s.sortWebFirst -> "WEB_FIRST"
-            else -> ""
+        val modes = buildList {
+            if (s.sortEnabledFirst) add("ENABLED_FIRST")
+            if (s.sortActionFirst) add("ACTION_FIRST")
+            if (s.sortWebFirst) add("WEB_FIRST")
         }
-        settingsRepo.setString("apm_sort_mode", mode)
+        settingsRepo.setString("apm_sort_modes", modes.joinToString(","))
     }
 
     suspend fun toggleModule(id: String, enable: Boolean): Boolean {

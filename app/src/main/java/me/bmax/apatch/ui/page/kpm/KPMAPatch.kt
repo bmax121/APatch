@@ -84,7 +84,6 @@ import me.bmax.apatch.ui.component.APSurface
 import me.bmax.apatch.ui.component.APSwitch
 import me.bmax.apatch.ui.component.APText
 import me.bmax.apatch.ui.component.APTextField
-import me.bmax.apatch.ui.component.ModuleReorder
 import me.bmax.apatch.ui.component.ChipLabel
 import me.bmax.apatch.ui.component.ScrollToTopOnChange
 import me.bmax.apatch.ui.component.SearchAppBar
@@ -314,12 +313,8 @@ fun KPModuleScreenAPatch(
             modifier = Modifier.fillMaxSize(),
             topPaddingDp = paddingValues.calculateTopPadding(),
         ) {
-            val reorder = remember(kpModuleListState) { ModuleReorder(kpModuleListState) }
-            val ids = uiState.filteredModules.map(KPModel.KPMInfo::displayOrderId)
             LazyColumn(
-                modifier = with(reorder) {
-                    Modifier.fillMaxSize().dragModules(ids, viewModel::moveModule)
-                },
+                modifier = Modifier.fillMaxSize(),
                 state = kpModuleListState,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 contentPadding = PaddingValues(
@@ -378,12 +373,11 @@ fun KPModuleScreenAPatch(
 
                     else -> {
                         items(
-                            reorder.arranged(uiState.filteredModules, KPModel.KPMInfo::displayOrderId),
+                            uiState.filteredModules,
                             key = KPModel.KPMInfo::displayOrderId,
                         ) { module ->
-                            val id = module.displayOrderId
                             KPModuleItemAPatch(
-                                modifier = if (reorder.isDragging(id)) reorder.itemModifier(id) else Modifier.animateItem(),
+                                modifier = Modifier.animateItem(),
                                 module = module,
                                 update = updates[module.moduleId],
                                 onUninstall = {
