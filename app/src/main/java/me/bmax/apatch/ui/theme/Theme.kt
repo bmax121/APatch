@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -21,6 +22,8 @@ import me.bmax.apatch.ui.theme.apatch.APatchTheme
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
+
+private val LocalColorMode = staticCompositionLocalOf { 0 }
 
 @Composable
 fun MiuixAppTheme(
@@ -80,7 +83,10 @@ fun APatchAppTheme(
         }
     }
 
-    CompositionLocalProvider(LocalUiMode provides settings.uiMode) {
+    CompositionLocalProvider(
+        LocalUiMode provides settings.uiMode,
+        LocalColorMode provides settings.colorMode,
+    ) {
         when (settings.uiMode) {
             UiMode.Miuix -> MiuixAppTheme(
                 colorMode = settings.colorMode,
@@ -90,7 +96,7 @@ fun APatchAppTheme(
             }
 
             UiMode.APatch -> APatchTheme(
-                darkThemeOverride = isInDarkTheme(settings.colorMode),
+                darkThemeOverride = isInDarkTheme(),
             ) { preservedContent(content) }
         }
     }
@@ -98,8 +104,8 @@ fun APatchAppTheme(
 
 @Composable
 @ReadOnlyComposable
-fun isInDarkTheme(themeMode: Int): Boolean {
-    return when (themeMode) {
+fun isInDarkTheme(): Boolean {
+    return when (LocalColorMode.current) {
         1, 4 -> false  // Force light mode
         2, 5 -> true   // Force dark mode
         else -> isSystemInDarkTheme()  // Follow system (0 or default)
