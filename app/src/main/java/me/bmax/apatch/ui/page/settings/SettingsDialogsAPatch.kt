@@ -44,6 +44,7 @@ import me.bmax.apatch.BuildConfig
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.APAlertDialog
 import me.bmax.apatch.ui.component.APButton
+import me.bmax.apatch.ui.component.APButtonVariant
 import me.bmax.apatch.ui.component.APCard
 import me.bmax.apatch.ui.component.APDialog
 import me.bmax.apatch.ui.component.APIcon
@@ -112,54 +113,47 @@ fun ResetSUPathDialogAPatch(
     val isPathValid = suPath.startsWith("/") && suPath.trim().length > 1
 
     APDialog(onDismissRequest = { viewModel.dismissDialog() }) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp)
+        APText(
+            text = stringResource(R.string.setting_reset_su_path),
+            style = APatchTheme.typography.titleLarge,
+            color = APatchTheme.colors.textPrimary,
+            modifier = Modifier.padding(bottom = 14.dp),
+        )
+
+        APTextField(
+            value = suPath,
+            onValueChange = { suPath = it },
+            label = stringResource(R.string.setting_reset_su_new_path),
+            isError = !isPathValid,
+        )
+
+        Spacer(Modifier.height(18.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
         ) {
-            APText(
-                text = stringResource(R.string.setting_reset_su_path),
-                style = APatchTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold
-            )
-            Spacer(Modifier.height(8.dp))
-            APText(
-                text = stringResource(R.string.setting_reset_su_path_summary),
-                style = APatchTheme.typography.bodyMedium,
-                color = APatchTheme.colors.textSecondary
-            )
-            Spacer(Modifier.height(16.dp))
-            APTextField(
-                value = suPath,
-                onValueChange = { suPath = it },
-                label = stringResource(R.string.setting_reset_su_new_path),
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(16.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+            APButton(
+                onClick = { viewModel.dismissDialog() },
+                variant = APButtonVariant.Secondary,
             ) {
-                APButton(onClick = { viewModel.dismissDialog() }) {
-                    APText(stringResource(android.R.string.cancel))
-                }
-                Spacer(Modifier.width(8.dp))
-                APButton(
-                    onClick = {
-                        viewModel.resetSuPath(suPath) { success ->
-                            Toast.makeText(
-                                context,
-                                if (success) R.string.success else R.string.failure,
-                                Toast.LENGTH_SHORT
-                            ).show()
-                            viewModel.dismissDialog()
-                        }
-                    },
-                    enabled = isPathValid
-                ) {
-                    APText(stringResource(android.R.string.ok))
-                }
+                APText(stringResource(android.R.string.cancel), style = APatchTheme.typography.labelLarge)
+            }
+            APButton(
+                enabled = isPathValid,
+                variant = APButtonVariant.Primary,
+                onClick = {
+                    viewModel.resetSuPath(suPath) { success ->
+                        Toast.makeText(
+                            context,
+                            if (success) R.string.success else R.string.failure,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        viewModel.dismissDialog()
+                    }
+                },
+            ) {
+                APText(stringResource(android.R.string.ok), style = APatchTheme.typography.labelLarge)
             }
         }
     }
