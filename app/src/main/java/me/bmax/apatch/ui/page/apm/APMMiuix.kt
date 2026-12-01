@@ -46,7 +46,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -237,37 +236,24 @@ fun APModuleScreenMiuix(
                             contentDescription = stringResource(R.string.online_module)
                         )
                     }
-                    var sortIndex by remember {
-                        mutableIntStateOf(
-                            when {
-                                uiState.sortEnabledFirst -> 1
-                                uiState.sortActionFirst -> 2
-                                uiState.sortWebFirst -> 3
-                                else -> 0
-                            }
-                        )
-                    }
                     val sortMode = DropdownEntry(
                         items = listOf(
-                            stringResource(R.string.apm_sort_default),
-                            stringResource(R.string.apm_sort_enabled_first),
-                            stringResource(R.string.apm_sort_action_first),
-                            stringResource(R.string.apm_sort_web_first)
-                        ).mapIndexed { index, text ->
                             DropdownItem(
-                                text = text,
-                                selected = sortIndex == index,
-                                onClick = {
-                                    sortIndex = index
-                                    when (sortIndex) {
-                                        0 -> viewModel.resetSort()
-                                        1 -> viewModel.selectSortEnabledFirst()
-                                        2 -> viewModel.selectSortActionFirst()
-                                        3 -> viewModel.selectSortWebFirst()
-                                    }
-                                }
-                            )
-                        }
+                                text = stringResource(R.string.apm_sort_enabled_first),
+                                selected = uiState.sortEnabledFirst,
+                                onClick = viewModel::toggleSortEnabledFirst,
+                            ),
+                            DropdownItem(
+                                text = stringResource(R.string.apm_sort_web_first),
+                                selected = uiState.sortWebFirst,
+                                onClick = viewModel::toggleSortWebFirst,
+                            ),
+                            DropdownItem(
+                                text = stringResource(R.string.apm_sort_action_first),
+                                selected = uiState.sortActionFirst,
+                                onClick = viewModel::toggleSortActionFirst,
+                            ),
+                        )
                     )
 
                     OverlayIconDropdownMenu(entry = sortMode) {
