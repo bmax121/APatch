@@ -196,12 +196,14 @@ fun SettingScreenAPatch(
                 )
 
                 // uninstall
-                ActionItem(
-                    title = stringResource(R.string.home_dialog_uninstall_title),
-                    summary = stringResource(R.string.mode_uninstall_method_all_summary),
-                    icon = Icons.Rounded.DeleteForever,
-                    onClick = { showUninstallDialog = true }
-                )
+                if (uiState.isApatchInstalled) {
+                    ActionItem(
+                        title = stringResource(R.string.home_dialog_uninstall_title),
+                        summary = stringResource(R.string.mode_uninstall_method_all_summary),
+                        icon = Icons.Rounded.DeleteForever,
+                        onClick = { showUninstallDialog = true }
+                    )
+                }
 
                 // about
                 ActionItem(

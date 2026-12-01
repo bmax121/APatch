@@ -14,6 +14,7 @@ enum class SettingDialogType {
 data class SettingsUiState(
     val isKpatchReady: Boolean = false,
     val isApatchReady: Boolean = false,
+    val isApatchInstalled: Boolean = false,
     val isGlobalNamespaceEnabled: Boolean = false,
     val selinuxHideEnabled: Boolean = false,
     val enableWebDebugging: Boolean = false,
