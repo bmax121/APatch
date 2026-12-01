@@ -485,6 +485,7 @@ private fun ExtraConfigDialogAPatch(
             }
         }
     }
+}
 
 @Composable
 private fun ExtraItemAPatch(
