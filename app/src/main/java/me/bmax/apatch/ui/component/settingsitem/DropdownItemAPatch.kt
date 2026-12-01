@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -25,6 +26,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import me.bmax.apatch.ui.component.APDropdownMenu
@@ -47,9 +52,23 @@ fun DropdownItemAPatch(
     itemColors: List<Color>? = null,
 ) {
     val colors = APatchTheme.colors
+    val density = LocalDensity.current
+    val windowHeightPx = LocalWindowInfo.current.containerSize.height.toFloat()
     var expanded by remember { mutableStateOf(false) }
+    var rowTopPx by remember { mutableFloatStateOf(0f) }
+    var rowHeightPx by remember { mutableFloatStateOf(0f) }
+    val openAbove = rowHeightPx > 0f &&
+            rowTopPx + rowHeightPx / 2f > windowHeightPx / 2f
+    val anchorHeight = if (rowHeightPx > 0f) with(density) { rowHeightPx.toDp() } else 62.dp
 
-    Box(modifier = modifier.fillMaxWidth()) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .onGloballyPositioned { coordinates ->
+                rowTopPx = coordinates.positionInWindow().y
+                rowHeightPx = coordinates.size.height.toFloat()
+            }
+    ) {
         ActionItem(
             icon = icon,
             title = title,
@@ -86,7 +105,8 @@ fun DropdownItemAPatch(
         APDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            anchorHeight = 62.dp,
+            anchorHeight = anchorHeight,
+            openAbove = openAbove,
         ) {
             Column(
                 modifier = Modifier
