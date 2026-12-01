@@ -36,6 +36,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Android
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.InstallMobile
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Feedback
@@ -543,15 +545,58 @@ private fun KStatusCard(
 @Composable
 private fun APatchAStatusCard(apState: APApplication.State) {
     val colors = APatchTheme.colors
-    val tone = when (apState) {
-        APApplication.State.ANDROIDPATCH_INSTALLED -> colors.success
-        APApplication.State.ANDROIDPATCH_NEED_UPDATE, APApplication.State.ANDROIDPATCH_INSTALLING -> colors.warning
-        else -> colors.accent
+    val warning = apState == APApplication.State.ANDROIDPATCH_NEED_UPDATE ||
+            apState == APApplication.State.ANDROIDPATCH_INSTALLING
+    val working = apState == APApplication.State.ANDROIDPATCH_INSTALLED
+
+    val containerColor = when {
+        working -> colors.accent
+        warning -> colors.warning
+        else -> colors.surfaceVariant
+    }
+    val contentColor = when {
+        working -> colors.onAccent
+        warning -> colors.onWarning
+        else -> colors.textPrimary
+    }
+    val secondaryText = contentColor.copy(alpha = 0.78f)
+    val filled = working || warning
+
+    val statusIcon = when (apState) {
+        APApplication.State.ANDROIDPATCH_NOT_INSTALLED -> Icons.Rounded.Block
+        APApplication.State.ANDROIDPATCH_INSTALLING -> Icons.Rounded.InstallMobile
+        APApplication.State.ANDROIDPATCH_INSTALLED -> Icons.Rounded.CheckCircle
+        APApplication.State.ANDROIDPATCH_NEED_UPDATE -> Icons.Rounded.SystemUpdate
+        else -> Icons.AutoMirrored.Rounded.HelpOutline
+    }
+
+    val statusLabel = when (apState) {
+        APApplication.State.ANDROIDPATCH_NOT_INSTALLED -> stringResource(R.string.home_not_installed)
+        APApplication.State.ANDROIDPATCH_INSTALLING -> stringResource(R.string.home_installing)
+        APApplication.State.ANDROIDPATCH_INSTALLED -> stringResource(R.string.home_working)
+        APApplication.State.ANDROIDPATCH_NEED_UPDATE -> stringResource(R.string.home_need_update)
+        else -> stringResource(R.string.home_install_unknown)
+    }
+
+    val subtitle = if (apState == APApplication.State.ANDROIDPATCH_NEED_UPDATE) {
+        stringResource(
+            R.string.apatch_version_update,
+            Version.installedApdVString,
+            managerVersion.second
+        )
+    } else null
+
+    val actionLabel = when (apState) {
+        APApplication.State.ANDROIDPATCH_NOT_INSTALLED -> stringResource(R.string.home_ap_cando_install)
+        APApplication.State.ANDROIDPATCH_NEED_UPDATE -> stringResource(R.string.home_ap_cando_update)
+        else -> stringResource(R.string.home_ap_cando_uninstall)
     }
 
     APCard(
         shape = RoundedCornerShape(20.dp),
-        borderColor = colors.borderStrong,
+        containerColor = containerColor,
+        contentColor = contentColor,
+        borderColor = if (filled) Color.Transparent else colors.borderStrong,
         contentPadding = PaddingValues(18.dp),
     ) {
         Row(
@@ -559,20 +604,12 @@ private fun APatchAStatusCard(apState: APApplication.State) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(RoundedCornerShape(13.dp))
-                    .background(tone.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                APIcon(
-                    imageVector = Icons.Rounded.Android,
-                    contentDescription = null,
-                    tint = tone,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
+            APIcon(
+                imageVector = statusIcon,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(26.dp),
+            )
 
             Column(
                 modifier = Modifier.weight(1f),
@@ -581,56 +618,39 @@ private fun APatchAStatusCard(apState: APApplication.State) {
                 APText(
                     text = stringResource(R.string.android_patch),
                     style = APatchTheme.typography.labelSmall,
-                    color = tone,
+                    color = secondaryText,
                 )
-                val statusLabel = when (apState) {
-                    APApplication.State.ANDROIDPATCH_NOT_INSTALLED -> stringResource(R.string.home_not_installed)
-                    APApplication.State.ANDROIDPATCH_INSTALLING -> stringResource(R.string.home_installing)
-                    APApplication.State.ANDROIDPATCH_INSTALLED -> stringResource(R.string.home_working)
-                    APApplication.State.ANDROIDPATCH_NEED_UPDATE -> stringResource(R.string.home_need_update)
-                    else -> stringResource(R.string.home_install_unknown)
-                }
                 APText(
                     text = statusLabel,
                     style = APatchTheme.typography.titleMedium,
-                    color = colors.textPrimary,
+                    color = contentColor,
                 )
-                if (apState == APApplication.State.ANDROIDPATCH_NEED_UPDATE) {
+                if (subtitle != null) {
                     APText(
-                        text = stringResource(
-                            R.string.apatch_version_update,
-                            Version.installedApdVString,
-                            managerVersion.second
-                        ),
+                        text = subtitle,
                         style = APatchTheme.typography.bodySmall,
-                        color = colors.textSecondary,
+                        color = secondaryText,
                     )
                 }
             }
 
             if (apState != APApplication.State.UNKNOWN_STATE) {
-                APButton(
-                    onClick = {
-                        when (apState) {
-                            APApplication.State.ANDROIDPATCH_NOT_INSTALLED, APApplication.State.ANDROIDPATCH_NEED_UPDATE -> {
-                                APApplication.installApatch()
+                if (apState == APApplication.State.ANDROIDPATCH_UNINSTALLING) {
+                    APCircularProgress(size = 18.dp, strokeWidth = 2.dp, color = contentColor)
+                } else {
+                    APButton(
+                        onClick = {
+                            when (apState) {
+                                APApplication.State.ANDROIDPATCH_NOT_INSTALLED,
+                                APApplication.State.ANDROIDPATCH_NEED_UPDATE -> APApplication.installApatch()
+                                APApplication.State.ANDROIDPATCH_UNINSTALLING -> {}
+                                else -> APApplication.uninstallApatch()
                             }
-                            APApplication.State.ANDROIDPATCH_UNINSTALLING -> {}
-                            else -> APApplication.uninstallApatch()
-                        }
-                    },
-                    variant = if (apState == APApplication.State.ANDROIDPATCH_NOT_INSTALLED || apState == APApplication.State.ANDROIDPATCH_NEED_UPDATE) {
-                        APButtonVariant.Primary
-                    } else {
-                        APButtonVariant.Secondary
-                    },
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 9.dp),
-                ) {
-                    when (apState) {
-                        APApplication.State.ANDROIDPATCH_NOT_INSTALLED -> APText(stringResource(id = R.string.home_ap_cando_install), style = APatchTheme.typography.labelMedium)
-                        APApplication.State.ANDROIDPATCH_NEED_UPDATE -> APText(stringResource(id = R.string.home_ap_cando_update), style = APatchTheme.typography.labelMedium)
-                        APApplication.State.ANDROIDPATCH_UNINSTALLING -> APCircularProgress(size = 16.dp, strokeWidth = 2.dp)
-                        else -> APText(stringResource(id = R.string.home_ap_cando_uninstall), style = APatchTheme.typography.labelMedium)
+                        },
+                        variant = if (filled) APButtonVariant.Secondary else APButtonVariant.Primary,
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 9.dp),
+                    ) {
+                        APText(actionLabel, style = APatchTheme.typography.labelMedium)
                     }
                 }
             }
