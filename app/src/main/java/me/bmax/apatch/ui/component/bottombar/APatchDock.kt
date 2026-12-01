@@ -74,7 +74,9 @@ import me.bmax.apatch.ui.component.APText
 import me.bmax.apatch.ui.component.APSnackbarHost
 import me.bmax.apatch.ui.component.APSnackbarHostState
 import me.bmax.apatch.ui.theme.apatch.APatchTheme
+import me.bmax.apatch.ui.theme.blurEffect
 import me.bmax.apatch.util.ui.LocalAPBottomBarPadding
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import me.bmax.apatch.util.ui.LocalAPBottomBarVisible
 
 @Composable
@@ -83,6 +85,7 @@ internal fun APatchDockLayout(
     selectedPage: Int,
     onSelectPage: (Int) -> Unit,
     snackbarHostState: APSnackbarHostState,
+    backdrop: LayerBackdrop?,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val colors = APatchTheme.colors
@@ -168,7 +171,17 @@ internal fun APatchDockLayout(
                         .height(IntrinsicSize.Min)
                         .shadow(6.dp, dockShape, ambientColor = colors.scrim, spotColor = colors.scrim)
                         .clip(dockShape)
-                        .background(colors.surfaceDock)
+                        .then(
+                            if (backdrop != null) {
+                                Modifier.blurEffect(
+                                    backdrop = backdrop,
+                                    shape = dockShape,
+                                    blendColor = colors.surfaceDock,
+                                )
+                            } else {
+                                Modifier.background(colors.surfaceDock)
+                            }
+                        )
                         .border(1.dp, colors.border, dockShape)
                         .padding(dockInset)
                         .selectableGroup(),

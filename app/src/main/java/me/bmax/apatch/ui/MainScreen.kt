@@ -47,7 +47,9 @@ import me.bmax.apatch.ui.page.settings.SettingScreen
 import me.bmax.apatch.ui.page.superuser.SuperUserScreen
 import me.bmax.apatch.ui.theme.LocalEnableBlur
 import me.bmax.apatch.ui.theme.blurEnabled
+import me.bmax.apatch.ui.theme.apatch.APatchTheme
 import me.bmax.apatch.ui.theme.rememberBlurBackdrop
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import me.bmax.apatch.ui.theme.withBackdrop
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SnackbarHost
@@ -74,7 +76,11 @@ fun MainScreen() {
         )
     }
 
-    val backdrop = rememberBlurBackdrop(blurEnabled)
+    val blurSurface = when (uiMode) {
+        UiMode.APatch -> APatchTheme.colors.background
+        UiMode.Miuix -> MiuixTheme.colorScheme.surface
+    }
+    val backdrop = rememberBlurBackdrop(blurEnabled, blurSurface)
     val snackBarHostState = rememberAppSnackbarHostState()
     val moduleCounts = remember { ModuleCounts() }
     val contentReady = rememberContentReady()
@@ -187,6 +193,7 @@ fun MainScreen() {
                 selectedPage = mainPagerState.selectedPage,
                 onSelectPage = mainPagerState::animateToPage,
                 snackbarHostState = snackBarHostState.apatchState,
+                backdrop = backdrop,
                 content = pagerContent,
             )
         }

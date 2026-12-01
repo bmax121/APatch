@@ -32,9 +32,11 @@ val LocalEnableBlur = compositionLocalOf { blurEnabled }
  * @return A LayerBackdrop instance if supported and enabled, null otherwise.
  */
 @Composable
-fun rememberBlurBackdrop(enableBlur: Boolean): LayerBackdrop? {
+fun rememberBlurBackdrop(
+    enableBlur: Boolean,
+    surfaceColor: Color = MiuixTheme.colorScheme.surface,
+): LayerBackdrop? {
     if (!enableBlur || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || !isRenderEffectSupported()) return null
-    val surfaceColor = MiuixTheme.colorScheme.surface
     return rememberLayerBackdrop {
         drawRect(surfaceColor)
         drawContent()
@@ -81,13 +83,11 @@ fun Modifier.blurEffect(
     backdrop: LayerBackdrop?,
     enabled: Boolean = true,
     blurRadius: Float = 25f,
-    shape: Shape = RectangleShape
+    shape: Shape = RectangleShape,
+    blendColor: Color = MiuixTheme.colorScheme.surface.copy(alpha = 0.8f),
 ): Modifier {
     // Return early if disabled or backdrop is unavailable
     if (!enabled || backdrop == null) return this
-
-    // Grab the current theme surface color for blending
-    val blendColor = MiuixTheme.colorScheme.surface.copy(alpha = 0.8f)
 
     return this.then(
         Modifier.textureBlur(
