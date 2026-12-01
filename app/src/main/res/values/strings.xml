@@ -392,4 +392,15 @@
     <string name="settings_ui_name_miuix">Miuix</string>
     <string name="settings_ui_name_apatch">APatch</string>
     <string name="settings_ui_mode_apatch_summary">APatch default interface</string>
+    <string name="mode_select_page_ota_url">Extract &amp; Patch from OTA URL</string>
+    <string name="mode_install_method_ota_url_summary">Extract boot image from an OTA URL and patch directly</string>
+    <string name="action_enter_ota_url">Enter OTA URL</string>
+    <string name="patch_ota_dialog_title">Extract &amp; Patch from OTA URL</string>
+    <string name="patch_ota_url_label">OTA URL</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">Please enter a valid http:// or https:// URL</string>
+    <string name="patch_ota_extracting">Extracting boot image from OTA URL...</string>
+    <string name="patch_ota_extract_action">Start Patching</string>
+    <string name="patch_ota_done">Patch Completed</string>
+    <string name="patch_error_title">!!Error!!</string>
 </resources>

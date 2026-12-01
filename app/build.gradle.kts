@@ -188,7 +188,7 @@ fun registerDownloadTask(
         doLast {
             if (!destFile.exists() || isFileUpdated(srcUrl, destFile)) {
                 println(" - Downloading $srcUrl to ${destFile.absolutePath}")
-                downloadFile(srcUrl, destFile)
+                downloadFileRetry(srcUrl, destFile)
                 println(" - Download completed.")
             } else {
                 println(" - File is up-to-date, skipping download.")
@@ -198,34 +198,50 @@ fun registerDownloadTask(
 }
 
 fun isFileUpdated(url: String, localFile: File): Boolean {
-    val connection = URI.create(url).toURL().openConnection()
-    val remoteLastModified = connection.getHeaderFieldDate("Last-Modified", 0L)
-    return remoteLastModified > localFile.lastModified()
-}
-
-fun downloadFile(url: String, destFile: File) {
-    URI.create(url).toURL().openStream().use { input ->
-        destFile.outputStream().use { output ->
-            input.copyTo(output)
+    return runCatching {
+        val connection = URI.create(url).toURL().openConnection()
+        connection.connectTimeout = 15000
+        connection.readTimeout = 30000
+        connection.setRequestProperty("User-Agent", "APatch-Gradle-Build")
+        if (connection is java.net.HttpURLConnection) {
+            connection.requestMethod = "HEAD"
         }
+        val remoteLastModified = connection.getHeaderFieldDate("Last-Modified", 0L)
+        remoteLastModified > localFile.lastModified()
+    }.getOrElse { e ->
+        println(" - Update check failed for $url (${e.message}), keeping existing local file.")
+        false
     }
 }
 
+fun downloadFile(url: String, destFile: File) = downloadFileRetry(url, destFile)
+
 /** Download with connect/read timeouts and retries (robust against flaky networks). */
-fun downloadFileRetry(url: String, destFile: File, maxRetries: Int = 5) {
+fun downloadFileRetry(url: String, destFile: File, maxRetries: Int = 6) {
+    destFile.parentFile?.mkdirs()
+    val tmpFile = File(destFile.parentFile, "${destFile.name}.tmp")
     var attempt = 0
     while (true) {
         try {
             val conn = URI.create(url).toURL().openConnection()
             conn.connectTimeout = 15000
             conn.readTimeout = 60000
+            conn.setRequestProperty("User-Agent", "APatch-Gradle-Build")
             conn.getInputStream().use { input ->
-                destFile.outputStream().use { output ->
+                tmpFile.outputStream().use { output ->
                     input.copyTo(output)
                 }
             }
+            if (destFile.exists()) {
+                destFile.delete()
+            }
+            if (!tmpFile.renameTo(destFile)) {
+                tmpFile.copyTo(destFile, overwrite = true)
+                tmpFile.delete()
+            }
             return
         } catch (e: Exception) {
+            tmpFile.delete()
             attempt++
             if (attempt >= maxRetries) throw e
             println(" - download attempt $attempt/$maxRetries failed for $url: ${e.message}")

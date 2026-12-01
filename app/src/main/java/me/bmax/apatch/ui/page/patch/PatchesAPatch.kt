@@ -144,9 +144,9 @@ fun PatchesScreenAPatch(
         }
     }
 
-    LaunchedEffect(mode) {
+    LaunchedEffect(Unit) {
         viewModel.prepare(mode)
-        if (mode == PatchMode.PATCH_ONLY && bootImageUri != null) {
+        if (bootImageUri != null && mode == PatchMode.PATCH_ONLY) {
             viewModel.copyAndParseBootimg(bootImageUri)
         }
     }
@@ -328,7 +328,7 @@ private fun BottomButtonsAPatch(
     mode: PatchMode,
     needKey: Boolean,
     navigator: Navigator,
-    selectFileLauncher: ActivityResultLauncher<Intent>,
+    selectFileLauncher: ActivityResultLauncher<Intent>
 ) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
 

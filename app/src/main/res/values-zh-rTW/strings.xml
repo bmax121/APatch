@@ -269,4 +269,15 @@
     <string name="online_detail_failed">載入模組詳情失敗</string>
     <string name="list_load_failed">載入失敗，請下拉重試。</string>
     <string name="settings_jailbreak_reboot_warning">您正處於越獄模式。重啟將遺失 root 權限，裝置啟動後需重新越獄。確定要重啟嗎？</string>
+    <string name="mode_select_page_ota_url">從線上 OTA URL 提取修補</string>
+    <string name="mode_install_method_ota_url_summary">輸入線上 OTA 連結直接提取 Boot 映像並修補</string>
+    <string name="action_enter_ota_url">輸入 OTA 連結</string>
+    <string name="patch_ota_dialog_title">線上 OTA 提取並修補</string>
+    <string name="patch_ota_url_label">OTA 連結</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">請輸入有效的 http:// 或 https:// 連結</string>
+    <string name="patch_ota_extracting">正在從線上 OTA 提取 Boot 映像...</string>
+    <string name="patch_ota_extract_action">開始修補</string>
+    <string name="patch_ota_done">修補完成</string>
+    <string name="patch_error_title">!!錯誤!!</string>
 </resources>

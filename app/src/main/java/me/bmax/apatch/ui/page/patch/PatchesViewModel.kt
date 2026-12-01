@@ -28,6 +28,7 @@ class PatchesViewModel : ViewModel() {
     val uiState: StateFlow<PatchUiState> = _uiState.asStateFlow()
 
     private val actionMutex = Mutex()
+    private val errorBuilder = StringBuilder()
 
     private var entryMode = PatchMode.PATCH_ONLY
     private var prepared = false
@@ -38,7 +39,6 @@ class PatchesViewModel : ViewModel() {
     private val logBuffer = LogBuffer(scope = viewModelScope, intervalMs = 0) { _log.value = it }
 
     private val patchEngine by lazy {
-        val errorBuilder = StringBuilder()
         PatchEngine(
             shell = createRootShell(),
             onLog = { logMsg -> logBuffer.append(logMsg) },
@@ -54,6 +54,7 @@ class PatchesViewModel : ViewModel() {
         entryMode = mode
         viewModelScope.launch(Dispatchers.IO) {
             actionMutex.withLock {
+                errorBuilder.clear()
                 _uiState.update { it.copy(error = "") }
                 ensurePrepared()
             }
@@ -91,6 +92,7 @@ class PatchesViewModel : ViewModel() {
     fun copyAndParseBootimg(uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             actionMutex.withLock {
+                errorBuilder.clear()
                 if (!ensurePrepared()) return@withLock
                 _uiState.update {
                     it.copy(
@@ -117,6 +119,7 @@ class PatchesViewModel : ViewModel() {
     fun embedKPM(uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             actionMutex.withLock {
+                errorBuilder.clear()
                 if (!ensurePrepared()) return@withLock
                 _uiState.update { it.copy(isRunning = true, error = "") }
                 try {
@@ -131,6 +134,7 @@ class PatchesViewModel : ViewModel() {
     fun doUnpatch() {
         viewModelScope.launch(Dispatchers.IO) {
             actionMutex.withLock {
+                errorBuilder.clear()
                 if (!ensurePrepared()) return@withLock
                 logBuffer.clear()
                 _uiState.update { it.copy(isPatching = true) }
@@ -152,6 +156,7 @@ class PatchesViewModel : ViewModel() {
     fun doPatch(mode: PatchMode, useKey: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             actionMutex.withLock {
+                errorBuilder.clear()
                 if (!ensurePrepared()) return@withLock
                 logBuffer.clear()
                 _uiState.update { it.copy(isPatching = true) }

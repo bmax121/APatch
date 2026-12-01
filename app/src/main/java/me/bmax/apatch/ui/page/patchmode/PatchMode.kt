@@ -11,6 +11,10 @@ sealed class InstallMethod {
     data class SelectFile(@param:StringRes override val label: Int = R.string.mode_select_page_select_file) :
         InstallMethod()
 
+    data object ExtractOtaUrl : InstallMethod() {
+        override val label = R.string.mode_select_page_ota_url
+    }
+
     data object DirectInstall : InstallMethod() {
         override val label = R.string.mode_select_page_patch_and_install
     }

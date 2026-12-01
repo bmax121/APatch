@@ -161,9 +161,9 @@ fun PatchesScreenMiuix(
         }
     }
 
-    LaunchedEffect(mode) {
+    LaunchedEffect(Unit) {
         viewModel.prepare(mode)
-        if (mode == PatchMode.PATCH_ONLY && bootImageUri != null) {
+        if (bootImageUri != null && mode == PatchMode.PATCH_ONLY) {
             viewModel.copyAndParseBootimg(bootImageUri)
         }
     }
@@ -352,7 +352,7 @@ private fun BottomButtons(
     mode: PatchMode,
     needKey: Boolean,
     navigator: Navigator,
-    selectFileLauncher: ActivityResultLauncher<Intent>,
+    selectFileLauncher: ActivityResultLauncher<Intent>
 ) {
     val scope = rememberCoroutineScope()
 
@@ -407,7 +407,6 @@ private fun BottomButtons(
             }
 
             mode == PatchMode.PATCH_ONLY && uiState.kimgInfo.banner.isEmpty() -> {
-
                 TextButton(
                     text = stringResource(R.string.patch_select_bootimg_btn),
                     modifier = Modifier

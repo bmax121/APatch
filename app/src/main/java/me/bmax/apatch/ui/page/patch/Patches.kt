@@ -13,7 +13,15 @@ fun PatchesScreen(
     viewModel: PatchesViewModel = viewModel()
 ) {
     when (LocalUiMode.current) {
-        UiMode.Miuix -> PatchesScreenMiuix(mode, bootImageUri, viewModel)
-        UiMode.APatch -> PatchesScreenAPatch(mode, bootImageUri, viewModel)
+        UiMode.Miuix -> PatchesScreenMiuix(
+            mode = mode,
+            bootImageUri = bootImageUri,
+            viewModel = viewModel
+        )
+        UiMode.APatch -> PatchesScreenAPatch(
+            mode = mode,
+            bootImageUri = bootImageUri,
+            viewModel = viewModel
+        )
     }
 }

@@ -1,7 +1,10 @@
 package me.bmax.apatch.ui.page.patchmode
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -18,12 +21,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -40,13 +47,17 @@ import me.bmax.apatch.ui.component.ActionItem
 import me.bmax.apatch.ui.component.dialog.rememberConfirmDialog
 import me.bmax.apatch.ui.component.loadingindicator.LoadingIndicator
 import me.bmax.apatch.ui.navigation.LocalNavigator
+import me.bmax.apatch.ui.page.patch.OtaPatchProgressDialog
+import me.bmax.apatch.ui.page.patch.OtaUrlDialog
 import me.bmax.apatch.ui.page.patch.PatchMode
 import me.bmax.apatch.ui.theme.apatch.APatchTheme
 
 @Composable
 fun PatchModeAPatch(viewModel: PatchModeViewModel = viewModel()) {
     val navigator = LocalNavigator.current
+    val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val otaLog by viewModel.otaLog.collectAsStateWithLifecycle()
 
     val selectImageLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -67,6 +78,48 @@ fun PatchModeAPatch(viewModel: PatchModeViewModel = viewModel()) {
             navigator.navigateToPatches(PatchMode.INSTALL_TO_NEXT_SLOT)
         },
         onDismiss = null
+    )
+    var showOtaDialog by remember { mutableStateOf(false) }
+    var pendingOtaUrl by remember { mutableStateOf<String?>(null) }
+
+    val storagePermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        pendingOtaUrl?.let { url ->
+            pendingOtaUrl = null
+            viewModel.startOtaDirectPatch(url)
+        }
+    }
+
+    if (showOtaDialog) {
+        OtaUrlDialog(
+            onDismiss = { showOtaDialog = false },
+            onConfirm = { url ->
+                showOtaDialog = false
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                    val perms = arrayOf(
+                        Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                        Manifest.permission.READ_EXTERNAL_STORAGE,
+                    )
+                    val missing = perms.filter {
+                        ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED
+                    }
+                    if (missing.isNotEmpty()) {
+                        pendingOtaUrl = url
+                        storagePermissionLauncher.launch(missing.toTypedArray())
+                        return@OtaUrlDialog
+                    }
+                }
+                viewModel.startOtaDirectPatch(url)
+            }
+        )
+    }
+
+    OtaPatchProgressDialog(
+        state = state.otaPatch,
+        log = otaLog,
+        onCancel = { viewModel.cancelOtaDirectPatch() },
+        onDismiss = { viewModel.dismissOtaDirectPatch() },
     )
 
     APScaffold(
@@ -149,6 +202,7 @@ fun PatchModeAPatch(viewModel: PatchModeViewModel = viewModel()) {
                 val radioOptions = remember(state.rootAvailable, state.isAbDevice) {
                     buildList {
                         add(InstallMethod.SelectFile())
+                        add(InstallMethod.ExtractOtaUrl)
                         if (state.rootAvailable) {
                             add(InstallMethod.DirectInstall)
                             if (state.isAbDevice) add(InstallMethod.DirectInstallToInactiveSlot)
@@ -163,6 +217,7 @@ fun PatchModeAPatch(viewModel: PatchModeViewModel = viewModel()) {
                             title = stringResource(option.label),
                             summary = stringResource(when (option) {
                                 is InstallMethod.SelectFile -> R.string.mode_install_method_select_file_summary
+                                is InstallMethod.ExtractOtaUrl -> R.string.mode_install_method_ota_url_summary
                                 is InstallMethod.DirectInstall -> R.string.mode_install_method_direct_install_summary
                                 is InstallMethod.DirectInstallToInactiveSlot -> R.string.mode_install_method_inactive_slot_summary
                             }),
@@ -188,6 +243,10 @@ fun PatchModeAPatch(viewModel: PatchModeViewModel = viewModel()) {
                                 )
                             }
 
+                            is InstallMethod.ExtractOtaUrl -> {
+                                showOtaDialog = true
+                            }
+
                             is InstallMethod.DirectInstall -> {
                                 navigator.navigateToPatches(PatchMode.PATCH_AND_INSTALL)
                             }
@@ -201,10 +260,11 @@ fun PatchModeAPatch(viewModel: PatchModeViewModel = viewModel()) {
                     }
                 ) {
                     APText(
-                        text = if (state.selectedOption is InstallMethod.SelectFile)
-                            stringResource(R.string.action_select_file)
-                        else
-                            stringResource(R.string.action_start_install),
+                        text = when (state.selectedOption) {
+                            is InstallMethod.SelectFile -> stringResource(R.string.action_select_file)
+                            is InstallMethod.ExtractOtaUrl -> stringResource(R.string.action_enter_ota_url)
+                            else -> stringResource(R.string.action_start_install)
+                        },
                         fontWeight = FontWeight.Medium
                     )
                 }

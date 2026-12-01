@@ -357,4 +357,15 @@
     <string name="settings_ui_name_miuix">Miuix</string>
     <string name="settings_ui_name_apatch">APatch</string>
     <string name="settings_ui_mode_apatch_summary">APatch 默认界面</string>
+    <string name="mode_select_page_ota_url">从在线 OTA URL 提取修补</string>
+    <string name="mode_install_method_ota_url_summary">输入在线 OTA 链接直接提取 Boot 镜像并修补</string>
+    <string name="action_enter_ota_url">输入 OTA 链接</string>
+    <string name="patch_ota_dialog_title">在线 OTA 提取并修补</string>
+    <string name="patch_ota_url_label">OTA 链接</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">请输入有效的 http:// 或 https:// 链接</string>
+    <string name="patch_ota_extracting">正在从在线 OTA 提取 Boot 镜像...</string>
+    <string name="patch_ota_extract_action">开始修补</string>
+    <string name="patch_ota_done">修补完成</string>
+    <string name="patch_error_title">!!错误!!</string>
 </resources>

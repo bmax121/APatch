@@ -1,7 +1,10 @@
 package me.bmax.apatch.ui.page.patchmode
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -11,11 +14,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.getValue
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -24,6 +31,8 @@ import me.bmax.apatch.ui.component.WarningCard
 import me.bmax.apatch.ui.component.dialog.rememberConfirmDialog
 import me.bmax.apatch.ui.component.loadingindicator.LoadingIndicator
 import me.bmax.apatch.ui.navigation.LocalNavigator
+import me.bmax.apatch.ui.page.patch.OtaPatchProgressDialog
+import me.bmax.apatch.ui.page.patch.OtaUrlDialog
 import me.bmax.apatch.ui.page.patch.PatchMode
 import me.bmax.apatch.ui.theme.blurEffect
 import me.bmax.apatch.ui.theme.getAppBarColor
@@ -44,7 +53,9 @@ import top.yukonga.miuix.kmp.preference.CheckboxPreference
 @Composable
 fun PatchModeMiuix(viewModel: PatchModeViewModel = viewModel()) {
     val navigator = LocalNavigator.current
+    val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val otaLog by viewModel.otaLog.collectAsStateWithLifecycle()
     val backdrop = rememberBlurBackdrop()
 
     val selectImageLauncher = rememberLauncherForActivityResult(
@@ -66,6 +77,48 @@ fun PatchModeMiuix(viewModel: PatchModeViewModel = viewModel()) {
             navigator.navigateToPatches(PatchMode.INSTALL_TO_NEXT_SLOT)
         },
         onDismiss = null
+    )
+    var showOtaDialog by remember { mutableStateOf(false) }
+    var pendingOtaUrl by remember { mutableStateOf<String?>(null) }
+
+    val storagePermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        pendingOtaUrl?.let { url ->
+            pendingOtaUrl = null
+            viewModel.startOtaDirectPatch(url)
+        }
+    }
+
+    if (showOtaDialog) {
+        OtaUrlDialog(
+            onDismiss = { showOtaDialog = false },
+            onConfirm = { url ->
+                showOtaDialog = false
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                    val perms = arrayOf(
+                        Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                        Manifest.permission.READ_EXTERNAL_STORAGE,
+                    )
+                    val missing = perms.filter {
+                        ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED
+                    }
+                    if (missing.isNotEmpty()) {
+                        pendingOtaUrl = url
+                        storagePermissionLauncher.launch(missing.toTypedArray())
+                        return@OtaUrlDialog
+                    }
+                }
+                viewModel.startOtaDirectPatch(url)
+            }
+        )
+    }
+
+    OtaPatchProgressDialog(
+        state = state.otaPatch,
+        log = otaLog,
+        onCancel = { viewModel.cancelOtaDirectPatch() },
+        onDismiss = { viewModel.dismissOtaDirectPatch() },
     )
 
     Scaffold(
@@ -105,6 +158,7 @@ fun PatchModeMiuix(viewModel: PatchModeViewModel = viewModel()) {
             val radioOptions = remember(state.rootAvailable, state.isAbDevice) {
                 buildList {
                     add(InstallMethod.SelectFile())
+                    add(InstallMethod.ExtractOtaUrl)
                     if (state.rootAvailable) {
                         add(InstallMethod.DirectInstall)
                         if (state.isAbDevice) add(InstallMethod.DirectInstallToInactiveSlot)
@@ -119,6 +173,7 @@ fun PatchModeMiuix(viewModel: PatchModeViewModel = viewModel()) {
                             title = stringResource(id = option.label),
                             summary = when (option) {
                                 is InstallMethod.SelectFile -> stringResource(R.string.mode_install_method_select_file_summary)
+                                is InstallMethod.ExtractOtaUrl -> stringResource(R.string.mode_install_method_ota_url_summary)
                                 is InstallMethod.DirectInstall -> stringResource(R.string.mode_install_method_direct_install_summary)
                                 is InstallMethod.DirectInstallToInactiveSlot -> stringResource(R.string.mode_install_method_inactive_slot_summary)
                             },
@@ -132,10 +187,11 @@ fun PatchModeMiuix(viewModel: PatchModeViewModel = viewModel()) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 24.dp),
-                    text = if (state.selectedOption is InstallMethod.SelectFile)
-                        stringResource(R.string.action_select_file)
-                    else
-                        stringResource(R.string.action_start_install),
+                    text = when (state.selectedOption) {
+                        is InstallMethod.SelectFile -> stringResource(R.string.action_select_file)
+                        is InstallMethod.ExtractOtaUrl -> stringResource(R.string.action_enter_ota_url)
+                        else -> stringResource(R.string.action_start_install)
+                    },
                     enabled = state.selectedOption != null,
                     colors = ButtonDefaults.textButtonColorsPrimary(),
                     onClick = {
@@ -146,6 +202,10 @@ fun PatchModeMiuix(viewModel: PatchModeViewModel = viewModel()) {
                                         type = "application/octet-stream"
                                     }
                                 )
+                            }
+
+                            is InstallMethod.ExtractOtaUrl -> {
+                                showOtaDialog = true
                             }
 
                             is InstallMethod.DirectInstall -> {

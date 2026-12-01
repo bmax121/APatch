@@ -27,6 +27,7 @@ import me.bmax.apatch.util.shellForResult
 import me.bmax.apatch.util.streamShellOutput
 import me.bmax.apatch.util.writeTo
 import org.ini4j.Ini
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.io.StringReader
@@ -209,6 +210,130 @@ class PatchEngine(
             val message = result.err.joinToString("\n").ifBlank { "boot_extract.sh failed" }
             onError(message)
             throw IOException(message)
+        }
+    }
+
+    suspend fun extractBootFromOta(
+        url: String,
+        partition: String,
+        proxy: String?,
+        insecure: Boolean,
+        onProgress: (Float?, String) -> Unit,
+        onProcessStarted: (Process) -> Unit,
+        isCancelled: () -> Boolean,
+    ): Boolean = withContext(Dispatchers.IO) {
+        val cleanUrl = url.trim()
+        val cleanPartition = partition.trim().ifEmpty { "boot" }
+        val targetBoot = patchDir.getChildFile("boot.img")
+        srcBoot = targetBoot
+        if (targetBoot.exists()) {
+            targetBoot.delete()
+        }
+
+        val cmd = mutableListOf(
+            File(patchDir, "kptools").absolutePath,
+            "dump-ota",
+            "-p",
+            cleanPartition,
+            "-o",
+            targetBoot.absolutePath,
+            "-t",
+            "15",
+        )
+        if (!proxy.isNullOrBlank()) {
+            cmd.add("-x")
+            cmd.add(proxy.trim())
+        }
+        if (insecure) {
+            cmd.add("-I")
+        }
+        cmd.add("--")
+        cmd.add(cleanUrl)
+
+        onLog("****************************")
+        onLog("Extracting '$cleanPartition' from OTA URL...")
+
+        val builder = ProcessBuilder(cmd).apply {
+            directory(patchDir)
+            redirectErrorStream(true)
+        }
+        val process = builder.start()
+        onProcessStarted(process)
+
+        val pctRegex = Regex("""\((\d+(?:\.\d+)?)%\)""")
+        val recentLines = ArrayDeque<String>(12)
+        var lastErrorLine: String? = null
+        var loggedDoneProgress = false
+
+        try {
+            process.inputStream.use { input ->
+                val seg = ByteArrayOutputStream()
+                val buf = ByteArray(1024)
+                var sawCr = false
+
+                fun flushSegment(fromCr: Boolean) {
+                    if (seg.size() == 0) return
+                    val line = seg.toString(Charsets.UTF_8.name()).trimEnd()
+                    seg.reset()
+                    if (line.isBlank()) return
+                    if (line.startsWith("[+] ")) {
+                        val text = line.removePrefix("[+] ").trim()
+                        val pct = pctRegex.find(text)?.groupValues?.getOrNull(1)?.toFloatOrNull()?.div(100f)
+                        onProgress(pct?.coerceIn(0f, 1f), text)
+                        if (!fromCr || (pct != null && pct >= 0.999f && !loggedDoneProgress)) {
+                            onLog(line)
+                            if (pct != null && pct >= 0.999f) loggedDoneProgress = true
+                        }
+                    } else {
+                        onLog(line)
+                        onProgress(null, line)
+                        if (line.startsWith("[E]") ||
+                            line.contains("error", ignoreCase = true) ||
+                            line.contains("invalid", ignoreCase = true) ||
+                            line.contains("failed", ignoreCase = true)
+                        ) {
+                            lastErrorLine = line
+                        }
+                        if (recentLines.size >= 10) recentLines.removeFirst()
+                        recentLines.addLast(line)
+                    }
+                }
+
+                while (true) {
+                    val read = input.read(buf)
+                    if (read < 0) break
+                    for (i in 0 until read) {
+                        val b = buf[i].toInt() and 0xFF
+                        when (b) {
+                            '\r'.code -> {
+                                flushSegment(true)
+                                sawCr = true
+                            }
+                            '\n'.code -> {
+                                flushSegment(sawCr)
+                                sawCr = false
+                            }
+                            else -> {
+                                sawCr = false
+                                seg.write(b)
+                            }
+                        }
+                    }
+                }
+                flushSegment(sawCr)
+            }
+
+            val exitCode = process.waitFor()
+            val ok = !isCancelled() && exitCode == 0 && targetBoot.exists() && targetBoot.length() > 0L
+            if (!ok && !isCancelled()) {
+                val detail = lastErrorLine
+                    ?: recentLines.lastOrNull { it.isNotBlank() }
+                    ?: "kptools dump-ota failed (exit code $exitCode)"
+                onError(detail)
+            }
+            ok
+        } finally {
+            if (process.isAlive) process.destroy()
         }
     }
 
