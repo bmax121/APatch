@@ -4,7 +4,9 @@ import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.MutatePriority
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
@@ -38,6 +40,7 @@ import me.bmax.apatch.ui.component.bottombar.BottomBarDestination
 import me.bmax.apatch.ui.component.bottombar.ModuleCounts
 import me.bmax.apatch.ui.component.bottombar.rememberAvailablePages
 import me.bmax.apatch.ui.component.bottombar.APatchDockLayout
+import me.bmax.apatch.ui.component.bottombar.NavigationRailMiuix
 import me.bmax.apatch.ui.component.snackbar.rememberAppSnackbarHostState
 import me.bmax.apatch.ui.navigation.LocalNavigator
 import me.bmax.apatch.ui.page.apm.APModuleScreen
@@ -48,6 +51,7 @@ import me.bmax.apatch.ui.page.superuser.SuperUserScreen
 import me.bmax.apatch.ui.theme.LocalEnableBlur
 import me.bmax.apatch.ui.theme.blurEnabled
 import me.bmax.apatch.ui.theme.apatch.APatchTheme
+import me.bmax.apatch.ui.util.shouldShowSplitPane
 import me.bmax.apatch.ui.theme.rememberBlurBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import me.bmax.apatch.ui.theme.withBackdrop
@@ -181,12 +185,27 @@ fun MainScreen() {
             }
         }
 
+        val useNavigationRail = shouldShowSplitPane()
+
         when (uiMode) {
-            UiMode.Miuix -> Scaffold(
-                bottomBar = { BottomBarMiuix(backdrop) },
-                snackbarHost = { SnackbarHost(state = snackBarHostState.miuixState) },
-                content = pagerContent,
-            )
+            UiMode.Miuix -> if (useNavigationRail) {
+                Scaffold(
+                    snackbarHost = { SnackbarHost(state = snackBarHostState.miuixState) },
+                ) { innerPadding ->
+                    Row(modifier = Modifier.fillMaxSize()) {
+                        NavigationRailMiuix()
+                        Box(modifier = Modifier.weight(1f)) {
+                            pagerContent(innerPadding)
+                        }
+                    }
+                }
+            } else {
+                Scaffold(
+                    bottomBar = { BottomBarMiuix(backdrop) },
+                    snackbarHost = { SnackbarHost(state = snackBarHostState.miuixState) },
+                    content = pagerContent,
+                )
+            }
 
             UiMode.APatch -> APatchDockLayout(
                 destinations = availablePages,
