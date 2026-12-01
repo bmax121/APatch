@@ -8,10 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -39,8 +36,8 @@ import me.bmax.apatch.ui.component.APSettingsGroup
 import me.bmax.apatch.ui.component.APText
 import me.bmax.apatch.ui.component.APTopBar
 import me.bmax.apatch.ui.component.ActionItem
-import me.bmax.apatch.ui.component.RadioItem
 import me.bmax.apatch.ui.component.SwitchItem
+import me.bmax.apatch.ui.component.settingsitem.DropdownItemAPatch
 import me.bmax.apatch.ui.theme.apatch.APatchTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -74,16 +71,7 @@ fun SettingScreenAPatch(
 
     val navigator = LocalNavigator.current
 
-    var showLanguageDialog by remember { mutableStateOf(false) }
     var showUninstallDialog by remember { mutableStateOf(false) }
-
-    if (showLanguageDialog) {
-        LanguageDialogAPatch(
-            current = uiState.currentLanguageIndex,
-            onDismiss = { showLanguageDialog = false },
-            viewModel = viewModel,
-        )
-    }
 
     if (showUninstallDialog) {
         UninstallDialogAPatch(
@@ -155,12 +143,17 @@ fun SettingScreenAPatch(
                 )
 
                 // language
-                val languageName = stringArrayResource(R.array.languages)[uiState.currentLanguageIndex]
-                ActionItem(
+                val languagesValues = stringArrayResource(R.array.languages_values)
+                DropdownItemAPatch(
                     title = stringResource(R.string.settings_app_language),
-                    summary = languageName,
+                    summary = stringResource(R.string.settings_app_language_summary),
+                    items = stringArrayResource(R.array.languages).toList(),
+                    selectedIndex = uiState.currentLanguageIndex,
                     icon = Icons.Filled.Translate,
-                    onClick = { showLanguageDialog = true }
+                    onSelectedIndexChange = { index ->
+                        val tag = if (index == 0) "" else languagesValues[index]
+                        viewModel.updateLanguage(context, tag, index)
+                    }
                 )
                 // Theme
                 ActionItem(
@@ -216,39 +209,6 @@ fun SettingScreenAPatch(
                     summary = stringResource(R.string.about_summary),
                     icon = Icons.Filled.Info,
                     onClick = { navigator.navigateToAbout() }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun LanguageDialogAPatch(
-    current: Int,
-    onDismiss: () -> Unit,
-    viewModel: SettingsViewModel,
-) {
-    val context = LocalContext.current
-    val languages = stringArrayResource(R.array.languages)
-    val languagesValues = stringArrayResource(R.array.languages_values)
-
-    APDialog(onDismissRequest = onDismiss) {
-        APText(
-            text = stringResource(R.string.settings_app_language),
-            style = APatchTheme.typography.titleLarge,
-            color = APatchTheme.colors.textPrimary,
-            modifier = Modifier.padding(bottom = 10.dp),
-        )
-        LazyColumn(modifier = Modifier.heightIn(max = 380.dp)) {
-            itemsIndexed(languages) { index, language ->
-                RadioItem(
-                    title = language,
-                    selected = current == index,
-                    onClick = {
-                        val tag = if (index == 0) "" else languagesValues[index]
-                        viewModel.updateLanguage(context, tag, index)
-                        onDismiss()
-                    },
                 )
             }
         }
