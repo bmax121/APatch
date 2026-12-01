@@ -176,7 +176,7 @@ internal fun APatchDockLayout(
                                 Modifier.blurEffect(
                                     backdrop = backdrop,
                                     shape = dockShape,
-                                    blendColor = colors.surfaceDock,
+                                    blendColor = colors.surfaceDock.copy(alpha = 0.8f),
                                 )
                             } else {
                                 Modifier.background(colors.surfaceDock)

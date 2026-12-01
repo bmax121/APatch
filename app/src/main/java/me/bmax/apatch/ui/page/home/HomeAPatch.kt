@@ -137,12 +137,11 @@ internal fun HomeScreenAPatch(modifier: Modifier, viewModel: HomeViewModel) {
                 modifier = Modifier
                     .widthIn(max = 640.dp)
                     .fillMaxWidth()
-                    .padding(top = innerPadding.calculateTopPadding())
                     .verticalScroll(rememberScrollState())
                     .padding(
                         start = 16.dp,
                         end = 16.dp,
-                        top = 6.dp,
+                        top = innerPadding.calculateTopPadding() + 6.dp,
                         bottom = innerPadding.calculateBottomPadding() + 20.dp,
                     ),
                 verticalArrangement = Arrangement.spacedBy(14.dp)

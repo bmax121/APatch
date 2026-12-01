@@ -87,12 +87,11 @@ fun SettingScreenAPatch(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = paddingValues.calculateTopPadding())
                 .verticalScroll(rememberScrollState())
                 .padding(
                     start = 16.dp,
                     end = 16.dp,
-                    top = 6.dp,
+                    top = paddingValues.calculateTopPadding() + 6.dp,
                     bottom = paddingValues.calculateBottomPadding() + 24.dp,
                 ),
             verticalArrangement = Arrangement.spacedBy(16.dp),
