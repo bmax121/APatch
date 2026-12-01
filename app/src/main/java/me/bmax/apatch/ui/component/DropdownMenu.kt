@@ -121,6 +121,8 @@ fun APDropdownMenuItem(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     tint: Color = APatchTheme.colors.textPrimary,
+    leading: @Composable (() -> Unit)? = null,
+    trailing: @Composable (() -> Unit)? = null,
 ) {
     val shape = RoundedCornerShape(11.dp)
     Row(
@@ -131,7 +133,10 @@ fun APDropdownMenuItem(
             .padding(horizontal = 12.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) {
+        if (leading != null) {
+            leading()
+            Spacer(Modifier.width(10.dp))
+        } else if (icon != null) {
             APIcon(
                 imageVector = icon,
                 contentDescription = null,
@@ -144,6 +149,11 @@ fun APDropdownMenuItem(
             text = text,
             style = APatchTheme.typography.bodyMedium,
             color = tint,
+            modifier = Modifier.weight(1f),
         )
+        if (trailing != null) {
+            Spacer(Modifier.width(8.dp))
+            trailing()
+        }
     }
 }
