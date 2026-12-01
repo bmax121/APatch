@@ -493,56 +493,50 @@ private fun KPMControlDialogAPatch(
     var enable by remember { mutableStateOf(false) }
 
     APDialog(onDismissRequest = onDismiss) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp)
+        APText(
+            text = stringResource(R.string.kpm_control_dialog_title),
+            style = APatchTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(bottom = 14.dp),
+        )
+        APText(
+            text = stringResource(R.string.kpm_control_dialog_content),
+            style = APatchTheme.typography.bodyMedium,
+            color = APatchTheme.colors.textSecondary,
+            modifier = Modifier.padding(bottom = 12.dp),
+        )
+        APTextField(
+            value = controlParam,
+            onValueChange = {
+                controlParam = it
+                enable = controlParam.isNotBlank()
+            },
+            label = stringResource(R.string.kpm_control_paramters),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(18.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+        ) {
+            APButton(
+                onClick = onDismiss,
+                variant = APButtonVariant.Secondary,
             ) {
-                APText(
-                    text = stringResource(R.string.kpm_control_dialog_title),
-                    style = APatchTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Spacer(Modifier.height(8.dp))
-                APText(
-                    text = stringResource(R.string.kpm_control_dialog_content),
-                    style = APatchTheme.typography.bodyMedium,
-                    color = APatchTheme.colors.textSecondary
-                )
-                Spacer(Modifier.height(16.dp))
-                APTextField(
-                    value = controlParam,
-                    onValueChange = {
-                        controlParam = it
-                        enable = controlParam.isNotBlank()
-                    },
-                    label = stringResource(R.string.kpm_control_paramters),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(Modifier.height(16.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
-                ) {
-                    APButton(
-                        onClick = onDismiss,
-                        variant = APButtonVariant.Secondary,
-                    ) {
-                        APText(stringResource(android.R.string.cancel), style = APatchTheme.typography.labelLarge)
-                    }
-                    APButton(
-                        onClick = {
-                            onDismiss()
-                            onConfirm(controlParam)
-                        },
-                        enabled = enable,
-                        variant = APButtonVariant.Primary,
-                    ) {
-                        APText(stringResource(android.R.string.ok), style = APatchTheme.typography.labelLarge)
-                    }
-                }
+                APText(stringResource(android.R.string.cancel), style = APatchTheme.typography.labelLarge)
             }
+            APButton(
+                onClick = {
+                    onDismiss()
+                    onConfirm(controlParam)
+                },
+                enabled = enable,
+                variant = APButtonVariant.Primary,
+            ) {
+                APText(stringResource(android.R.string.ok), style = APatchTheme.typography.labelLarge)
+            }
+        }
     }
 }
 
