@@ -523,22 +523,23 @@ private fun KPMControlDialogAPatch(
                 Spacer(Modifier.height(16.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
+                    horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
                 ) {
                     APButton(
-                        onClick = onDismiss
+                        onClick = onDismiss,
+                        variant = APButtonVariant.Secondary,
                     ) {
-                        APText(stringResource(android.R.string.cancel))
+                        APText(stringResource(android.R.string.cancel), style = APatchTheme.typography.labelLarge)
                     }
-                    Spacer(Modifier.width(8.dp))
                     APButton(
                         onClick = {
                             onDismiss()
                             onConfirm(controlParam)
                         },
-                        enabled = enable
+                        enabled = enable,
+                        variant = APButtonVariant.Primary,
                     ) {
-                        APText(stringResource(android.R.string.ok))
+                        APText(stringResource(android.R.string.ok), style = APatchTheme.typography.labelLarge)
                     }
                 }
             }
