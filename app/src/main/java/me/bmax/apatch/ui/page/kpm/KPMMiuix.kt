@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -45,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -91,6 +94,7 @@ import top.yukonga.miuix.kmp.basic.PopupPositionProvider
 import top.yukonga.miuix.kmp.basic.PullToRefresh
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
+import top.yukonga.miuix.kmp.basic.SearchBarDefaults
 import top.yukonga.miuix.kmp.basic.Switch
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
@@ -526,6 +530,8 @@ private fun KPModuleList(
     scaffoldPadding: PaddingValues = PaddingValues(),
 ) {
     val updates = uiState.updates
+    val layoutDirection = LocalLayoutDirection.current
+    val searchBarMargin = SearchBarDefaults.InsideMargin.width
     Box(modifier = Modifier.padding(scaffoldPadding)) {
         PullToRefresh(
             isRefreshing = uiState.isRefreshing,
@@ -549,8 +555,8 @@ private fun KPModuleList(
                 contentPadding = PaddingValues(
                     top = contentPadding.calculateTopPadding() + 12.dp,
                     bottom = bottomPadding + 16.dp,
-                    start = 16.dp,
-                    end = 16.dp
+                    start = contentPadding.calculateStartPadding(layoutDirection) + searchBarMargin,
+                    end = contentPadding.calculateEndPadding(layoutDirection) + searchBarMargin
                 )
             ) {
                 when {
