@@ -8,7 +8,6 @@ import android.graphics.drawable.Drawable
 import android.util.LruCache
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
-import me.bmax.apatch.ui.viewmodel.SuperUserViewModel.Companion.getAppIconDrawable
 
 object AppIconUtil {
     // Limit cache size to 200 icons
@@ -20,14 +19,15 @@ object AppIconUtil {
         val cached = iconCache.get(packageName)
         if (cached != null) return cached
 
-        try {
-            val drawable = getAppIconDrawable(context, packageName) ?: return null
-            val raw = drawableToBitmap(drawable, sizePx)
-            val icon = raw.scale(sizePx, sizePx)
+        return try {
+            val pm = context.packageManager
+            val appInfo = pm.getApplicationInfo(packageName, 0)
+            val drawable = appInfo.loadIcon(pm)
+            val icon = drawableToBitmap(drawable, sizePx).scale(sizePx, sizePx)
             iconCache.put(packageName, icon)
-            return icon
+            icon
         } catch (_: Exception) {
-            return null
+            null
         }
     }
 

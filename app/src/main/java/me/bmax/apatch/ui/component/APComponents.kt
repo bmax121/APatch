@@ -84,12 +84,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.bmax.apatch.ui.theme.APatchTheme
+import me.bmax.apatch.ui.theme.apatch.APatchTheme
 import me.bmax.apatch.util.ui.LocalAPBottomBarPadding
 import me.bmax.apatch.util.ui.LocalAPBottomBarVisible
-import me.bmax.apatch.ui.theme.LocalAPContentColor
+import me.bmax.apatch.ui.theme.apatch.LocalAPContentColor
 
 @Composable
 fun APText(
@@ -103,10 +104,14 @@ fun APText(
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip,
     softWrap: Boolean = true,
+    fontSize: TextUnit = TextUnit.Unspecified,
+    lineHeight: TextUnit = TextUnit.Unspecified,
 ) {
     val resolvedStyle = style.copy(
         color = color,
         fontWeight = fontWeight ?: style.fontWeight,
+        fontSize = if (fontSize == TextUnit.Unspecified) style.fontSize else fontSize,
+        lineHeight = if (lineHeight == TextUnit.Unspecified) style.lineHeight else lineHeight,
         textAlign = textAlign ?: style.textAlign,
         textDecoration = textDecoration ?: style.textDecoration,
     )
@@ -858,6 +863,7 @@ fun APTopBar(
 fun APScaffold(
     modifier: Modifier = Modifier,
     topBar: @Composable () -> Unit = {},
+    bottomBar: @Composable (() -> Unit)? = null,
     floatingActionButton: @Composable () -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
     containerColor: Color = APatchTheme.colors.background,
@@ -873,6 +879,7 @@ fun APScaffold(
         label = "floatingBottomPadding",
     )
     var topBarHeightDp by remember { mutableStateOf(0.dp) }
+    var bottomBarHeightDp by remember { mutableStateOf(0.dp) }
 
     CompositionLocalProvider(LocalAPContentColor provides colors.textPrimary) {
         Box(
@@ -886,7 +893,7 @@ fun APScaffold(
             content(
                 PaddingValues(
                     top = topBarHeightDp,
-                    bottom = dockPadding,
+                    bottom = dockPadding + if (bottomBar != null) bottomBarHeightDp else 0.dp,
                 )
             )
 
@@ -899,6 +906,18 @@ fun APScaffold(
                     }
             ) {
                 topBar()
+            }
+
+            if (bottomBar != null) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .background(containerColor)
+                        .onSizeChanged { bottomBarHeightDp = with(density) { it.height.toDp() } },
+                ) {
+                    bottomBar()
+                }
             }
 
             Box(

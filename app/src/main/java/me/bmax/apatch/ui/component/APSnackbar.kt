@@ -36,7 +36,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import me.bmax.apatch.ui.theme.APatchTheme
+import me.bmax.apatch.ui.theme.apatch.APatchTheme
 import kotlin.coroutines.resume
 
 enum class APSnackbarDuration(val millis: Long) {

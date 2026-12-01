@@ -77,6 +77,15 @@ object PkgConfig {
         return configs
     }
 
+    /** Reads the root-only config file; the only way outside code should read it. */
+    suspend fun readConfigsPrivileged(): HashMap<Int, Config> =
+        try {
+            RootIo.withRoot { readConfigs() }
+        } catch (_: SuUnavailableException) {
+            Log.e(TAG, "su failed, abort reading package config")
+            HashMap()
+        }
+
     private fun writeConfigs(configs: HashMap<Int, Config>) {
         val file = File(APApplication.PACKAGE_CONFIG_FILE)
         if (!file.parentFile?.exists()!!) file.parentFile?.mkdirs()

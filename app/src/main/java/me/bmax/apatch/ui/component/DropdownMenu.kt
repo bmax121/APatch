@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
-import me.bmax.apatch.ui.theme.APatchTheme
+import me.bmax.apatch.ui.theme.apatch.APatchTheme
 
 private val LocalMenuActionsEnabled = compositionLocalOf { true }
 
