@@ -17,16 +17,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.UiMode
 import me.bmax.apatch.ui.component.APScaffold
 import me.bmax.apatch.ui.component.APSettingsGroup
 import me.bmax.apatch.ui.component.APText
 import me.bmax.apatch.ui.component.APTopBar
-import me.bmax.apatch.ui.component.ActionItem
 import me.bmax.apatch.ui.component.SwitchItem
 import me.bmax.apatch.ui.component.settingsitem.DropdownItemAPatch
+import me.bmax.apatch.ui.component.sliderpreference.SliderPreferenceAPatch
 import me.bmax.apatch.ui.theme.apatch.APatchTheme
 import me.bmax.apatch.ui.theme.apatch.AccentPresets
 
@@ -78,19 +77,6 @@ internal fun ThemeScreenAPatch(
                         actions.onSetUiMode(if (it == 0) UiMode.APatch.value else UiMode.Miuix.value)
                     },
                 )
-                ActionItem(
-                    icon = Icons.Filled.ZoomIn,
-                    title = stringResource(R.string.settings_page_scale),
-                    summary = stringResource(R.string.settings_page_scale_summary),
-                    trailing = {
-                        APText(
-                            text = "${(pageScale * 100).roundToInt()}%",
-                            style = APatchTheme.typography.bodyMedium,
-                            color = colors.textSecondary,
-                        )
-                    },
-                    onClick = viewModel::showPageScaleDialog,
-                )
             }
 
             APSettingsGroup(title = stringResource(R.string.settings_theme)) {
@@ -133,6 +119,18 @@ internal fun ThemeScreenAPatch(
                     )
                 }
             }
+            APSettingsGroup(title = stringResource(R.string.settings_page_scale)) {
+                SliderPreferenceAPatch(
+                    icon = Icons.Filled.ZoomIn,
+                    title = stringResource(R.string.settings_page_scale),
+                    summary = stringResource(R.string.settings_page_scale_summary),
+                    value = pageScale,
+                    onValueChangeFinished = actions.onSetPageScale,
+                    valueRange = 0.8f..1.1f,
+                    onClick = viewModel::showPageScaleDialog,
+                )
+            }
+
         }
     }
 }
