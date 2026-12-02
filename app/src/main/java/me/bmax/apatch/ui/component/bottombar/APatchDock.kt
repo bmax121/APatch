@@ -148,7 +148,7 @@ internal fun APatchDockLayout(
             AnimatedVisibility(
                 visible = showBottomBar,
                 modifier = Modifier.align(Alignment.BottomCenter)
-                    .windowInsetsPadding(navigationInsets.only(WindowInsetsSides.Bottom)),
+                    .windowInsetsPadding(navigationInsets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
                 enter = slideInVertically(tween(250)) { it } + fadeIn(tween(210)),
                 exit = slideOutVertically(tween(210)) { it } + fadeOut(tween(170)),
             ) {

@@ -25,7 +25,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -177,7 +179,7 @@ fun PatchesScreenAPatch(
     }
 
     APScaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().imePadding(),
         topBar = {
             APTopBar(
                 title = stringResource(R.string.patch_config_title),
@@ -313,7 +315,8 @@ fun PatchesScreenAPatch(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(APatchTheme.colors.surface.copy(alpha = 0.8f)),
+                .background(APatchTheme.colors.surface.copy(alpha = 0.8f))
+                .safeDrawingPadding(),
             contentAlignment = Alignment.Center
         ) {
             APCircularProgress()

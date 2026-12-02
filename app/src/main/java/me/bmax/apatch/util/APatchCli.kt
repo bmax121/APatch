@@ -10,6 +10,7 @@ import android.provider.OpenableColumns
 import android.system.Os
 import android.util.Log
 import com.topjohnwu.superuser.CallbackList
+import com.topjohnwu.superuser.NoShellException
 import com.topjohnwu.superuser.Shell
 import com.topjohnwu.superuser.ShellUtils
 import com.topjohnwu.superuser.internal.MainShell
@@ -49,11 +50,21 @@ class RootShellInitializer : Shell.Initializer() {
     }
 }
 
-fun createRootShell(globalMnt: Boolean = false): Shell {
+@JvmOverloads
+fun createRootShell(globalMnt: Boolean = false, requireRoot: Boolean = false): Shell {
     Shell.enableVerboseLogging = BuildConfig.DEBUG
     val builder = Shell.Builder.create().setInitializers(RootShellInitializer::class.java)
+    fun buildShell(vararg command: String): Shell {
+        val shell = builder.build(*command)
+        if (requireRoot && (!shell.isRoot || !shell.isAlive)) {
+            shell.close()
+            throw NoShellException("Root shell is not available")
+        }
+        return shell
+    }
+
     return try {
-        builder.build(
+        buildShell(
             SUPERCMD, APApplication.superKey, "-Z", APApplication.MAGISK_SCONTEXT
         )
     } catch (e: Throwable) {
@@ -61,11 +72,11 @@ fun createRootShell(globalMnt: Boolean = false): Shell {
         return try {
             Log.e(TAG, "retry compat kpatch su")
             if (globalMnt) {
-                builder.build(
+                buildShell(
                     getKPatchPath(), APApplication.superKey, "su", "-Z", APApplication.MAGISK_SCONTEXT, "--mount-master"
                 )
             }else{
-                builder.build(
+                buildShell(
                     getKPatchPath(), APApplication.superKey, "su", "-Z", APApplication.MAGISK_SCONTEXT
                 )
             }
@@ -74,13 +85,14 @@ fun createRootShell(globalMnt: Boolean = false): Shell {
             return try {
                 Log.e(TAG, "retry su: ", e)
                 if (globalMnt) {
-                    builder.build("su","-mm")
+                    buildShell("su","-mm")
                 }else{
-                    builder.build("su")
+                    buildShell("su")
                 }
             } catch (e: Throwable) {
                 Log.e(TAG, "retry su failed: ", e)
-                return builder.build("sh")
+                if (requireRoot) throw e
+                return buildShell("sh")
             }
         }
     }
