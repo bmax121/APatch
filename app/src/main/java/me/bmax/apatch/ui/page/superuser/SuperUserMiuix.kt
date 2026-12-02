@@ -260,7 +260,11 @@ private fun AppItem(
                     label = app.label,
                     modifier = Modifier.size(48.dp)
                 )
-                Column(modifier = Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 10.dp)
+                ) {
                     Text(
                         text = app.label,
                         fontWeight = FontWeight.Bold,
