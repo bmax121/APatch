@@ -76,6 +76,7 @@ fun SettingScreenAPatch(
 
     if (showUninstallDialog) {
         UninstallDialogAPatch(
+            isJailbreak = uiState.isJailbreak,
             onDismiss = { showUninstallDialog = false },
         )
     }
@@ -218,11 +219,18 @@ fun SettingScreenAPatch(
 }
 
 @Composable
-private fun UninstallDialogAPatch(onDismiss: () -> Unit) {
+private fun UninstallDialogAPatch(
+    isJailbreak: Boolean = false,
+    onDismiss: () -> Unit,
+) {
     val navigator = LocalNavigator.current
     val colors = APatchTheme.colors
     var selected by rememberSaveable { mutableStateOf<UninstallType?>(null) }
-    val options = UninstallType.entries.filter { it != UninstallType.NONE }
+    val options = if (isJailbreak) {
+        listOf(UninstallType.TEMPORARY)
+    } else {
+        UninstallType.entries.filter { it != UninstallType.NONE }
+    }
     val title = stringResource(R.string.home_dialog_uninstall_title)
 
     val runAction = { type: UninstallType ->

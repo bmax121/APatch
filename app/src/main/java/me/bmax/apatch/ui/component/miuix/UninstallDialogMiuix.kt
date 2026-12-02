@@ -31,8 +31,17 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowDialog
 
 @Composable
-fun UninstallDialog(show: Boolean, onDismiss: () -> Unit) {
+fun UninstallDialog(
+    show: Boolean,
+    isJailbreak: Boolean = false,
+    onDismiss: () -> Unit,
+) {
     val navigator = LocalNavigator.current
+    val options = if (isJailbreak) {
+        listOf(UninstallType.TEMPORARY)
+    } else {
+        UninstallType.entries.filter { it != UninstallType.NONE }
+    }
     val runAction = { type: UninstallType ->
         onDismiss()
 
@@ -73,7 +82,7 @@ fun UninstallDialog(show: Boolean, onDismiss: () -> Unit) {
             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                 Card {
                     Column {
-                        UninstallType.entries.filter { it != UninstallType.NONE }.forEach { type ->
+                        options.forEach { type ->
                             ArrowPreference(
                                 title = stringResource(type.titleRes),
                                 summary = stringResource(type.summaryRes),

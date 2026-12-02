@@ -144,7 +144,7 @@ internal fun HomeScreenAPatch(modifier: Modifier, viewModel: HomeViewModel) {
             ) {
                 WarningCard()
                 KStatusCard(state, navigator)
-                if (!state.isJailbreak && kpState != APApplication.State.UNKNOWN_STATE && apState != APApplication.State.ANDROIDPATCH_INSTALLED) {
+                if (kpState != APApplication.State.UNKNOWN_STATE && apState != APApplication.State.ANDROIDPATCH_INSTALLED) {
                     APatchAStatusCard(apState)
                 }
                 if (rememberCheckUpdate()) {
