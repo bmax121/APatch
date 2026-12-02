@@ -2,11 +2,9 @@ package me.bmax.apatch.ui.page.settings
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
@@ -95,7 +93,7 @@ fun SettingScreenMiuix(
                 start = paddingValues.calculateStartPadding(layoutDirection) + 16.dp,
                 top = paddingValues.calculateTopPadding() + 16.dp,
                 end = paddingValues.calculateEndPadding(layoutDirection) + 16.dp,
-                bottom = paddingValues.calculateBottomPadding() + 16.dp
+                bottom = maxOf(paddingValues.calculateBottomPadding(), bottomPadding) + 16.dp
             )
         ) {
             item {
@@ -215,7 +213,6 @@ fun SettingScreenMiuix(
                         onClick = { navigator.navigateToAbout() }
                     )
                 }
-                Spacer(Modifier.height(bottomPadding))
             }
         }
     }

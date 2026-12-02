@@ -892,6 +892,7 @@ fun APScaffold(
                 .windowInsetsPadding(
                     WindowInsets.navigationBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Bottom)
                 )
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
         ) {
             Box(Modifier.matchParentSize().withBackdrop(backdrop)) {
                 content(
@@ -929,7 +930,6 @@ fun APScaffold(
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                     .padding(end = 16.dp, bottom = floatingBottomPadding + 16.dp)
             ) {
                 floatingActionButton()
@@ -939,7 +939,6 @@ fun APScaffold(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                     .padding(bottom = floatingBottomPadding + 14.dp)
             ) {
                 snackbarHost()
