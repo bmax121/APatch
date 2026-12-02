@@ -90,6 +90,7 @@ import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.ListPopupColumn
+import top.yukonga.miuix.kmp.basic.ListPopupDefaults
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.PopupPositionProvider
 import top.yukonga.miuix.kmp.basic.PullToRefresh
@@ -397,6 +398,9 @@ fun KPMFloatingActionButton(
 ) {
     val expanded = remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val popupPositionProvider = remember {
+        ListPopupDefaults.dropdownPositionProvider(horizontalMargin = 12.dp)
+    }
 
     val selectZipLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -433,6 +437,7 @@ fun KPMFloatingActionButton(
 
         WindowListPopup(
             show = expanded.value,
+            popupPositionProvider = popupPositionProvider,
             alignment = PopupPositionProvider.Align.TopEnd,
             onDismissRequest = { expanded.value = false }
         ) {

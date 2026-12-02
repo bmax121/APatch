@@ -42,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -53,7 +54,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -424,6 +427,7 @@ private fun KPMFloatingActionButtonAPatch(
     onNavigateToPatches: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    var fabHeightPx by remember { mutableIntStateOf(0) }
     val context = LocalContext.current
 
     val selectKpmLauncher = rememberLauncherForActivityResult(
@@ -447,6 +451,7 @@ private fun KPMFloatingActionButtonAPatch(
     Column {
         APFloatingActionButton(
             onClick = { expanded = !expanded },
+            modifier = Modifier.onSizeChanged { fabHeightPx = it.height },
             tonal = true,
         ) {
             APIcon(
@@ -457,7 +462,12 @@ private fun KPMFloatingActionButtonAPatch(
             )
         }
 
-        APDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, openAbove = true) {
+        APDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            anchorHeight = with(LocalDensity.current) { fabHeightPx.toDp() },
+            openAbove = true,
+        ) {
             APDropdownMenuItem(
                 text = moduleEmbed,
                 onClick = {

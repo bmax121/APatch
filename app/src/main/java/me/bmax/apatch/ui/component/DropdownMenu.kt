@@ -96,7 +96,7 @@ fun APDropdownMenu(
                     .width(IntrinsicSize.Max)
                     .widthIn(min = 180.dp, max = 260.dp)
                     .shadow(
-                        elevation = 16.dp,
+                        elevation = 8.dp,
                         shape = shape,
                         ambientColor = colors.scrim,
                         spotColor = colors.scrim,
