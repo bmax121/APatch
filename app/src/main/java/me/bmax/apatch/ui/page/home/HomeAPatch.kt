@@ -95,7 +95,6 @@ import me.bmax.apatch.ui.component.APRadioIndicator
 import me.bmax.apatch.ui.component.APScaffold
 import me.bmax.apatch.ui.component.APText
 import me.bmax.apatch.ui.component.APTopBar
-import me.bmax.apatch.ui.component.SectionHeader
 import me.bmax.apatch.ui.component.APWarningCard
 import me.bmax.apatch.ui.component.dialog.rememberConfirmDialog
 import me.bmax.apatch.ui.theme.apatch.APatchTheme
@@ -684,8 +683,6 @@ private fun InfoCard(state: HomeUiState) {
     })
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(title = stringResource(R.string.home_kpatch_info_title))
-
         APCard(shape = RoundedCornerShape(20.dp)) {
             val rows = buildList {
                 if (kpState != APApplication.State.UNKNOWN_STATE) {
