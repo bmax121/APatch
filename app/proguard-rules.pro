@@ -38,3 +38,10 @@
 -allowaccessmodification
 -overloadaggressively
 -renamesourcefileattribute SourceFile
+
+# APatchCli.refresh() resets libsu's MainShell singleton fields via reflection.
+-keepclassmembers class com.topjohnwu.superuser.internal.MainShell {
+    private static com.topjohnwu.superuser.internal.ShellImpl[] mainShell;
+    private static boolean isInitMain;
+    private static com.topjohnwu.superuser.internal.BuilderImpl mainBuilder;
+}

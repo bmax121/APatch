@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -76,7 +77,7 @@ class SettingsViewModel(
 
     private fun observeApatchState() {
         viewModelScope.launch {
-            APApplication.apStateLiveData.asFlow().collect { state ->
+            APApplication.apStateLiveData.asFlow().collectLatest { state ->
                 val kReady = state != APApplication.State.UNKNOWN_STATE
                 val aReady = state in listOf(
                     APApplication.State.ANDROIDPATCH_INSTALLING,
@@ -84,22 +85,24 @@ class SettingsViewModel(
                     APApplication.State.ANDROIDPATCH_NEED_UPDATE
                 )
 
-                var globalMount = false
-                if (kReady && aReady) {
-                    globalMount = withContext(Dispatchers.IO) {
-                        settingsRepo.isGlobalNamespaceEnabled()
-                    }
-                }
-
+                // Publish ready flags immediately so a slow or wedged root shell never hides Settings options.
                 _uiState.update {
                     it.copy(
                         isKpatchReady = kReady,
                         isApatchReady = aReady,
                         isApatchInstalled = state == APApplication.State.ANDROIDPATCH_INSTALLED ||
                                 state == APApplication.State.ANDROIDPATCH_NEED_UPDATE,
-                        isGlobalNamespaceEnabled = globalMount
                     )
                 }
+
+                val globalMount = if (kReady && aReady) {
+                    withContext(Dispatchers.IO) {
+                        settingsRepo.isGlobalNamespaceEnabled()
+                    }
+                } else {
+                    false
+                }
+                _uiState.update { it.copy(isGlobalNamespaceEnabled = globalMount) }
             }
         }
     }

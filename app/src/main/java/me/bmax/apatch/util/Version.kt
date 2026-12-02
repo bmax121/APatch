@@ -33,7 +33,14 @@ object Version {
 
     fun getKpImg(): String {
         val patchDir: ExtendedFile = FileSystemManager.getLocal().getFile(apApp.filesDir.parent, "check")
-        patchDir.deleteRecursively()
+        if (patchDir.exists() && !patchDir.deleteRecursively()) {
+            // Older versions created check/ as uid 0; clear it on a throwaway root thread once.
+            runCatching {
+                RootIo.withRootBlocking {
+                    File(apApp.filesDir.parent, "check").deleteRecursively()
+                }
+            }
+        }
         patchDir.mkdirs()
         val execs = listOf(
             "libkptools.so",  "libbusybox.so"

@@ -32,8 +32,10 @@ import me.bmax.apatch.apApp
 import me.bmax.apatch.services.RootServices
 import me.bmax.apatch.util.HanziToPinyin
 import me.bmax.apatch.util.PkgConfig
+import me.bmax.apatch.util.RootIo
 import me.bmax.apatch.util.createRootShell
 import me.bmax.apatch.util.getRootShell
+import java.io.File
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -68,6 +70,8 @@ object AppRepository {
     // libsu keeps its pending connection until the root process announces its Binder.
     // This reference and the connection callbacks are confined to the main thread.
     private var pendingRootBinding: RootServiceBinding? = null
+    @Volatile
+    private var cachedShellSuspect = false
 
     /**
      * Loads the installed-app list used by the superuser UI and the WebUI bridge.
@@ -80,9 +84,10 @@ object AppRepository {
         var connection: ServiceConnection? = null
         var temporaryShell: Shell? = null
         try {
+            val cached = getRootShell()
             val shell = withContext(Dispatchers.IO) {
-                val cached = getRootShell()
-                if (cached.isRoot && cached.isAlive) {
+                ensureWritableMainJar()
+                if (!cachedShellSuspect && cached.isRoot && cached.isAlive) {
                     cached
                 } else {
                     createRootShell(requireRoot = true).also { temporaryShell = it }
@@ -95,7 +100,11 @@ object AppRepository {
                         binder
                     }
                 }
-            } ?: error("Unable to connect to the root service")
+            } ?: run {
+                if (shell === cached) cachedShellSuspect = true
+                error("Unable to connect to the root service")
+            }
+            cachedShellSuspect = false
 
             withContext(Dispatchers.IO) {
                 val service = IAPRootService.Stub.asInterface(binder)
@@ -164,6 +173,15 @@ object AppRepository {
                 withContext(NonCancellable + Dispatchers.IO) {
                     runCatching { it.close() }
                 }
+            }
+        }
+    }
+
+    private fun ensureWritableMainJar() {
+        val mainJar = File(apApp.createDeviceProtectedStorageContext().cacheDir, "main.jar")
+        if (mainJar.exists() && !mainJar.canWrite()) {
+            if (!mainJar.delete()) {
+                runCatching { RootIo.withRootBlocking { mainJar.delete() } }
             }
         }
     }
