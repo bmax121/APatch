@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -33,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -49,6 +52,7 @@ import me.bmax.apatch.ui.component.ScrollToTopOnChange
 import me.bmax.apatch.ui.component.dialog.ConfirmResult
 import me.bmax.apatch.ui.component.dialog.ModuleDownloadProgressHost
 import me.bmax.apatch.ui.component.dialog.rememberConfirmDialog
+import me.bmax.apatch.ui.component.labeltext.LabelText
 import me.bmax.apatch.ui.component.searchbar.AppSearchBar
 import me.bmax.apatch.ui.navigation.LocalNavigator
 import me.bmax.apatch.ui.navigation.MODULE_TYPE
@@ -67,6 +71,7 @@ import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.PullToRefresh
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
+import top.yukonga.miuix.kmp.basic.SearchBarDefaults
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TopAppBar
@@ -93,9 +98,8 @@ fun OnlineScreenMiuix(
     val confirmDialog = rememberConfirmDialog()
     val backdrop = rememberBlurBackdrop()
 
-    val titleText = stringResource(
-        if (kpmOnly) R.string.online_kpm_title else R.string.online_apm_title
-    )
+    val moduleNameRes = if (kpmOnly) R.string.kpm else R.string.apm
+    val titleText = stringResource(R.string.online_module_title, stringResource(moduleNameRes))
     val installText = stringResource(R.string.online_install)
     val updateText = stringResource(R.string.online_update)
     val cancelText = stringResource(android.R.string.cancel)
@@ -285,6 +289,8 @@ private fun OnlineModuleList(
     onLoadMore: () -> Unit,
     onRetry: () -> Unit
 ) {
+    val layoutDirection = LocalLayoutDirection.current
+    val searchBarMargin = SearchBarDefaults.InsideMargin.width
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -296,8 +302,8 @@ private fun OnlineModuleList(
         contentPadding = PaddingValues(
             top = contentPadding.calculateTopPadding() + 16.dp,
             bottom = 32.dp,
-            start = 16.dp,
-            end = 16.dp
+            start = contentPadding.calculateStartPadding(layoutDirection) + searchBarMargin,
+            end = contentPadding.calculateEndPadding(layoutDirection) + searchBarMargin
         )
     ) {
         when (state) {
@@ -378,83 +384,88 @@ private fun OnlineModuleItem(
     module: OnlineModule,
     onOpen: () -> Unit
 ) {
-    Card(modifier = Modifier.clickable { onOpen() }) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = onOpen,
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(verticalAlignment = Alignment.Top) {
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = module.id,
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight(550),
-                            color = colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, false)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        LabelText(
+                            label = if (module.kpm) "KPM" else "APM",
+                            containerColor = colorScheme.primary,
+                            contentColor = colorScheme.onPrimary,
                         )
+                        if (module.installed) {
+                            LabelText(
+                                label = if (module.installedVersion.isBlank()) {
+                                    stringResource(R.string.online_installed)
+                                } else {
+                                    stringResource(
+                                        R.string.online_installed_version,
+                                        module.installedVersion
+                                    )
+                                },
+                                containerColor = colorScheme.secondaryContainer,
+                                contentColor = colorScheme.onSecondaryContainer,
+                            )
+                        }
                     }
 
-                    if (module.author.isNotBlank()) {
-                        Text(
-                            text = module.author,
-                            fontSize = 12.sp,
-                            color = colorScheme.onSurfaceVariantSummary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-
-                    if (module.installed) {
-                        Text(
-                            text = if (module.installedVersion.isBlank()) {
-                                stringResource(R.string.online_installed)
-                            } else {
-                                stringResource(
-                                    R.string.online_installed_version,
-                                    module.installedVersion
-                                )
-                            },
-                            fontSize = 12.sp,
-                            color = colorScheme.primary
-                        )
-                    }
+                    Text(
+                        text = module.id,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight(550),
+                        color = colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
 
                 if (module.stars > 0) {
                     val stars = ModuleRepo.formatStars(module.stars)
+                    Spacer(Modifier.width(12.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Filled.Star,
                             contentDescription = stringResource(R.string.online_stars, stars),
-                            modifier = Modifier.size(13.dp),
-                            tint = StarColor
+                            modifier = Modifier.size(14.dp),
+                            tint = StarColor,
                         )
                         Spacer(Modifier.width(3.dp))
                         Text(
                             text = stars,
                             fontSize = 12.sp,
-                            color = colorScheme.onSurfaceVariantSummary
+                            color = colorScheme.onSurfaceVariantSummary,
                         )
                     }
                 }
             }
 
+            if (module.author.isNotBlank()) {
+                Text(
+                    text = module.author,
+                    fontSize = 12.sp,
+                    color = colorScheme.onSurfaceVariantSummary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
             if (module.summary.isNotBlank()) {
                 Text(
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .padding(bottom = 16.dp),
                     text = module.summary,
                     fontSize = 14.sp,
                     color = colorScheme.onSurfaceVariantSummary,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

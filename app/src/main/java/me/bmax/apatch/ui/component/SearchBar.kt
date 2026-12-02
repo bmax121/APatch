@@ -78,7 +78,6 @@ fun SearchAppBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(colors.background)
             .windowInsetsPadding(
                 WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
             )

@@ -15,12 +15,15 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -45,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -86,11 +90,13 @@ import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.ListPopupColumn
+import top.yukonga.miuix.kmp.basic.ListPopupDefaults
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.PopupPositionProvider
 import top.yukonga.miuix.kmp.basic.PullToRefresh
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
+import top.yukonga.miuix.kmp.basic.SearchBarDefaults
 import top.yukonga.miuix.kmp.basic.Switch
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
@@ -105,7 +111,9 @@ import top.yukonga.miuix.kmp.icon.extended.Settings
 import top.yukonga.miuix.kmp.icon.extended.Update
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
+import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import top.yukonga.miuix.kmp.utils.overScrollVertical
+import top.yukonga.miuix.kmp.utils.pressable
 import top.yukonga.miuix.kmp.window.WindowDialog
 import top.yukonga.miuix.kmp.window.WindowListPopup
 
@@ -390,6 +398,9 @@ fun KPMFloatingActionButton(
 ) {
     val expanded = remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val popupPositionProvider = remember {
+        ListPopupDefaults.dropdownPositionProvider(horizontalMargin = 12.dp)
+    }
 
     val selectZipLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -426,6 +437,7 @@ fun KPMFloatingActionButton(
 
         WindowListPopup(
             show = expanded.value,
+            popupPositionProvider = popupPositionProvider,
             alignment = PopupPositionProvider.Align.TopEnd,
             onDismissRequest = { expanded.value = false }
         ) {
@@ -526,6 +538,8 @@ private fun KPModuleList(
     scaffoldPadding: PaddingValues = PaddingValues(),
 ) {
     val updates = uiState.updates
+    val layoutDirection = LocalLayoutDirection.current
+    val searchBarMargin = SearchBarDefaults.InsideMargin.width
     Box(modifier = Modifier.padding(scaffoldPadding)) {
         PullToRefresh(
             isRefreshing = uiState.isRefreshing,
@@ -549,8 +563,8 @@ private fun KPModuleList(
                 contentPadding = PaddingValues(
                     top = contentPadding.calculateTopPadding() + 12.dp,
                     bottom = bottomPadding + 16.dp,
-                    start = 16.dp,
-                    end = 16.dp
+                    start = contentPadding.calculateStartPadding(layoutDirection) + searchBarMargin,
+                    end = contentPadding.calculateEndPadding(layoutDirection) + searchBarMargin
                 )
             ) {
                 when {
@@ -639,9 +653,12 @@ private fun KPModuleItem(
     val moduleArgs = stringResource(id = R.string.kpm_args)
     val decoration = TextDecoration.None
 
-    Card {
+    Card(pressFeedbackType = PressFeedbackType.Sink) {
         Box(
-            modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center
+            modifier = Modifier
+                .fillMaxWidth()
+                .pressable(interactionSource = null, indication = LocalIndication.current, delay = null),
+            contentAlignment = Alignment.Center,
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth()

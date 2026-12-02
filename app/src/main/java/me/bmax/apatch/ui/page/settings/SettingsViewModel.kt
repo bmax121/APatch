@@ -86,6 +86,8 @@ class SettingsViewModel(
                     it.copy(
                         isKpatchReady = kReady,
                         isApatchReady = aReady,
+                        isApatchInstalled = state == APApplication.State.ANDROIDPATCH_INSTALLED ||
+                                state == APApplication.State.ANDROIDPATCH_NEED_UPDATE,
                         isGlobalNamespaceEnabled = globalMount
                     )
                 }

@@ -72,8 +72,10 @@ class SuperUserViewModel(
         }
     }
 
+    private fun AppInfo.orderKey(): String = "$packageName#$uid"
+
     /** Recomputes the single visible list held in [SuperUserUiState]. */
-    private fun SuperUserUiState.withVisibleApps(): SuperUserUiState {
+    private fun SuperUserUiState.withVisibleApps(resort: Boolean = false): SuperUserUiState {
         val trimmedQuery = search.trim()
 
         val visible = apps.asSequence()
@@ -87,9 +89,19 @@ class SuperUserViewModel(
                         app.lowercaseLabel.contains(trimmedQuery) ||
                         app.pinyinLabel.contains(trimmedQuery)
             }
-            .sortedWith(buildComparator(sortBy))
             .toList()
-        return copy(filteredApps = visible)
+        return if (resort) {
+            val sorted = visible.sortedWith(buildComparator(sortBy))
+            copy(filteredApps = sorted, orderKeys = sorted.map { it.orderKey() })
+        } else {
+            val index = orderKeys.withIndex().associate { (i, key) -> key to i }
+            copy(
+                filteredApps = visible.sortedWith(
+                    compareBy<AppInfo> { index[it.orderKey()] ?: Int.MAX_VALUE }
+                        .then(buildComparator(sortBy))
+                )
+            )
+        }
     }
 
     fun fetchAppList() {
@@ -104,7 +116,7 @@ class SuperUserViewModel(
                     isRefreshing = false,
                     hasLoaded = result.isSuccess,
                     error = result.exceptionOrNull()
-                ).withVisibleApps()
+                ).withVisibleApps(resort = true)
             }
         }
     }
@@ -197,11 +209,13 @@ class SuperUserViewModel(
     }
 
     fun toggleSystemApps() {
-        _uiState.update { it.copy(showSystemApps = !it.showSystemApps).withVisibleApps() }
+        _uiState.update {
+            it.copy(showSystemApps = !it.showSystemApps).withVisibleApps(resort = true)
+        }
     }
 
     fun updateSort(sortBy: SortBy) {
-        _uiState.update { it.copy(sortBy = sortBy).withVisibleApps() }
+        _uiState.update { it.copy(sortBy = sortBy).withVisibleApps(resort = true) }
         persistSort(sortBy)
     }
 }

@@ -45,9 +45,11 @@ internal fun MetaModuleWarningDialog(onDismiss: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
             ) {
                 APButton(onClick = onLearnMore, variant = APButtonVariant.Secondary) {
-                    APText(learnMore)
+                    APText(learnMore, style = APatchTheme.typography.labelLarge)
                 }
-                APButton(onClick = onDismiss) { APText(ok) }
+                APButton(onClick = onDismiss, variant = APButtonVariant.Primary) {
+                    APText(ok, style = APatchTheme.typography.labelLarge)
+                }
             }
         }
 

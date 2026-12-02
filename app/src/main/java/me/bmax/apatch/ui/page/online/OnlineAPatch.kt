@@ -54,6 +54,7 @@ import me.bmax.apatch.ui.component.APIcon
 import me.bmax.apatch.ui.component.APPullToRefreshBox
 import me.bmax.apatch.ui.component.APScaffold
 import me.bmax.apatch.ui.component.APText
+import me.bmax.apatch.ui.component.labeltext.LabelText
 import me.bmax.apatch.ui.component.ScrollToTopOnChange
 import me.bmax.apatch.ui.component.SearchAppBar
 import me.bmax.apatch.ui.component.dialog.ConfirmResult
@@ -336,93 +337,88 @@ private fun OnlineModuleItem(
     module: OnlineModule,
     onOpen: () -> Unit
 ) {
+    val colors = APatchTheme.colors
     APCard(
         onClick = onOpen,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp)),
-        shape = RoundedCornerShape(16.dp),
-        containerColor = APatchTheme.colors.surface
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        containerColor = colors.surface,
     ) {
         Column(
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .padding(top = 12.dp, bottom = 12.dp)
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.fillMaxWidth(0.8f)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        APText(
-                            text = module.id,
-                            fontSize = APatchTheme.typography.titleMedium.fontSize,
-                            fontWeight = FontWeight.SemiBold,
-                            lineHeight = APatchTheme.typography.bodySmall.lineHeight,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, false)
+            Row(verticalAlignment = Alignment.Top) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        LabelText(
+                            label = if (module.kpm) "KPM" else "APM",
+                            containerColor = colors.accent,
+                            contentColor = colors.onAccent,
                         )
+                        if (module.installed) {
+                            LabelText(
+                                label = if (module.installedVersion.isBlank()) {
+                                    stringResource(R.string.online_installed)
+                                } else {
+                                    stringResource(
+                                        R.string.online_installed_version,
+                                        module.installedVersion
+                                    )
+                                },
+                                containerColor = colors.successSubtle,
+                                contentColor = colors.success,
+                            )
+                        }
                     }
 
-                    if (module.author.isNotBlank()) {
-                        APText(
-                            text = module.author,
-                            fontSize = APatchTheme.typography.bodySmall.fontSize,
-                            lineHeight = APatchTheme.typography.bodySmall.lineHeight,
-                            color = APatchTheme.colors.textSecondary
-                        )
-                    }
-
-                    if (module.installed) {
-                        APText(
-                            text = if (module.installedVersion.isBlank()) {
-                                stringResource(R.string.online_installed)
-                            } else {
-                                stringResource(
-                                    R.string.online_installed_version,
-                                    module.installedVersion
-                                )
-                            },
-                            fontSize = APatchTheme.typography.labelSmall.fontSize,
-                            color = APatchTheme.colors.accent
-                        )
-                    }
+                    APText(
+                        text = module.id,
+                        style = APatchTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
 
                 if (module.stars > 0) {
                     val stars = ModuleRepo.formatStars(module.stars)
+                    Spacer(Modifier.width(12.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         APIcon(
                             imageVector = Icons.Filled.Star,
                             contentDescription = stringResource(R.string.online_stars, stars),
-                            modifier = Modifier.size(13.dp),
-                            tint = StarColor
+                            modifier = Modifier.size(14.dp),
+                            tint = StarColor,
                         )
                         Spacer(Modifier.width(3.dp))
                         APText(
                             text = stars,
-                            fontSize = APatchTheme.typography.labelSmall.fontSize,
-                            color = APatchTheme.colors.textSecondary
+                            style = APatchTheme.typography.labelSmall,
+                            color = colors.textSecondary,
                         )
                     }
                 }
             }
 
+            if (module.author.isNotBlank()) {
+                APText(
+                    text = module.author,
+                    style = APatchTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                )
+            }
+
             if (module.summary.isNotBlank()) {
-                Spacer(Modifier.height(8.dp))
                 APText(
                     text = module.summary,
-                    fontSize = APatchTheme.typography.bodySmall.fontSize,
-                    lineHeight = APatchTheme.typography.bodySmall.lineHeight,
-                    color = APatchTheme.colors.textSecondary,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
+                    style = APatchTheme.typography.bodyMedium,
+                    color = colors.textSecondary,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

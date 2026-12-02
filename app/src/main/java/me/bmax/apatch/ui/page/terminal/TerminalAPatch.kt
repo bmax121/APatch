@@ -5,11 +5,12 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.foundation.text.BasicText
 import me.bmax.apatch.ui.component.APFloatingActionButton
 import me.bmax.apatch.ui.component.APIcon
@@ -96,11 +97,14 @@ fun TerminalScreenAPatch(
         floatingActionButton = {
             if (taskType == TERMINAL_TASK_TYPE.INSTALL && state.isFinished && state.isSuccess) {
                 APFloatingActionButton(
+                    tonal = true,
                     onClick = { scope.launch(Dispatchers.IO) { rebootJailbreakAware() } }
                 ) {
                     APIcon(
-                        imageVector = Icons.Filled.Refresh,
+                        imageVector = Icons.Rounded.Refresh,
                         contentDescription = stringResource(R.string.reboot),
+                        tint = APatchTheme.colors.accent,
+                        modifier = Modifier.size(24.dp),
                     )
                 }
             }
@@ -120,7 +124,7 @@ fun TerminalScreenAPatch(
                 style = TextStyle(
                     fontSize = 12.sp,
                     fontFamily = FontFamily.Monospace,
-                    color = APatchTheme.colors.consoleText
+                    color = APatchTheme.colors.textPrimary
                 )
             )
         }

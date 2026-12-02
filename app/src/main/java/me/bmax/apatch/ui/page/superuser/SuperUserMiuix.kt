@@ -116,7 +116,10 @@ fun SuperUserScreenMiuix(
                     stringResource(R.string.refresh_refresh),
                     stringResource(R.string.refresh_complete)
                 ),
-                onRefresh = { viewModel.fetchAppList() },
+                onRefresh = {
+                viewModel.fetchAppList()
+                listState.requestScrollToItem(0)
+            },
                 contentPadding = innerPadding
             ) {
                 val appList = uiState.filteredApps
@@ -257,7 +260,11 @@ private fun AppItem(
                     label = app.label,
                     modifier = Modifier.size(48.dp)
                 )
-                Column(modifier = Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 10.dp)
+                ) {
                     Text(
                         text = app.label,
                         fontWeight = FontWeight.Bold,

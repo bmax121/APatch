@@ -22,7 +22,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,6 +44,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
@@ -52,9 +52,9 @@ import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.HorizontalSplit
 import androidx.compose.material.icons.filled.Photo
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.RadioButtonChecked
+import androidx.compose.material.icons.filled.CheckBox
+import androidx.compose.material.icons.outlined.CheckBoxOutlineBlank
 import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 
 import me.bmax.apatch.ui.component.APButton
 import me.bmax.apatch.ui.component.APButtonVariant
@@ -71,7 +71,7 @@ import me.bmax.apatch.ui.component.APSurface
 import me.bmax.apatch.ui.component.APSwitch
 import me.bmax.apatch.ui.component.APText
 import me.bmax.apatch.ui.component.APTextField
-import me.bmax.apatch.ui.component.ModuleReorder
+import me.bmax.apatch.ui.component.ModuleCardAPatch
 import me.bmax.apatch.ui.theme.apatch.APatchTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -240,6 +240,7 @@ fun APModuleScreenAPatch(
                     )
                 ) {
                     APFloatingActionButton(
+                        tonal = true,
                         onClick = {
                             val intent =
                                 Intent(Intent.ACTION_GET_CONTENT).apply { type = "application/zip" }
@@ -247,8 +248,10 @@ fun APModuleScreenAPatch(
                         }
                     ) {
                         APIcon(
-                            imageVector = Icons.Filled.Add,
+                            imageVector = Icons.Rounded.Add,
                             contentDescription = stringResource(R.string.apm_install),
+                            tint = APatchTheme.colors.accent,
+                            modifier = Modifier.size(24.dp),
                         )
                     }
                 }
@@ -310,40 +313,38 @@ private fun SortDropdown(
     viewModel: APModuleViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val sortIndex = when {
-        uiState.sortEnabledFirst -> 1
-        uiState.sortActionFirst -> 2
-        uiState.sortWebFirst -> 3
-        else -> 0
-    }
     var expanded by remember { mutableStateOf(false) }
     Box {
         APIconButton(onClick = { expanded = true }) {
             APIcon(Icons.AutoMirrored.Filled.Sort, stringResource(R.string.apm_sort))
         }
         APDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            listOf(
-                R.string.apm_sort_default,
-                R.string.apm_sort_enabled_first,
-                R.string.apm_sort_action_first,
-                R.string.apm_sort_web_first,
-            ).forEachIndexed { index, label ->
-                APDropdownMenuItem(
-                    text = stringResource(label),
-                    icon = if (sortIndex == index) Icons.Filled.RadioButtonChecked else Icons.Outlined.RadioButtonUnchecked,
-                    onClick = {
-                        when (index) {
-                            0 -> viewModel.resetSort()
-                            1 -> viewModel.selectSortEnabledFirst()
-                            2 -> viewModel.selectSortActionFirst()
-                            3 -> viewModel.selectSortWebFirst()
-                        }
-                        expanded = false
-                    },
-                )
-            }
+            SortOption(
+                text = stringResource(R.string.apm_sort_enabled_first),
+                checked = uiState.sortEnabledFirst,
+                onClick = { viewModel.toggleSortEnabledFirst() },
+            )
+            SortOption(
+                text = stringResource(R.string.apm_sort_web_first),
+                checked = uiState.sortWebFirst,
+                onClick = { viewModel.toggleSortWebFirst() },
+            )
+            SortOption(
+                text = stringResource(R.string.apm_sort_action_first),
+                checked = uiState.sortActionFirst,
+                onClick = { viewModel.toggleSortActionFirst() },
+            )
         }
     }
+}
+
+@Composable
+private fun SortOption(text: String, checked: Boolean, onClick: () -> Unit) {
+    APDropdownMenuItem(
+        text = text,
+        icon = if (checked) Icons.Filled.CheckBox else Icons.Outlined.CheckBoxOutlineBlank,
+        onClick = onClick,
+    )
 }
 
 @Composable
@@ -483,24 +484,23 @@ private fun ModuleListAPatch(
 
     if (showShortcutDialog.value) {
         APDialog(onDismissRequest = { showShortcutDialog.value = false }) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                APText(
-                    text = stringResource(R.string.apm_shortcut_title),
-                    style = APatchTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                )
+            APText(
+                text = stringResource(R.string.apm_shortcut_title),
+                style = APatchTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(bottom = 16.dp),
+            )
 
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .size(88.dp)
-                        .clip(RoundedCornerShape(28.dp))
+                        .size(56.dp)
+                        .clip(RoundedCornerShape(16.dp))
                         .background(APatchTheme.colors.surfaceVariant),
                 ) {
                     val preview = shortcutPreviewIcon.value
@@ -521,126 +521,142 @@ private fun ModuleListAPatch(
                     }
                 }
 
-                if (currentModuleHasAction && currentModuleHasWebUi) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(ShortcutType.Action, ShortcutType.WebUI).forEach { type ->
-                            APButton(
-                                onClick = {
-                                    if (selectedShortcutType != type) openShortcutDialogForType(type)
-                                },
-                                variant = if (selectedShortcutType == type) APButtonVariant.Primary else APButtonVariant.Tonal,
-                            ) {
-                                APText(if (type == ShortcutType.Action) "Action" else "WebUI")
-                            }
-                        }
-                    }
-                }
-
                 APTextField(
                     value = shortcutName,
                     onValueChange = { shortcutName = it },
                     label = stringResource(R.string.apm_shortcut_name_label),
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.weight(1f),
                 )
+            }
 
+            if (currentModuleHasAction && currentModuleHasWebUi) {
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    listOf(ShortcutType.Action, ShortcutType.WebUI).forEach { type ->
+                        APButton(
+                            onClick = {
+                                if (selectedShortcutType != type) openShortcutDialogForType(type)
+                            },
+                            variant = if (selectedShortcutType == type) {
+                                APButtonVariant.Primary
+                            } else {
+                                APButtonVariant.Secondary
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            APText(if (type == ShortcutType.Action) "Action" else "WebUI")
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Row(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .weight(1f)
+                        .clip(RoundedCornerShape(12.dp))
                         .clickable { pickShortcutIconLauncher.launch("image/*") }
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                        .padding(horizontal = 8.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     APIcon(
                         imageVector = Icons.Filled.Photo,
                         contentDescription = null,
-                        tint = APatchTheme.colors.accent
+                        tint = APatchTheme.colors.accent,
                     )
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(8.dp))
                     APText(
                         text = stringResource(R.string.apm_shortcut_icon_pick),
-                        style = APatchTheme.typography.bodyLarge,
-                        modifier = Modifier.weight(1f)
+                        style = APatchTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
                     )
-                    if (shortcutIconUri != defaultShortcutIconUri) {
-                        APIconButton(
-                            onClick = { shortcutIconUri = defaultShortcutIconUri }
-                        ) {
-                            APIcon(
-                                imageVector = Icons.AutoMirrored.Filled.Undo,
-                                contentDescription = null,
-                                tint = APatchTheme.colors.textSecondary
-                            )
-                        }
-                    }
                 }
-
-                if (hasExistingShortcut) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .clickable {
-                                val moduleId = shortcutModuleId
-                                val type = selectedShortcutType
-                                if (!moduleId.isNullOrBlank() && type != null) {
-                                    deleteModuleShortcut(context, moduleId, type)
-                                }
-                                showShortcutDialog.value = false
-                            }
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                if (shortcutIconUri != defaultShortcutIconUri) {
+                    APIconButton(onClick = { shortcutIconUri = defaultShortcutIconUri }) {
                         APIcon(
-                            imageVector = Icons.Filled.Delete,
+                            imageVector = Icons.AutoMirrored.Filled.Undo,
                             contentDescription = null,
-                            tint = APatchTheme.colors.danger
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        APText(
-                            text = stringResource(R.string.apm_shortcut_delete),
-                            style = APatchTheme.typography.bodyLarge,
-                            color = APatchTheme.colors.danger,
-                            modifier = Modifier.weight(1f)
+                            tint = APatchTheme.colors.textSecondary,
                         )
                     }
                 }
+            }
 
+            if (hasExistingShortcut) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)
-                ) {
-                    APButton(
-                        variant = APButtonVariant.Ghost,
-                        onClick = { showShortcutDialog.value = false }
-                    ) {
-                        APText(cancel)
-                    }
-                    APButton(
-                        onClick = {
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable {
                             val moduleId = shortcutModuleId
                             val type = selectedShortcutType
-                            if (!moduleId.isNullOrBlank() && shortcutName.isNotBlank() && type != null) {
-                                createModuleShortcut(
-                                    context = context,
-                                    moduleId = moduleId,
-                                    name = shortcutName,
-                                    iconUri = shortcutIconUri,
-                                    type = type
-                                )
+                            if (!moduleId.isNullOrBlank() && type != null) {
+                                deleteModuleShortcut(context, moduleId, type)
                             }
                             showShortcutDialog.value = false
                         }
-                    ) {
-                        APText(
-                            text = if (hasExistingShortcut) {
-                                stringResource(id = R.string.apm_update)
-                            } else {
-                                stringResource(id = android.R.string.ok)
-                            }
-                        )
-                    }
+                        .padding(horizontal = 8.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    APIcon(
+                        imageVector = Icons.Filled.Delete,
+                        contentDescription = null,
+                        tint = APatchTheme.colors.danger,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    APText(
+                        text = stringResource(R.string.apm_shortcut_delete),
+                        style = APatchTheme.typography.bodyMedium,
+                        color = APatchTheme.colors.danger,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(20.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+            ) {
+                APButton(
+                    variant = APButtonVariant.Secondary,
+                    onClick = { showShortcutDialog.value = false },
+                ) {
+                    APText(cancel, style = APatchTheme.typography.labelLarge)
+                }
+                APButton(
+                    variant = APButtonVariant.Primary,
+                    onClick = {
+                        val moduleId = shortcutModuleId
+                        val type = selectedShortcutType
+                        if (!moduleId.isNullOrBlank() && shortcutName.isNotBlank() && type != null) {
+                            createModuleShortcut(
+                                context = context,
+                                moduleId = moduleId,
+                                name = shortcutName,
+                                iconUri = shortcutIconUri,
+                                type = type
+                            )
+                        }
+                        showShortcutDialog.value = false
+                    },
+                ) {
+                    APText(
+                        text = if (hasExistingShortcut) {
+                            stringResource(id = R.string.apm_update)
+                        } else {
+                            stringResource(id = android.R.string.ok)
+                        },
+                        style = APatchTheme.typography.labelLarge,
+                    )
                 }
             }
         }
@@ -787,12 +803,8 @@ private fun ModuleListAPatch(
         currentModuleHasAction = module.hasActionScript
         currentModuleHasWebUi = module.hasWebUi
 
-        defaultActionShortcutIconUri = module.actionIconPath
-            ?.takeIf { it.isNotBlank() }
-            ?.let { "su:$it" }
-        defaultWebUiShortcutIconUri = module.webUiIconPath
-            ?.takeIf { it.isNotBlank() }
-            ?.let { "su:$it" }
+        defaultActionShortcutIconUri = Shortcut.moduleIconUri(module.id, module.actionIconPath)
+        defaultWebUiShortcutIconUri = Shortcut.moduleIconUri(module.id, module.webUiIconPath)
 
         if (module.hasActionScript && module.hasWebUi) {
             openShortcutDialogForType(ShortcutType.Action)
@@ -805,13 +817,8 @@ private fun ModuleListAPatch(
 
     var isWarningManuallyClosed by rememberSaveable { mutableStateOf(false) }
 
-    val reorder = remember(state) { ModuleReorder(state) }
-    val ids = if (uiState.allowsManualSort) filteredModules.map(ModuleInfo::id) else emptyList()
-
     LazyColumn(
-        modifier = with(reorder) {
-            Modifier.fillMaxSize().dragModules(ids, viewModel::moveModule)
-        },
+        modifier = Modifier.fillMaxSize(),
         state = state,
         verticalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = PaddingValues(
@@ -896,7 +903,7 @@ private fun ModuleListAPatch(
 
             else -> {
                 items(
-                    items = reorder.arranged(filteredModules, ModuleInfo::id),
+                    items = filteredModules,
                     key = { it.id }
                 ) { module ->
                     val scope = rememberCoroutineScope()
@@ -904,7 +911,7 @@ private fun ModuleListAPatch(
                         updateResults[module.id] ?: Triple("", "", "")
 
                     ModuleItemAPatch(
-                        modifier = if (reorder.isDragging(module.id)) reorder.itemModifier(module.id) else Modifier.animateItem(),
+                        modifier = Modifier.animateItem(),
                         navigator = navigator,
                         module = module,
                         viewModel = viewModel,
@@ -962,7 +969,7 @@ private fun ModuleListAPatch(
                         onClick = {
                             onClickModule(module.id, module.name, module.hasWebUi)
                         },
-                        onModuleAddShortcut = if (ids.size > 1) null else ::onModuleAddShortcut
+                        onModuleAddShortcut = ::onModuleAddShortcut
                     )
                 }
             }
@@ -1025,29 +1032,20 @@ private fun ModuleItemAPatch(
     val decoration = if (!module.remove) TextDecoration.None else TextDecoration.LineThrough
     val moduleVersion = stringResource(id = R.string.apm_version)
     val moduleAuthor = stringResource(id = R.string.apm_author)
+    val hasCardActions = module.hasActionScript || module.hasWebUi
+    val onCardClick = { if (module.hasWebUi) onClick(module) }
+    val onCardLongClick = onModuleAddShortcut?.takeIf { hasCardActions }?.let { callback ->
+        { callback(module) }
+    }
 
-    APSurface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = APatchTheme.colors.surface
+    ModuleCardAPatch(
+        modifier = modifier,
+        onClick = onCardClick.takeIf { hasCardActions },
+        onLongClick = onCardLongClick,
     ) {
         Box {
             Column(
                 modifier = Modifier
-                    .run {
-                        if (module.hasActionScript || module.hasWebUi) {
-                            combinedClickable(
-                                onLongClick = onModuleAddShortcut?.let { callback -> { callback(module) } },
-                                onClick = {
-                                    if (module.hasWebUi) {
-                                        onClick(module)
-                                    }
-                                }
-                        )
-                    } else {
-                        this
-                    }
-                }
                 .padding(horizontal = 16.dp)
                 .padding(top = 12.dp)
         ) {

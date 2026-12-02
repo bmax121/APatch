@@ -4,7 +4,11 @@ import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.MutatePriority
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
@@ -23,6 +27,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.activity.compose.BackHandler
@@ -38,6 +43,7 @@ import me.bmax.apatch.ui.component.bottombar.BottomBarDestination
 import me.bmax.apatch.ui.component.bottombar.ModuleCounts
 import me.bmax.apatch.ui.component.bottombar.rememberAvailablePages
 import me.bmax.apatch.ui.component.bottombar.APatchDockLayout
+import me.bmax.apatch.ui.component.bottombar.NavigationRailMiuix
 import me.bmax.apatch.ui.component.snackbar.rememberAppSnackbarHostState
 import me.bmax.apatch.ui.navigation.LocalNavigator
 import me.bmax.apatch.ui.page.apm.APModuleScreen
@@ -47,7 +53,10 @@ import me.bmax.apatch.ui.page.settings.SettingScreen
 import me.bmax.apatch.ui.page.superuser.SuperUserScreen
 import me.bmax.apatch.ui.theme.LocalEnableBlur
 import me.bmax.apatch.ui.theme.blurEnabled
+import me.bmax.apatch.ui.theme.apatch.APatchTheme
+import me.bmax.apatch.ui.util.shouldShowSplitPane
 import me.bmax.apatch.ui.theme.rememberBlurBackdrop
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import me.bmax.apatch.ui.theme.withBackdrop
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SnackbarHost
@@ -74,7 +83,11 @@ fun MainScreen() {
         )
     }
 
-    val backdrop = rememberBlurBackdrop(blurEnabled)
+    val blurSurface = when (uiMode) {
+        UiMode.APatch -> APatchTheme.colors.background
+        UiMode.Miuix -> MiuixTheme.colorScheme.surface
+    }
+    val backdrop = rememberBlurBackdrop(blurEnabled, blurSurface)
     val snackBarHostState = rememberAppSnackbarHostState()
     val moduleCounts = remember { ModuleCounts() }
     val contentReady = rememberContentReady()
@@ -121,11 +134,18 @@ fun MainScreen() {
         LocalSelectedPage provides mainPagerState.selectedPage,
         LocalEnableBlur provides blurEnabled
     ) {
+        val focusManager = LocalFocusManager.current
+        val clearFocusInteraction = remember { MutableInteractionSource() }
+
         val pagerContent = @Composable { innerPadding: PaddingValues ->
             HorizontalPager(
                 modifier = Modifier
                     .fillMaxSize()
-                    .withBackdrop(backdrop),
+                    .withBackdrop(backdrop)
+                    .clickable(
+                        interactionSource = clearFocusInteraction,
+                        indication = null,
+                    ) { focusManager.clearFocus(force = true) },
                 state = mainPagerState.pagerState,
                 beyondViewportPageCount = if (contentReady) 1 else 0,
                 userScrollEnabled = availablePages.contains(BottomBarDestination.AModule),
@@ -175,18 +195,34 @@ fun MainScreen() {
             }
         }
 
+        val useNavigationRail = shouldShowSplitPane()
+
         when (uiMode) {
-            UiMode.Miuix -> Scaffold(
-                bottomBar = { BottomBarMiuix(backdrop) },
-                snackbarHost = { SnackbarHost(state = snackBarHostState.miuixState) },
-                content = pagerContent,
-            )
+            UiMode.Miuix -> if (useNavigationRail) {
+                Scaffold(
+                    snackbarHost = { SnackbarHost(state = snackBarHostState.miuixState) },
+                ) { innerPadding ->
+                    Row(modifier = Modifier.fillMaxSize()) {
+                        NavigationRailMiuix()
+                        Box(modifier = Modifier.weight(1f)) {
+                            pagerContent(innerPadding)
+                        }
+                    }
+                }
+            } else {
+                Scaffold(
+                    bottomBar = { BottomBarMiuix(backdrop) },
+                    snackbarHost = { SnackbarHost(state = snackBarHostState.miuixState) },
+                    content = pagerContent,
+                )
+            }
 
             UiMode.APatch -> APatchDockLayout(
                 destinations = availablePages,
                 selectedPage = mainPagerState.selectedPage,
                 onSelectPage = mainPagerState::animateToPage,
                 snackbarHostState = snackBarHostState.apatchState,
+                backdrop = backdrop,
                 content = pagerContent,
             )
         }

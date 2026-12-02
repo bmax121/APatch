@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.APButton
+import me.bmax.apatch.ui.component.APButtonVariant
 import me.bmax.apatch.ui.component.APDialog
 import me.bmax.apatch.ui.component.APDivider
 import me.bmax.apatch.ui.component.APDivider
@@ -44,9 +45,7 @@ fun ModuleInstallDialogAPatch(
 ) {
     APDialog(onDismissRequest = onDismiss) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
+            modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
@@ -136,14 +135,19 @@ fun ModuleInstallDialogAPatch(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
             ) {
-                APButton(onClick = onDismiss) {
-                    APText(stringResource(android.R.string.cancel))
+                APButton(
+                    onClick = onDismiss,
+                    variant = APButtonVariant.Secondary,
+                ) {
+                    APText(stringResource(android.R.string.cancel), style = APatchTheme.typography.labelLarge)
                 }
-                Spacer(Modifier.width(8.dp))
-                APButton(onClick = onConfirm) {
-                    APText(stringResource(R.string.apm_install))
+                APButton(
+                    onClick = onConfirm,
+                    variant = APButtonVariant.Primary,
+                ) {
+                    APText(stringResource(R.string.apm_install), style = APatchTheme.typography.labelLarge)
                 }
             }
         }

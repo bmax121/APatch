@@ -32,6 +32,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,7 +48,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -65,6 +66,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextLayoutResult
@@ -124,7 +126,7 @@ import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.PullToRefresh
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
-import top.yukonga.miuix.kmp.basic.SearchBar
+import top.yukonga.miuix.kmp.basic.SearchBarDefaults
 import top.yukonga.miuix.kmp.basic.SnackbarDuration
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Switch
@@ -237,37 +239,24 @@ fun APModuleScreenMiuix(
                             contentDescription = stringResource(R.string.online_module)
                         )
                     }
-                    var sortIndex by remember {
-                        mutableIntStateOf(
-                            when {
-                                uiState.sortEnabledFirst -> 1
-                                uiState.sortActionFirst -> 2
-                                uiState.sortWebFirst -> 3
-                                else -> 0
-                            }
-                        )
-                    }
                     val sortMode = DropdownEntry(
                         items = listOf(
-                            stringResource(R.string.apm_sort_default),
-                            stringResource(R.string.apm_sort_enabled_first),
-                            stringResource(R.string.apm_sort_action_first),
-                            stringResource(R.string.apm_sort_web_first)
-                        ).mapIndexed { index, text ->
                             DropdownItem(
-                                text = text,
-                                selected = sortIndex == index,
-                                onClick = {
-                                    sortIndex = index
-                                    when (sortIndex) {
-                                        0 -> viewModel.resetSort()
-                                        1 -> viewModel.selectSortEnabledFirst()
-                                        2 -> viewModel.selectSortActionFirst()
-                                        3 -> viewModel.selectSortWebFirst()
-                                    }
-                                }
-                            )
-                        }
+                                text = stringResource(R.string.apm_sort_enabled_first),
+                                selected = uiState.sortEnabledFirst,
+                                onClick = viewModel::toggleSortEnabledFirst,
+                            ),
+                            DropdownItem(
+                                text = stringResource(R.string.apm_sort_web_first),
+                                selected = uiState.sortWebFirst,
+                                onClick = viewModel::toggleSortWebFirst,
+                            ),
+                            DropdownItem(
+                                text = stringResource(R.string.apm_sort_action_first),
+                                selected = uiState.sortActionFirst,
+                                onClick = viewModel::toggleSortActionFirst,
+                            ),
+                        )
                     )
 
                     OverlayIconDropdownMenu(entry = sortMode) {
@@ -818,12 +807,8 @@ private fun ModuleList(
         currentModuleHasAction = module.hasActionScript
         currentModuleHasWebUi = module.hasWebUi
 
-        defaultActionShortcutIconUri = module.actionIconPath
-            ?.takeIf { it.isNotBlank() }
-            ?.let { "su:$it" }
-        defaultWebUiShortcutIconUri = module.webUiIconPath
-            ?.takeIf { it.isNotBlank() }
-            ?.let { "su:$it" }
+        defaultActionShortcutIconUri = Shortcut.moduleIconUri(module.id, module.actionIconPath)
+        defaultWebUiShortcutIconUri = Shortcut.moduleIconUri(module.id, module.webUiIconPath)
 
         if (module.hasActionScript && module.hasWebUi) {
             openShortcutDialogForType(ShortcutType.Action)
@@ -835,6 +820,8 @@ private fun ModuleList(
     }
 
     var isWarningManuallyClosed by rememberSaveable { mutableStateOf(false) }
+    val layoutDirection = LocalLayoutDirection.current
+    val searchBarMargin = SearchBarDefaults.InsideMargin.width
 
     LazyColumn(
         modifier = Modifier
@@ -847,8 +834,8 @@ private fun ModuleList(
         contentPadding = PaddingValues(
             top = contentPadding.calculateTopPadding(),
             bottom = bottomPadding + 16.dp,
-            start = 16.dp,
-            end = 16.dp
+            start = contentPadding.calculateStartPadding(layoutDirection) + searchBarMargin,
+            end = contentPadding.calculateEndPadding(layoutDirection) + searchBarMargin
         )
     ) {
         item(key = "meta_module_warning") {

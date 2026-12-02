@@ -35,6 +35,3 @@ data class ShortcutState(
     val hasWebUi: Boolean,
     val isExisting: Boolean
 )
-
-internal val APMUiState.allowsManualSort: Boolean
-    get() = !sortEnabledFirst && !sortActionFirst && !sortWebFirst

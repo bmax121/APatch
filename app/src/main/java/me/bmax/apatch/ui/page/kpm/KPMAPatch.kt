@@ -31,9 +31,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Update
@@ -42,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -53,7 +54,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -80,12 +83,11 @@ import me.bmax.apatch.ui.component.APIcon
 import me.bmax.apatch.ui.component.APIconButton
 import me.bmax.apatch.ui.component.APPullToRefreshBox
 import me.bmax.apatch.ui.component.APScaffold
-import me.bmax.apatch.ui.component.APSurface
 import me.bmax.apatch.ui.component.APSwitch
 import me.bmax.apatch.ui.component.APText
 import me.bmax.apatch.ui.component.APTextField
-import me.bmax.apatch.ui.component.ModuleReorder
 import me.bmax.apatch.ui.component.ChipLabel
+import me.bmax.apatch.ui.component.ModuleCardAPatch
 import me.bmax.apatch.ui.component.ScrollToTopOnChange
 import me.bmax.apatch.ui.component.SearchAppBar
 import me.bmax.apatch.ui.component.dialog.ConfirmResult
@@ -314,12 +316,8 @@ fun KPModuleScreenAPatch(
             modifier = Modifier.fillMaxSize(),
             topPaddingDp = paddingValues.calculateTopPadding(),
         ) {
-            val reorder = remember(kpModuleListState) { ModuleReorder(kpModuleListState) }
-            val ids = uiState.filteredModules.map(KPModel.KPMInfo::displayOrderId)
             LazyColumn(
-                modifier = with(reorder) {
-                    Modifier.fillMaxSize().dragModules(ids, viewModel::moveModule)
-                },
+                modifier = Modifier.fillMaxSize(),
                 state = kpModuleListState,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 contentPadding = PaddingValues(
@@ -378,12 +376,11 @@ fun KPModuleScreenAPatch(
 
                     else -> {
                         items(
-                            reorder.arranged(uiState.filteredModules, KPModel.KPMInfo::displayOrderId),
+                            uiState.filteredModules,
                             key = KPModel.KPMInfo::displayOrderId,
                         ) { module ->
-                            val id = module.displayOrderId
                             KPModuleItemAPatch(
-                                modifier = if (reorder.isDragging(id)) reorder.itemModifier(id) else Modifier.animateItem(),
+                                modifier = Modifier.animateItem(),
                                 module = module,
                                 update = updates[module.moduleId],
                                 onUninstall = {
@@ -430,6 +427,7 @@ private fun KPMFloatingActionButtonAPatch(
     onNavigateToPatches: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    var fabHeightPx by remember { mutableIntStateOf(0) }
     val context = LocalContext.current
 
     val selectKpmLauncher = rememberLauncherForActivityResult(
@@ -453,15 +451,23 @@ private fun KPMFloatingActionButtonAPatch(
     Column {
         APFloatingActionButton(
             onClick = { expanded = !expanded },
+            modifier = Modifier.onSizeChanged { fabHeightPx = it.height },
             tonal = true,
         ) {
             APIcon(
-                imageVector = Icons.Filled.Add,
+                imageVector = Icons.Rounded.Add,
                 contentDescription = stringResource(R.string.kpm_install),
+                tint = APatchTheme.colors.accent,
+                modifier = Modifier.size(24.dp),
             )
         }
 
-        APDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, openAbove = true) {
+        APDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            anchorHeight = with(LocalDensity.current) { fabHeightPx.toDp() },
+            openAbove = true,
+        ) {
             APDropdownMenuItem(
                 text = moduleEmbed,
                 onClick = {
@@ -496,55 +502,50 @@ private fun KPMControlDialogAPatch(
     var enable by remember { mutableStateOf(false) }
 
     APDialog(onDismissRequest = onDismiss) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp)
+        APText(
+            text = stringResource(R.string.kpm_control_dialog_title),
+            style = APatchTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(bottom = 14.dp),
+        )
+        APText(
+            text = stringResource(R.string.kpm_control_dialog_content),
+            style = APatchTheme.typography.bodyMedium,
+            color = APatchTheme.colors.textSecondary,
+            modifier = Modifier.padding(bottom = 12.dp),
+        )
+        APTextField(
+            value = controlParam,
+            onValueChange = {
+                controlParam = it
+                enable = controlParam.isNotBlank()
+            },
+            label = stringResource(R.string.kpm_control_paramters),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(18.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+        ) {
+            APButton(
+                onClick = onDismiss,
+                variant = APButtonVariant.Secondary,
             ) {
-                APText(
-                    text = stringResource(R.string.kpm_control_dialog_title),
-                    style = APatchTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Spacer(Modifier.height(8.dp))
-                APText(
-                    text = stringResource(R.string.kpm_control_dialog_content),
-                    style = APatchTheme.typography.bodyMedium,
-                    color = APatchTheme.colors.textSecondary
-                )
-                Spacer(Modifier.height(16.dp))
-                APTextField(
-                    value = controlParam,
-                    onValueChange = {
-                        controlParam = it
-                        enable = controlParam.isNotBlank()
-                    },
-                    label = stringResource(R.string.kpm_control_paramters),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(Modifier.height(16.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    APButton(
-                        onClick = onDismiss
-                    ) {
-                        APText(stringResource(android.R.string.cancel))
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    APButton(
-                        onClick = {
-                            onDismiss()
-                            onConfirm(controlParam)
-                        },
-                        enabled = enable
-                    ) {
-                        APText(stringResource(android.R.string.ok))
-                    }
-                }
+                APText(stringResource(android.R.string.cancel), style = APatchTheme.typography.labelLarge)
             }
+            APButton(
+                onClick = {
+                    onDismiss()
+                    onConfirm(controlParam)
+                },
+                enabled = enable,
+                variant = APButtonVariant.Primary,
+            ) {
+                APText(stringResource(android.R.string.ok), style = APatchTheme.typography.labelLarge)
+            }
+        }
     }
 }
 
@@ -562,11 +563,7 @@ private fun KPModuleItemAPatch(
     val moduleAuthor = stringResource(id = R.string.kpm_author)
     val moduleArgs = stringResource(id = R.string.kpm_args)
 
-    APSurface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = APatchTheme.colors.surface
-    ) {
+    ModuleCardAPatch(modifier = modifier) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
         ) {

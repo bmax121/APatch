@@ -165,7 +165,7 @@
     <string name="kpm_update_succ">Updated to %s; reboot to take effect</string>
 
     <string name="online_module">Online modules</string>
-    <string name="online_module_title">Module repository</string>
+    <string name="online_module_title">%1$s repository</string>
     <string name="online_filter_all">All</string>
     <string name="online_filter_system">System</string>
     <string name="online_filter_kpm">KPM</string>
@@ -315,8 +315,6 @@
     <string name="loading">Loading…</string>
     <string name="list_load_failed">Failed to load. Pull down to retry.</string>
     <string name="patch_patching">Patching…</string>
-    <string name="online_apm_title">APModule repository</string>
-    <string name="online_kpm_title">KPModule repository</string>
     <string name="online_not_available">No installable release yet</string>
     <string name="online_retry">Retry</string>
     <string name="online_detail_failed">Failed to load module details</string>

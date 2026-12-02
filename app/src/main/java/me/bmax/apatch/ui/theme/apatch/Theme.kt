@@ -4,6 +4,7 @@ import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -22,6 +23,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.MutableLiveData
 import me.bmax.apatch.APApplication
+import me.bmax.apatch.ui.component.APPressIndication
 import me.bmax.apatch.ui.webui.MonetColorsProvider
 
 @Immutable
@@ -233,6 +235,7 @@ fun APatchTheme(
         LocalAPatchColors provides colors,
         LocalAPatchTypography provides DefaultAPatchTypography,
         LocalAPContentColor provides colors.textPrimary,
+        LocalIndication provides APPressIndication,
     ) {
         MonetColorsProvider.UpdateCss()
         content()

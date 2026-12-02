@@ -1,10 +1,17 @@
 package me.bmax.apatch.ui.page.superuser
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,14 +21,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material.icons.outlined.CheckBoxOutlineBlank
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,17 +39,18 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import me.bmax.apatch.R
 import me.bmax.apatch.data.AppInfo
+import me.bmax.apatch.ui.component.APBadge
+import me.bmax.apatch.ui.component.APCard
 import me.bmax.apatch.ui.component.APDivider
 import me.bmax.apatch.ui.component.APDropdownMenu
 import me.bmax.apatch.ui.component.APDropdownMenuItem
@@ -50,13 +58,12 @@ import me.bmax.apatch.ui.component.APIcon
 import me.bmax.apatch.ui.component.APIconButton
 import me.bmax.apatch.ui.component.APPullToRefreshBox
 import me.bmax.apatch.ui.component.APScaffold
-import me.bmax.apatch.ui.component.APSurface
 import me.bmax.apatch.ui.component.APSwitch
 import me.bmax.apatch.ui.component.APText
 import me.bmax.apatch.ui.component.AppIconImage
 import me.bmax.apatch.ui.component.ScrollToTopOnChange
+import me.bmax.apatch.ui.component.SwitchItem
 import me.bmax.apatch.ui.component.SearchAppBar
-import me.bmax.apatch.ui.component.labeltext.LabelText
 import me.bmax.apatch.ui.theme.LocalEnableBlur
 import me.bmax.apatch.ui.theme.apatch.APatchTheme
 
@@ -104,10 +111,12 @@ fun SuperUserScreenAPatch(
             )
         },
     ) { paddingValues ->
-        val appCount = uiState.filteredApps.size
         APPullToRefreshBox(
             isRefreshing = uiState.isRefreshing,
-            onRefresh = { viewModel.fetchAppList() },
+            onRefresh = {
+                viewModel.fetchAppList()
+                listState.requestScrollToItem(0)
+            },
             modifier = Modifier.fillMaxSize(),
             topPaddingDp = paddingValues.calculateTopPadding(),
         ) {
@@ -120,21 +129,16 @@ fun SuperUserScreenAPatch(
                     bottom = paddingValues.calculateBottomPadding() + 24.dp,
                     start = 16.dp,
                     end = 16.dp
-                )
+                ),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (uiState.filteredApps.isNotEmpty()) {
-                    itemsIndexed(
+                    items(
                         items = uiState.filteredApps,
-                        key = { _, app -> app.packageName + app.uid }
-                    ) { index, app ->
+                        key = { app -> app.packageName + app.uid }
+                    ) { app ->
                         AppItemAPatch(
                             app = app,
-                            shape = segmentedShape(index, appCount),
-                            topPadding = if (index == 0) {
-                                0.dp
-                            } else {
-                                4.dp
-                            },
                             onToggleSu = { granted ->
                                 viewModel.toggleSu(app, granted)
                             },
@@ -202,130 +206,108 @@ private fun SortDropdown(
     }
 }
 
-private fun segmentedShape(index: Int, count: Int): Shape {
-    val top = if (index == 0) 16.dp else 5.dp
-    val bottom = if (index == count - 1) 16.dp else 5.dp
-    return RoundedCornerShape(
-        topStart = top,
-        topEnd = top,
-        bottomStart = bottom,
-        bottomEnd = bottom
-    )
-}
-
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AppItemAPatch(
     app: AppInfo,
-    shape: Shape,
-    topPadding: Dp,
     onToggleSu: (Boolean) -> Unit,
     onToggleExclude: (Boolean) -> Unit
 ) {
+    val colors = APatchTheme.colors
     var isExpanded by remember { mutableStateOf(false) }
     val isAllowed = app.config.allow != 0
     val isExcluded = app.config.exclude == 1
 
-    APSurface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = topPadding),
-        shape = shape,
-        color = APatchTheme.colors.surface
+    APCard(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = if (isAllowed) null else ({ isExpanded = !isExpanded }),
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { if (!isAllowed) isExpanded = !isExpanded }
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AppIconImage(
+                packageInfo = app.packageInfo,
+                label = app.label,
+                modifier = Modifier.size(44.dp),
+            )
+
+            Spacer(Modifier.width(12.dp))
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
-                AppIconImage(
-                    packageInfo = app.packageInfo,
-                    label = app.label,
-                    modifier = Modifier.size(48.dp)
+                APText(
+                    text = app.label,
+                    style = APatchTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                APText(
+                    text = app.packageName,
+                    style = APatchTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
 
-                Spacer(Modifier.width(12.dp))
-
-                Column(Modifier.weight(1f)) {
-                    APText(
-                        app.label,
-                        style = APatchTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    APText(
-                        app.packageName,
-                        style = APatchTheme.typography.bodyMedium,
-                        color = APatchTheme.colors.textSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Row {
+                if (isExcluded || isAllowed) {
+                    Spacer(Modifier.height(2.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
                         if (isExcluded) {
-                            LabelText(
-                                label = stringResource(R.string.su_pkg_excluded_label),
-                                modifier = Modifier.padding(top = 4.dp),
-                                containerColor = APatchTheme.colors.accentSubtle,
-                                contentColor = APatchTheme.colors.accent
+                            APBadge(
+                                text = stringResource(R.string.su_pkg_excluded_label),
+                                containerColor = colors.warningSubtle,
+                                contentColor = colors.warning,
                             )
                         }
                         if (isAllowed) {
-                            LabelText(
-                                label = "UID: ${app.config.profile.uid}",
-                                modifier = Modifier.padding(top = 4.dp),
-                                containerColor = APatchTheme.colors.accentSubtle,
-                                contentColor = APatchTheme.colors.accent
+                            APBadge(
+                                text = "UID ${app.config.profile.uid} → ${app.config.profile.toUid}",
+                                containerColor = colors.accentSubtle,
+                                contentColor = colors.accent,
                             )
-                            LabelText(
-                                label = app.config.profile.scontext.ifEmpty { stringResource(R.string.su_selinux_via_hook) },
-                                modifier = Modifier.padding(top = 4.dp),
-                                containerColor = APatchTheme.colors.surfaceVariant,
-                                contentColor = APatchTheme.colors.textPrimary
+                            APBadge(
+                                text = app.config.profile.scontext.ifEmpty {
+                                    stringResource(R.string.su_selinux_via_hook)
+                                },
+                                containerColor = colors.surfaceVariant,
+                                contentColor = colors.textSecondary,
                             )
                         }
                     }
                 }
-                APSwitch(
-                    checked = isAllowed,
-                    onCheckedChange = onToggleSu,
-                )
             }
 
-            AnimatedVisibility(visible = isExpanded && !isAllowed) {
-                APSurface(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                    color = APatchTheme.colors.surfaceVariant,
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable { onToggleExclude(!isExcluded) }
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            APText(
-                                stringResource(R.string.su_pkg_excluded_setting_title),
-                                style = APatchTheme.typography.titleMedium
-                            )
-                            APText(
-                                stringResource(R.string.su_pkg_excluded_setting_summary),
-                                style = APatchTheme.typography.bodyMedium,
-                                color = APatchTheme.colors.textSecondary
-                            )
-                        }
-                        APSwitch(
-                            checked = isExcluded,
-                            onCheckedChange = onToggleExclude,
-                        )
-                    }
-                }
+            Spacer(Modifier.width(12.dp))
+
+            APSwitch(
+                checked = isAllowed,
+                onCheckedChange = onToggleSu,
+            )
+        }
+
+        AnimatedVisibility(
+            visible = isExpanded && !isAllowed,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            Column {
+                APDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                SwitchItem(
+                    icon = Icons.Rounded.Security,
+                    title = stringResource(R.string.su_pkg_excluded_setting_title),
+                    summary = stringResource(R.string.su_pkg_excluded_setting_summary),
+                    checked = isExcluded,
+                    onCheckedChange = onToggleExclude,
+                )
             }
         }
     }

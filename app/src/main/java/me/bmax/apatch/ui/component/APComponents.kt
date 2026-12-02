@@ -87,10 +87,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import me.bmax.apatch.ui.theme.LocalEnableBlur
 import me.bmax.apatch.ui.theme.apatch.APatchTheme
+import me.bmax.apatch.ui.theme.apatch.LocalAPContentColor
+import me.bmax.apatch.ui.theme.blurEffect
+import me.bmax.apatch.ui.theme.rememberBlurBackdrop
+import me.bmax.apatch.ui.theme.withBackdrop
 import me.bmax.apatch.util.ui.LocalAPBottomBarPadding
 import me.bmax.apatch.util.ui.LocalAPBottomBarVisible
-import me.bmax.apatch.ui.theme.apatch.LocalAPContentColor
 
 @Composable
 fun APText(
@@ -208,12 +212,6 @@ fun APCard(
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "cardScale",
     )
-    val animatedBg by animateColorAsState(
-        targetValue = if (onClick != null && isPressed) colors.surfacePressed else containerColor,
-        animationSpec = tween(120),
-        label = "cardBg",
-    )
-
     val cardModifier = modifier
         .graphicsLayer {
             scaleX = scale
@@ -230,13 +228,13 @@ fun APCard(
             } else Modifier
         )
         .clip(shape)
-        .background(animatedBg, shape)
+        .background(containerColor, shape)
         .border(1.dp, borderColor, shape)
         .then(
             if (onClick != null) {
                 Modifier.clickable(
                     interactionSource = interactionSource,
-                    indication = null,
+                    indication = APPressIndication,
                     enabled = enabled,
                     onClick = onClick,
                 )
@@ -806,7 +804,6 @@ fun APTopBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(colors.background)
             .windowInsetsPadding(
                 WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
             )
@@ -870,6 +867,12 @@ fun APScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val colors = APatchTheme.colors
+    val backdrop = rememberBlurBackdrop(LocalEnableBlur.current, containerColor)
+    val topBarBackground = if (backdrop != null) {
+        Modifier.blurEffect(backdrop, blendColor = containerColor.copy(alpha = 0.8f))
+    } else {
+        Modifier.background(containerColor)
+    }
     val density = LocalDensity.current
     val dockPadding = LocalAPBottomBarPadding.current
     val dockVisible = LocalAPBottomBarVisible.current
@@ -890,17 +893,20 @@ fun APScaffold(
                     WindowInsets.navigationBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Bottom)
                 )
         ) {
-            content(
-                PaddingValues(
-                    top = topBarHeightDp,
-                    bottom = dockPadding + if (bottomBar != null) bottomBarHeightDp else 0.dp,
+            Box(Modifier.matchParentSize().withBackdrop(backdrop)) {
+                content(
+                    PaddingValues(
+                        top = topBarHeightDp,
+                        bottom = dockPadding + if (bottomBar != null) bottomBarHeightDp else 0.dp,
+                    )
                 )
-            )
+            }
 
             Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
+                    .then(topBarBackground)
                     .onSizeChanged {
                         topBarHeightDp = with(density) { it.height.toDp() }
                     }

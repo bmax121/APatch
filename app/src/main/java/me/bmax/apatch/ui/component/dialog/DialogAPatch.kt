@@ -24,6 +24,7 @@ import io.noties.markwon.Markwon
 import io.noties.markwon.utils.NoCopySpannableFactory
 import me.bmax.apatch.ui.component.APAlertDialog
 import me.bmax.apatch.ui.component.APButton
+import me.bmax.apatch.ui.component.APButtonVariant
 import me.bmax.apatch.ui.component.APSurface
 import me.bmax.apatch.ui.component.APText
 import me.bmax.apatch.ui.component.dialog.ConfirmDialogVisuals
@@ -71,13 +72,19 @@ internal fun ConfirmDialogAPatch(
             }
         },
         confirmButton = {
-            APButton(onClick = confirm) {
-                APText(visuals.confirm ?: stringResource(id = android.R.string.ok))
+            APButton(onClick = confirm, variant = APButtonVariant.Primary) {
+                APText(
+                    visuals.confirm ?: stringResource(id = android.R.string.ok),
+                    style = APatchTheme.typography.labelLarge,
+                )
             }
         },
         dismissButton = {
-            APButton(onClick = dismiss) {
-                APText(visuals.dismiss ?: stringResource(id = android.R.string.cancel))
+            APButton(onClick = dismiss, variant = APButtonVariant.Secondary) {
+                APText(
+                    visuals.dismiss ?: stringResource(id = android.R.string.cancel),
+                    style = APatchTheme.typography.labelLarge,
+                )
             }
         }
     )
@@ -126,13 +133,19 @@ internal fun EditableDialogAPatch(
         title = { APText(title) },
         text = content,
         confirmButton = {
-            APButton(onClick = onConfirm) {
-                APText(confirmText ?: stringResource(id = android.R.string.ok))
+            APButton(onClick = onConfirm, variant = APButtonVariant.Primary) {
+                APText(
+                    confirmText ?: stringResource(id = android.R.string.ok),
+                    style = APatchTheme.typography.labelLarge,
+                )
             }
         },
         dismissButton = {
-            APButton(onClick = onDismiss) {
-                APText(dismissText ?: stringResource(id = android.R.string.cancel))
+            APButton(onClick = onDismiss, variant = APButtonVariant.Secondary) {
+                APText(
+                    dismissText ?: stringResource(id = android.R.string.cancel),
+                    style = APatchTheme.typography.labelLarge,
+                )
             }
         }
     )

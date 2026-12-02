@@ -108,7 +108,7 @@ fun KStatusCard(
                         cardState.buttonAction == KPatchAction.UPDATE -> colorScheme.errorContainer
                         cardState.buttonAction == KPatchAction.UNKNOWN_STATE -> colorScheme.surfaceVariant
                         isDynamicColor -> colorScheme.secondaryContainer
-                        isInDarkTheme(0) -> Color(0xFF1A3825)
+                        isInDarkTheme() -> Color(0xFF1A3825)
                         else -> Color(0xFFDFFAE4)
                     }
                 ),
