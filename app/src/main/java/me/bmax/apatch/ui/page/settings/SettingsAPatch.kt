@@ -30,6 +30,7 @@ import me.bmax.apatch.ui.component.APButtonVariant
 import me.bmax.apatch.ui.component.APCard
 import me.bmax.apatch.ui.component.APDialog
 import me.bmax.apatch.ui.component.APDivider
+import me.bmax.apatch.ui.component.APPressIndication
 import me.bmax.apatch.ui.component.APRadioIndicator
 import me.bmax.apatch.ui.component.APScaffold
 import me.bmax.apatch.ui.component.APSettingsGroup
@@ -303,7 +304,13 @@ private fun UninstallOptionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .selectable(
+                selected = selected,
+                interactionSource = null,
+                indication = APPressIndication,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
             .padding(horizontal = 14.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,

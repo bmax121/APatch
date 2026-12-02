@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.rounded.Add
@@ -79,9 +78,9 @@ import me.bmax.apatch.ui.component.APDropdownMenuItem
 import me.bmax.apatch.ui.component.APFloatingActionButton
 import me.bmax.apatch.ui.component.APIcon
 import me.bmax.apatch.ui.component.APIconButton
+import me.bmax.apatch.ui.component.APModuleCard
 import me.bmax.apatch.ui.component.APPullToRefreshBox
 import me.bmax.apatch.ui.component.APScaffold
-import me.bmax.apatch.ui.component.APSurface
 import me.bmax.apatch.ui.component.APSwitch
 import me.bmax.apatch.ui.component.APText
 import me.bmax.apatch.ui.component.APTextField
@@ -554,11 +553,7 @@ private fun KPModuleItemAPatch(
     val moduleAuthor = stringResource(id = R.string.kpm_author)
     val moduleArgs = stringResource(id = R.string.kpm_args)
 
-    APSurface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = APatchTheme.colors.surface
-    ) {
+    APModuleCard(modifier = modifier) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
         ) {

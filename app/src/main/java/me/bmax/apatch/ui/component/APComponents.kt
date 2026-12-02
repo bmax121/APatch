@@ -212,12 +212,6 @@ fun APCard(
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "cardScale",
     )
-    val animatedBg by animateColorAsState(
-        targetValue = if (onClick != null && isPressed) colors.surfacePressed else containerColor,
-        animationSpec = tween(120),
-        label = "cardBg",
-    )
-
     val cardModifier = modifier
         .graphicsLayer {
             scaleX = scale
@@ -234,13 +228,13 @@ fun APCard(
             } else Modifier
         )
         .clip(shape)
-        .background(animatedBg, shape)
+        .background(containerColor, shape)
         .border(1.dp, borderColor, shape)
         .then(
             if (onClick != null) {
                 Modifier.clickable(
                     interactionSource = interactionSource,
-                    indication = null,
+                    indication = APPressIndication,
                     enabled = enabled,
                     onClick = onClick,
                 )

@@ -22,7 +22,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,6 +65,7 @@ import me.bmax.apatch.ui.component.APDropdownMenuItem
 import me.bmax.apatch.ui.component.APFloatingActionButton
 import me.bmax.apatch.ui.component.APIcon
 import me.bmax.apatch.ui.component.APIconButton
+import me.bmax.apatch.ui.component.APModuleCard
 import me.bmax.apatch.ui.component.APPullToRefreshBox
 import me.bmax.apatch.ui.component.APScaffold
 import me.bmax.apatch.ui.component.APSurface
@@ -1032,29 +1032,20 @@ private fun ModuleItemAPatch(
     val decoration = if (!module.remove) TextDecoration.None else TextDecoration.LineThrough
     val moduleVersion = stringResource(id = R.string.apm_version)
     val moduleAuthor = stringResource(id = R.string.apm_author)
+    val hasCardActions = module.hasActionScript || module.hasWebUi
+    val onCardClick = { if (module.hasWebUi) onClick(module) }
+    val onCardLongClick = onModuleAddShortcut?.takeIf { hasCardActions }?.let { callback ->
+        { callback(module) }
+    }
 
-    APSurface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = APatchTheme.colors.surface
+    APModuleCard(
+        modifier = modifier,
+        onClick = onCardClick.takeIf { hasCardActions },
+        onLongClick = onCardLongClick,
     ) {
         Box {
             Column(
                 modifier = Modifier
-                    .run {
-                        if (module.hasActionScript || module.hasWebUi) {
-                            combinedClickable(
-                                onLongClick = onModuleAddShortcut?.let { callback -> { callback(module) } },
-                                onClick = {
-                                    if (module.hasWebUi) {
-                                        onClick(module)
-                                    }
-                                }
-                        )
-                    } else {
-                        this
-                    }
-                }
                 .padding(horizontal = 16.dp)
                 .padding(top = 12.dp)
         ) {
