@@ -65,13 +65,13 @@ import me.bmax.apatch.ui.component.APDropdownMenuItem
 import me.bmax.apatch.ui.component.APFloatingActionButton
 import me.bmax.apatch.ui.component.APIcon
 import me.bmax.apatch.ui.component.APIconButton
-import me.bmax.apatch.ui.component.APModuleCard
 import me.bmax.apatch.ui.component.APPullToRefreshBox
 import me.bmax.apatch.ui.component.APScaffold
 import me.bmax.apatch.ui.component.APSurface
 import me.bmax.apatch.ui.component.APSwitch
 import me.bmax.apatch.ui.component.APText
 import me.bmax.apatch.ui.component.APTextField
+import me.bmax.apatch.ui.component.ModuleCardAPatch
 import me.bmax.apatch.ui.theme.apatch.APatchTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -1038,7 +1038,7 @@ private fun ModuleItemAPatch(
         { callback(module) }
     }
 
-    APModuleCard(
+    ModuleCardAPatch(
         modifier = modifier,
         onClick = onCardClick.takeIf { hasCardActions },
         onLongClick = onCardLongClick,

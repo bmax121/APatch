@@ -81,13 +81,13 @@ import me.bmax.apatch.ui.component.APDropdownMenuItem
 import me.bmax.apatch.ui.component.APFloatingActionButton
 import me.bmax.apatch.ui.component.APIcon
 import me.bmax.apatch.ui.component.APIconButton
-import me.bmax.apatch.ui.component.APModuleCard
 import me.bmax.apatch.ui.component.APPullToRefreshBox
 import me.bmax.apatch.ui.component.APScaffold
 import me.bmax.apatch.ui.component.APSwitch
 import me.bmax.apatch.ui.component.APText
 import me.bmax.apatch.ui.component.APTextField
 import me.bmax.apatch.ui.component.ChipLabel
+import me.bmax.apatch.ui.component.ModuleCardAPatch
 import me.bmax.apatch.ui.component.ScrollToTopOnChange
 import me.bmax.apatch.ui.component.SearchAppBar
 import me.bmax.apatch.ui.component.dialog.ConfirmResult
@@ -563,7 +563,7 @@ private fun KPModuleItemAPatch(
     val moduleAuthor = stringResource(id = R.string.kpm_author)
     val moduleArgs = stringResource(id = R.string.kpm_args)
 
-    APModuleCard(modifier = modifier) {
+    ModuleCardAPatch(modifier = modifier) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
         ) {

@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 private const val MODULE_CARD_PRESSED_SCALE = 0.94f
 
 @Composable
-internal fun APModuleCard(
+internal fun ModuleCardAPatch(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
