@@ -5,15 +5,15 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
-import android.os.Handler
 import android.os.IBinder
-import android.os.Looper
 import android.os.Parcelable
 import android.util.Log
 import androidx.compose.runtime.Immutable
+import androidx.core.content.ContextCompat
 import androidx.core.content.pm.PackageInfoCompat
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
@@ -21,7 +21,6 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -31,12 +30,12 @@ import me.bmax.apatch.IAPRootService
 import me.bmax.apatch.Natives
 import me.bmax.apatch.apApp
 import me.bmax.apatch.services.RootServices
-import me.bmax.apatch.util.APatchCli
 import me.bmax.apatch.util.HanziToPinyin
 import me.bmax.apatch.util.PkgConfig
-import me.bmax.apatch.util.rootAvailable
+import me.bmax.apatch.util.createRootShell
+import me.bmax.apatch.util.getRootShell
 import java.util.Locale
-import kotlin.coroutines.resume
+import java.util.concurrent.atomic.AtomicBoolean
 
 private const val TAG = "AppRepository"
 
@@ -66,6 +65,9 @@ object AppRepository {
         get() = sourceDir != null && java.io.File(sourceDir).exists()
 
     private val fetchMutex = Mutex()
+    // libsu keeps its pending connection until the root process announces its Binder.
+    // This reference and the connection callbacks are confined to the main thread.
+    private var pendingRootBinding: RootServiceBinding? = null
 
     /**
      * Loads the installed-app list used by the superuser UI and the WebUI bridge.
@@ -75,19 +77,26 @@ object AppRepository {
      * apps" and the UI would stop retrying.
      */
     suspend fun fetchAppList(): Result<Unit> = fetchMutex.withLock {
-        if (!withContext(Dispatchers.IO) { rootAvailable() }) {
-            return@withLock Result.failure(IllegalStateException("Root is not available"))
-        }
-
-        val result = withContext(Dispatchers.Main) {
-            withTimeoutOrNull(ROOT_SERVICE_CONNECT_TIMEOUT_MS) { connectRootService() }
-        } ?: return@withLock Result.failure(
-            IllegalStateException("Unable to connect to the root service")
-        )
-
-        val (binder, connection) = result
-
+        var connection: ServiceConnection? = null
+        var temporaryShell: Shell? = null
         try {
+            val shell = withContext(Dispatchers.IO) {
+                val cached = getRootShell()
+                if (cached.isRoot && cached.isAlive) {
+                    cached
+                } else {
+                    createRootShell(requireRoot = true).also { temporaryShell = it }
+                }
+            }
+            val binder = withContext(Dispatchers.Main) {
+                withTimeoutOrNull(ROOT_SERVICE_CONNECT_TIMEOUT_MS) {
+                    connectRootService(shell)?.let { (binder, boundConnection) ->
+                        connection = boundConnection
+                        binder
+                    }
+                }
+            } ?: error("Unable to connect to the root service")
+
             withContext(Dispatchers.IO) {
                 val service = IAPRootService.Stub.asInterface(binder)
                 val allPackages = service.getPackages(0)
@@ -146,60 +155,81 @@ object AppRepository {
         } finally {
             // Cancellation must not skip the unbind, or the connection is leaked.
             // Use libsu's unbind so its connection bookkeeping is updated too.
-            withContext(NonCancellable + Dispatchers.Main) {
-                runCatching { RootServices.unbind(connection) }
+            connection?.let {
+                withContext(NonCancellable + Dispatchers.Main) {
+                    runCatching { RootServices.unbind(it) }
+                }
+            }
+            temporaryShell?.let {
+                withContext(NonCancellable + Dispatchers.IO) {
+                    runCatching { it.close() }
+                }
             }
         }
     }
 
-    private suspend fun connectRootService(): Pair<IBinder, ServiceConnection>? =
-        suspendCancellableCoroutine { cont ->
-            val connection = object : ServiceConnection {
-                override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
-                    if (cont.isActive) {
-                        cont.resume(binder?.let { it to this })
-                    } else {
-                        // The wait timed out or was cancelled while the root process was
-                        // still starting; release the late binding instead of leaking it.
-                        Handler(Looper.getMainLooper()).post {
-                            runCatching { RootServices.unbind(this) }
-                        }
-                    }
-                }
-
-                override fun onServiceDisconnected(name: ComponentName?) {}
-
-                override fun onNullBinding(name: ComponentName?) {
-                    if (cont.isActive) cont.resume(null)
-                }
-            }
-
+    private suspend fun connectRootService(shell: Shell): Pair<IBinder, ServiceConnection>? {
+        val binding = pendingRootBinding ?: RootServiceBinding().also {
             val intent = Intent(apApp, RootServices::class.java)
-            val task = RootServices.bindOrTask(intent, Shell.EXECUTOR, connection)
-
-            if (task != null) {
-                Shell.EXECUTOR.execute {
-                    try {
-                        APatchCli.SHELL.execTask(task)
-                    } catch (e: Exception) {
-                        Log.e(TAG, "execTask failed", e)
-                        if (cont.isActive) cont.resume(null)
-                    }
-                }
-            }
-            // A null task only means no root process needs to be started: libsu still
-            // delivers the binder through onServiceConnected. Resuming null here races
-            // with that callback and silently drops the load.
-
-            cont.invokeOnCancellation {
-                val unbind = { runCatching { RootServices.unbind(connection) } }
-                if (Looper.myLooper() == Looper.getMainLooper()) {
-                    unbind()
-                } else {
-                    Handler(Looper.getMainLooper()).post { unbind() }
-                }
+            it.task = RootServices.bindOrTask(intent, ContextCompat.getMainExecutor(apApp), it)
+            pendingRootBinding = it
+        }
+        val result = CompletableDeferred<IBinder?>()
+        binding.waiter = result
+        var connected = false
+        try {
+            binding.start(shell, result)
+            val binder = result.await() ?: return null
+            connected = true
+            return binder to binding
+        } finally {
+            result.cancel()
+            binding.waiter = null
+            if (!connected && pendingRootBinding !== binding) {
+                runCatching { RootServices.unbind(binding) }
             }
         }
+    }
+
+    private class RootServiceBinding : ServiceConnection {
+        var task: Shell.Task? = null
+        var waiter: CompletableDeferred<IBinder?>? = null
+        private val launching = AtomicBoolean()
+
+        fun start(shell: Shell, result: CompletableDeferred<IBinder?>) {
+            // After a timeout, retry the original task on the next refresh. Registering
+            // another connection would only queue it behind libsu's pending launch.
+            val launchTask = task ?: return
+            if (!launching.compareAndSet(false, true)) return
+            try {
+                Shell.EXECUTOR.execute {
+                    val launchResult = runCatching {
+                        if (result.isActive) shell.execTask(launchTask)
+                    }
+                    launching.set(false)
+                    launchResult.exceptionOrNull()?.let { result.completeExceptionally(it) }
+                }
+            } catch (e: Exception) {
+                launching.set(false)
+                throw e
+            }
+        }
+
+        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) = finish(binder)
+        override fun onNullBinding(name: ComponentName?) = finish(null)
+        override fun onServiceDisconnected(name: ComponentName?) {}
+
+        private fun finish(binder: IBinder?) {
+            if (pendingRootBinding === this) pendingRootBinding = null
+            val result = waiter
+            if (result != null) {
+                result.complete(binder)
+            } else {
+                // A Binder can arrive after the refresh that launched it has timed out.
+                runCatching { RootServices.unbind(this) }
+            }
+        }
+    }
 
     fun updateLocalConfig(uid: Int, newConfig: PkgConfig.Config) {
         _apps.update { currentList ->
