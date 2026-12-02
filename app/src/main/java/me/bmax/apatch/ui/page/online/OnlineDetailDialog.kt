@@ -365,17 +365,16 @@ private fun OnlineDetailDialogMiuix(
                                 value = doc.license
                             )
                         }
-                    }
-                    val description = doc.descriptionText().ifBlank { doc.summaryText() }
-                    if (description.isNotBlank()) {
-                        Spacer(Modifier.height(10.dp))
-                        MiuixText(
-                            text = description,
-                            fontSize = 14.sp,
-                            color = colorScheme.onSurface,
-                            maxLines = 10,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        val description = doc.descriptionText().ifBlank { doc.summaryText() }
+                        if (description.isNotBlank()) {
+                            MiuixText(
+                                text = description,
+                                fontSize = 14.sp,
+                                color = colorScheme.onSurface,
+                                maxLines = 10,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                     if (module.kpm && !kpatchReady) {
                         Spacer(Modifier.height(8.dp))

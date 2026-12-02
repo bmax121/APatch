@@ -249,7 +249,7 @@
     <string name="kpm_update_succ">已更新至 %s，重启后生效</string>
 
     <string name="online_module">在线模块</string>
-    <string name="online_module_title">模块仓库</string>
+    <string name="online_module_title">%1$s仓库</string>
     <string name="online_filter_all">全部</string>
     <string name="online_filter_system">系统模块</string>
     <string name="online_filter_kpm">KPM</string>
@@ -267,8 +267,6 @@
     <string name="online_download_cancelled">已取消下载</string>
     <string name="online_install_failed">安装失败：%d</string>
     <string name="online_downloading">正在下载 %1$s（%2$d%%）</string>
-    <string name="online_apm_title">APModule 模块仓库</string>
-    <string name="online_kpm_title">KPModule 模块仓库</string>
     <string name="online_not_available">该模块暂无可安装的版本</string>
     <string name="online_retry">重试</string>
     <string name="online_detail_failed">加载模块详情失败</string>

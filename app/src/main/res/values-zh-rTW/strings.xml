@@ -252,8 +252,7 @@
     <string name="online_download_cancelled">下載已取消</string>
     <string name="online_install_failed">安裝失敗：%d</string>
     <string name="online_module">線上模組</string>
-    <string name="online_apm_title">APModule 模組倉庫</string>
-    <string name="online_kpm_title">KPModule 模組倉庫</string>
+    <string name="online_module_title">%1$s倉庫</string>
     <string name="online_install">安裝</string>
     <string name="online_install_confirm">安裝 %s？</string>
     <string name="online_update">更新</string>

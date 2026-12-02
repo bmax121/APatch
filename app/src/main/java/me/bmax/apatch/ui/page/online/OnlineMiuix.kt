@@ -98,9 +98,8 @@ fun OnlineScreenMiuix(
     val confirmDialog = rememberConfirmDialog()
     val backdrop = rememberBlurBackdrop()
 
-    val titleText = stringResource(
-        if (kpmOnly) R.string.online_kpm_title else R.string.online_apm_title
-    )
+    val moduleNameRes = if (kpmOnly) R.string.kpm else R.string.apm
+    val titleText = stringResource(R.string.online_module_title, stringResource(moduleNameRes))
     val installText = stringResource(R.string.online_install)
     val updateText = stringResource(R.string.online_update)
     val cancelText = stringResource(android.R.string.cancel)
