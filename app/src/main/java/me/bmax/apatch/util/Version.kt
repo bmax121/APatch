@@ -9,7 +9,7 @@ import me.bmax.apatch.apApp
 import me.bmax.apatch.util.shellForResult
 import org.ini4j.Ini
 import java.io.StringReader
-import me.bmax.apatch.ui.viewmodel.KPModel
+import me.bmax.apatch.ui.page.kpm.KPModel
 import com.topjohnwu.superuser.nio.ExtendedFile
 import com.topjohnwu.superuser.nio.FileSystemManager
 import com.topjohnwu.superuser.Shell

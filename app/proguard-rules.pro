@@ -14,6 +14,9 @@
 -dontwarn java.beans.IntrospectionException
 -dontwarn java.beans.PropertyDescriptor
 
+# Module ZIP handling supports XZ; Commons Compress also references optional Zstandard.
+-dontwarn com.github.luben.zstd.ZstdInputStream
+
 # Keep ini4j Service Provider Interface
 -keep,allowobfuscation,allowoptimization class org.ini4j.spi.** { *; }
 

@@ -2,7 +2,6 @@ package me.bmax.apatch.ui.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +18,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -28,7 +28,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import me.bmax.apatch.ui.theme.APatchTheme
+import me.bmax.apatch.ui.theme.apatch.APatchTheme
+
+private val LocalInAPSettingsGroup = staticCompositionLocalOf { false }
 
 @Composable
 fun APSettingsGroup(
@@ -46,8 +48,11 @@ fun APSettingsGroup(
         APCard(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
-            content = content,
-        )
+        ) {
+            CompositionLocalProvider(LocalInAPSettingsGroup provides true) {
+                content()
+            }
+        }
     }
 }
 
@@ -61,7 +66,7 @@ fun SwitchItem(
     onCheckedChange: (Boolean) -> Unit
 ) {
     val colors = APatchTheme.colors
-    val interactionSource = remember { MutableInteractionSource() }
+    val indication = if (LocalInAPSettingsGroup.current) APPressIndication else null
 
     Row(
         modifier = Modifier
@@ -70,10 +75,10 @@ fun SwitchItem(
             .alpha(if (enabled) 1f else 0.45f)
             .toggleable(
                 value = checked,
-                interactionSource = interactionSource,
+                interactionSource = null,
                 role = Role.Switch,
                 enabled = enabled,
-                indication = null,
+                indication = indication,
                 onValueChange = onCheckedChange
             )
             .padding(horizontal = 16.dp, vertical = 13.dp),
