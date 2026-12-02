@@ -40,13 +40,11 @@ import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.InstallMobile
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Feedback
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.InstallMobile
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Memory
-import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Security
@@ -125,7 +123,6 @@ internal fun HomeScreenAPatch(modifier: Modifier, viewModel: HomeViewModel) {
                 onInstallClick = dropUnlessResumed {
                     navigator.navigateToModeSelect()
                 },
-                navigator = navigator,
                 kpState = kpState,
                 showInstall = !state.isJailbreak,
             )
@@ -246,12 +243,9 @@ private fun RebootDropdownItem(@StringRes id: Int, reason: String = "", onClick:
 @Composable
 private fun TopBar(
     onInstallClick: () -> Unit,
-    navigator: Navigator,
     kpState: APApplication.State,
     showInstall: Boolean,
 ) {
-    val uriHandler = LocalUriHandler.current
-    var showDropdownMoreOptions by remember { mutableStateOf(false) }
     var showDropdownReboot by remember { mutableStateOf(false) }
 
     APTopBar(
@@ -322,38 +316,6 @@ private fun TopBar(
                             )
                         })
                     }
-                }
-            }
-
-            Box {
-                APIconButton(onClick = { showDropdownMoreOptions = true }) {
-                    APIcon(
-                        imageVector = Icons.Rounded.MoreVert,
-                        contentDescription = stringResource(id = R.string.home_more_options),
-                        modifier = Modifier.size(19.dp),
-                    )
-                }
-
-                APDropdownMenu(
-                    expanded = showDropdownMoreOptions,
-                    onDismissRequest = { showDropdownMoreOptions = false },
-                ) {
-                    APDropdownMenuItem(
-                        text = stringResource(R.string.home_more_menu_feedback_or_suggestion),
-                        icon = Icons.Rounded.Feedback,
-                        onClick = {
-                            showDropdownMoreOptions = false
-                            uriHandler.openUri("https://github.com/bmax121/APatch/issues/new/choose")
-                        },
-                    )
-                    APDropdownMenuItem(
-                        text = stringResource(R.string.home_more_menu_about),
-                        icon = Icons.Rounded.Info,
-                        onClick = {
-                            showDropdownMoreOptions = false
-                            navigator.navigateToAbout()
-                        },
-                    )
                 }
             }
         }
