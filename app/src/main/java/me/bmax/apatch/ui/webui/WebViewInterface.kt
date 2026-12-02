@@ -16,6 +16,7 @@ import com.topjohnwu.superuser.ShellUtils
 import com.topjohnwu.superuser.internal.UiThreadHandler
 import me.bmax.apatch.data.AppRepository
 import me.bmax.apatch.ui.WebUIActivity
+import me.bmax.apatch.ui.webui.file.KsuIO
 import me.bmax.apatch.util.createRootShell
 import me.bmax.apatch.util.withNewRootShell
 import org.json.JSONArray
@@ -131,7 +132,7 @@ class WebViewInterface(val context: Context, private val webView: WebView) {
 
         completableFuture.thenAccept { result ->
             val emitExitCode =
-                "javascript: (function() { try { ${callbackFunc}.emit('exit', ${result.code}); } catch(e) { console.error(`emitExit error: \${e}`); } })();"
+                $$"javascript: (function() { try { $${callbackFunc}.emit('exit', $${result.code}); } catch(e) { console.error(`emitExit error: ${e}`); } })();"
             webView.post {
                 webView.loadUrl(emitExitCode)
             }
@@ -201,6 +202,13 @@ class WebViewInterface(val context: Context, private val webView: WebView) {
             jsonArray.put(pkgName)
         }
         return jsonArray.toString()
+    }
+
+    @JavascriptInterface
+    fun io(): KsuIO = KsuIO
+
+    fun destroy() {
+        KsuIO.destroy()
     }
 
     @JavascriptInterface
