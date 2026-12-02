@@ -301,7 +301,7 @@ private fun OnlineModuleList(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = PaddingValues(
             top = contentPadding.calculateTopPadding() + 16.dp,
-            bottom = 32.dp,
+            bottom = contentPadding.calculateBottomPadding() + 32.dp,
             start = contentPadding.calculateStartPadding(layoutDirection) + searchBarMargin,
             end = contentPadding.calculateEndPadding(layoutDirection) + searchBarMargin
         )

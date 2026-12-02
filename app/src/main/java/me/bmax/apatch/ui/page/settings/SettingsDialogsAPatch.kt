@@ -217,7 +217,6 @@ fun LogDialogAPatch(viewModel: SettingsViewModel) {
                     val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH_mm")
                     val current = LocalDateTime.now().format(formatter)
                     exportBugreportLauncher.launch("APatch_bugreport_${current}.tar.gz")
-                    viewModel.dismissDialog()
                 },
             ) {
                 LogOptionContent(Icons.Rounded.Save, stringResource(R.string.save_log))
