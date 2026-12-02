@@ -67,6 +67,7 @@ fun SettingScreenMiuix(
     val showUninstallDialog = remember { mutableStateOf(false) }
     UninstallDialog(
         show = showUninstallDialog.value,
+        isJailbreak = uiState.isJailbreak,
         onDismiss = { showUninstallDialog.value = false }
     )
 
