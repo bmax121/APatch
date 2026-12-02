@@ -44,5 +44,6 @@ data class PatchesRoute(
 data class TerminalRoute(
     val taskType: TERMINAL_TASK_TYPE,    // INSTALL or ACTION
     val targetId: String,                // uri or module id
-    val moduleType: MODULE_TYPE          // APM or KPM
+    val moduleType: MODULE_TYPE,         // APM or KPM
+    val targetIds: List<String> = emptyList()
 )

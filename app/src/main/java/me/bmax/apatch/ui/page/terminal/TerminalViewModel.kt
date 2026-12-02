@@ -61,7 +61,8 @@ class TerminalViewModel @JvmOverloads constructor(
     fun executeTask(
         taskType: TERMINAL_TASK_TYPE,
         targetId: String,
-        moduleType: MODULE_TYPE
+        moduleType: MODULE_TYPE,
+        targetIds: List<String> = emptyList()
     ) {
         if (savedStateHandle.contains(TASK_STATE_KEY)) return
         publishTaskState(TerminalUiState(isRunning = true))
@@ -70,13 +71,29 @@ class TerminalViewModel @JvmOverloads constructor(
             val result = try {
                 when (taskType) {
                     TERMINAL_TASK_TYPE.INSTALL -> {
-                        val uri = targetId.toUri()
-                        moduleRepo.installModule(
-                            uri = uri,
-                            type = moduleType,
-                            onStdout = { appendLog(it) },
-                            onStderr = { appendLog(it) }
-                        )
+                        val uris = targetIds.ifEmpty { listOf(targetId) }
+                        var succeeded = false
+                        var needsMetaModule = false
+                        uris.forEachIndexed { index, uriString ->
+                            appendLog("[${index + 1}/${uris.size}] ${uriString.toUri().lastPathSegment.orEmpty()}")
+                            val installResult = try {
+                                moduleRepo.installModule(
+                                    uri = uriString.toUri(),
+                                    type = moduleType,
+                                    onStdout = { appendLog(it) },
+                                    onStderr = { appendLog(it) }
+                                )
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (error: Exception) {
+                                appendLog(error.localizedMessage ?: error.javaClass.simpleName)
+                                ModuleInstallResult(success = false)
+                            }
+                            succeeded = succeeded || installResult.success
+                            needsMetaModule = needsMetaModule || installResult.needsMetaModule
+                            appendLog(if (installResult.success) "Install succeeded" else "Install failed")
+                        }
+                        ModuleInstallResult(succeeded, needsMetaModule)
                     }
 
                     TERMINAL_TASK_TYPE.ACTION -> ModuleInstallResult(

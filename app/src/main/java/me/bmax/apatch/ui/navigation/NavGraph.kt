@@ -129,6 +129,7 @@ fun NavGraph() {
                     taskType = args.taskType,
                     targetId = args.targetId,
                     moduleType = args.moduleType,
+                    targetIds = args.targetIds,
                     onBack = { navigator.popBackStack() }
                 )
             }
