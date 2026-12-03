@@ -25,7 +25,7 @@ import java.util.concurrent.CompletableFuture
 class WebViewInterface(val context: Context, private val webView: WebView) {
     @JavascriptInterface
     fun exec(cmd: String): String {
-        return withNewRootShell { ShellUtils.fastCmd(this, cmd) }
+        return withNewRootShell(true) { ShellUtils.fastCmd(this, cmd) }
     }
 
     @JavascriptInterface
@@ -58,7 +58,7 @@ class WebViewInterface(val context: Context, private val webView: WebView) {
         processOptions(finalCommand, options)
         finalCommand.append(cmd)
 
-        val result = withNewRootShell {
+        val result = withNewRootShell(true) {
             newJob().add(finalCommand.toString()).to(ArrayList(), ArrayList()).exec()
         }
         val stdout = result.out.joinToString(separator = "\n")
@@ -92,7 +92,7 @@ class WebViewInterface(val context: Context, private val webView: WebView) {
             finalCommand.append(command)
         }
 
-        val shell = createRootShell()
+        val shell = createRootShell(true)
 
         val emitData = fun(name: String, data: String) {
             val jsCode = "javascript: (function() { try { ${callbackFunc}.${name}.emit('data', ${
