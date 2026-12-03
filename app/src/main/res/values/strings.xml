@@ -401,4 +401,6 @@
     <string name="patch_ota_extract_action">Start Patching</string>
     <string name="patch_ota_done">Patch Completed</string>
     <string name="patch_error_title">!!Error!!</string>
+    <string name="webui_download_complete">Downloaded %1$s</string>
+    <string name="webui_download_failed">Download failed: %1$s</string>
 </resources>
