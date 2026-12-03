@@ -14,8 +14,11 @@ import androidx.core.content.pm.PackageInfoCompat
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -73,14 +76,37 @@ object AppRepository {
     @Volatile
     private var cachedShellSuspect = false
 
+    private var appListScan: Deferred<Result<Unit>>? = null
+    private val scanScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     /**
      * Loads the installed-app list used by the superuser UI and the WebUI bridge.
      *
      * Returns a failure instead of leaving [apps] untouched when root is unavailable or the
      * root service cannot be bound: an empty success would be indistinguishable from "no
      * apps" and the UI would stop retrying.
+     *
+     * A refresh always rescans unless a scan is already running, so a fresh screen sees
+     * newly installed apps.
      */
-    suspend fun fetchAppList(): Result<Unit> = fetchMutex.withLock {
+    suspend fun fetchAppList(): Result<Unit> = loadApps(useCache = false)
+
+    /**
+     * Returns the cached list when one is available and [useCache] allows it; otherwise
+     * starts a scan or joins the one already in flight. This lets the WebUI bridge load
+     * the list on first use without racing the superuser screen or another WebUI call.
+     */
+    suspend fun loadApps(useCache: Boolean = true): Result<Unit> {
+        if (useCache && _apps.value.isNotEmpty()) return Result.success(Unit)
+        val scan = synchronized(this) {
+            appListScan?.takeIf { it.isActive } ?: scanScope.async {
+                fetchAppListInternal()
+            }.also { appListScan = it }
+        }
+        return scan.await()
+    }
+
+    private suspend fun fetchAppListInternal(): Result<Unit> = fetchMutex.withLock {
         var connection: ServiceConnection? = null
         var temporaryShell: Shell? = null
         try {
