@@ -279,8 +279,15 @@ fun APModuleScreenMiuix(
                 val selectZipLauncher =
                     rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
                         if (it.resultCode == RESULT_OK) {
-                            it.data?.data?.let { uri ->
-                                navigator.navigateToInstall(uri, MODULE_TYPE.APM)
+                            val data = it.data
+                            val uris = buildList {
+                                data?.clipData?.let { clip ->
+                                    for (index in 0 until clip.itemCount) clip.getItemAt(index).uri?.let(::add)
+                                }
+                                if (isEmpty()) data?.data?.let(::add)
+                            }
+                            if (uris.isNotEmpty()) {
+                                navigator.navigateToInstall(uris, MODULE_TYPE.APM)
                                 viewModel.markNeedRefresh()
                             }
                         }
@@ -307,8 +314,10 @@ fun APModuleScreenMiuix(
                         containerColor = colorScheme.primary,
                         modifier = Modifier.padding(bottom = bottomPadding + 16.dp),
                         onClick = {
-                            val intent =
-                                Intent(Intent.ACTION_GET_CONTENT).apply { type = "application/zip" }
+                            val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                                type = "application/zip"
+                                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                            }
                             selectZipLauncher.launch(intent)
                         }
                     ) {
