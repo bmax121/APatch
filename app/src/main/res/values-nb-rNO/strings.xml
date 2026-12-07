@@ -121,6 +121,7 @@
     <string name="about_powered_by">Drevet av %1$s</string>
     <string name="home_more_menu_feedback_or_suggestion">Tilbakemelding eller forslag</string>
     <string name="home_more_menu_about">Om</string>
+    <string name="home_more_options">Flere alternativer</string>
     <string name="home_dialog_uninstall_title">Avinstaller</string>
     <string name="kpm_control_outMsg">Melding</string>
     <string name="kpm_control_failed">Operasjonen mislyktes</string>
@@ -212,8 +213,6 @@
     <string name="setting_reset_su_new_path">Ny fullstendig sti</string>
     <string name="setting_reset_su_path">Tilbakestill su-sti</string>
     <string name="settings_night_mode_follow_sys_summary">Bytt automatisk til mørkt tema basert på systeminnstillingene</string>
-    <string name="settings_sucompat">Eldre su-kompatibilitet</string>
-    <string name="settings_sucompat_summary">Aktiver gammel su-kompatibilitet (når su ikke fungerer)</string>
     <string name="settings_selinux_hide">Skjul SELinux-modifikasjon (Test)</string>
     <string name="settings_selinux_hide_summary">Skjuler SELinux-endringer fra å bli oppdaget av brukerprosesser (denne funksjonen kan være ustabil). Sikker modus kan deaktivere denne funksjonen.</string>
     <string name="settings_selinux_hide_warning_title">Advarsel</string>

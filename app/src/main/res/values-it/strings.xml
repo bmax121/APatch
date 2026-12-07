@@ -160,6 +160,7 @@
     <string name="kpm_control_paramters">Parametri</string>
     <string name="settings_night_mode_follow_sys_summary">Passa automaticamente al Tema scuro usando le impostazioni di sistema</string>
     <string name="home_more_menu_about">Chi siamo</string>
+    <string name="home_more_options">Altre opzioni</string>
     <string name="home_dialog_uninstall_title">Disinstalla</string>
     <string name="kpm_control">Controllo</string>
     <string name="home_more_menu_feedback_or_suggestion">Riscontro o suggerimento</string>
@@ -218,8 +219,6 @@
     <string name="search">Cerca</string>
     <string name="search_apps">Cerca app</string>
     <string name="search_modules">Cerca moduli</string>
-    <string name="settings_sucompat">Compatibilità su legacy</string>
-    <string name="settings_sucompat_summary">Abilita la compatibilità su legacy (per quando su non funziona)</string>
     <string name="settings_selinux_hide">Nascondi modifica SELinux (Test)</string>
     <string name="settings_selinux_hide_summary">Nasconde le modifiche SELinux per impedirne il rilevamento da parte dei processi utente (questa funzione potrebbe essere instabile). La modalità provvisoria può disattivare questa funzione.</string>
     <string name="settings_selinux_hide_warning_title">Avviso</string>

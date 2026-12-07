@@ -111,6 +111,7 @@
     <string name="home_new_apatch_found">새 버전 사용 가능: %s, 업그레이드하려면 클릭하세요</string>
     <string name="kpatch_version_update">버전: %1$s -&gt; %2$s</string>
     <string name="home_more_menu_about">정보</string>
+    <string name="home_more_options">옵션 더보기</string>
     <string name="home_more_menu_feedback_or_suggestion">피드백 또는 제안</string>
     <string name="kpm_add_kpm">KPM 추가</string>
     <string name="home_install_unknown_summary">클릭하여 설치</string>
@@ -218,8 +219,6 @@
     <string name="search">검색</string>
     <string name="search_apps">앱 검색</string>
     <string name="search_modules">모듈 검색</string>
-    <string name="settings_sucompat">레거시 su 호환성</string>
-    <string name="settings_sucompat_summary">레거시 su 호환성 활성화 (su가 작동하지 않을 때)</string>
     <string name="settings_selinux_hide">SELinux 수정 숨기기(테스트)</string>
     <string name="settings_selinux_hide_summary">사용자 프로세스가 SELinux 변경 사항을 감지하지 못하도록 숨깁니다(이 기능은 불안정할 수 있음). 안전 모드에서 이 기능을 비활성화할 수 있습니다.</string>
     <string name="settings_selinux_hide_warning_title">경고</string>

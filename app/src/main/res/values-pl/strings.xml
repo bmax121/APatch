@@ -148,6 +148,7 @@
     <string name="red_theme">Czerwony</string>
     <string name="setting_reset_su_new_path">Nowa pełna ścieżka</string>
     <string name="home_more_menu_about">O aplikacji</string>
+    <string name="home_more_options">Więcej opcji</string>
     <string name="apm_webui_open">Otwórz</string>
     <string name="green_theme">Zielony</string>
     <string name="home_dialog_uninstall_ap_only">Usuń AndroidPatch</string>
@@ -216,8 +217,6 @@
     <string name="search">Szukaj</string>
     <string name="search_apps">Szukaj aplikacji</string>
     <string name="search_modules">Szukaj modułów</string>
-    <string name="settings_sucompat">Zgodność ze starym su</string>
-    <string name="settings_sucompat_summary">Enable path_probe hooks for legacy su compatibility</string>
     <string name="settings_selinux_hide">Ukryj modyfikację SELinux (Test)</string>
     <string name="settings_selinux_hide_summary">Ukrywa zmiany SELinux przed wykryciem przez procesy użytkownika (ta funkcja może być niestabilna). Tryb bezpieczny może wyłączyć tę funkcję.</string>
     <string name="settings_selinux_hide_warning_title">Ostrzeżenie</string>

@@ -85,6 +85,7 @@
     <string name="home_learn_apatch">Sužinokite apie APatch</string>
     <string name="home_manager_version">Valdiklio versija</string>
     <string name="home_more_menu_about">Apie</string>
+    <string name="home_more_options">Daugiau parinkčių</string>
     <string name="home_more_menu_feedback_or_suggestion">Atsiliepimas arba pasiūlymas</string>
     <string name="home_need_update">Galima nauja versija</string>
     <string name="home_new_apatch_found">Galima nauja %s versija, spustelėkite, kad atnaujintumėte.</string>
@@ -202,8 +203,6 @@
     <string name="settings_night_mode_follow_sys">Sekti sistemos tamsiąją temą</string>
     <string name="settings_night_mode_follow_sys_summary">Automatiškai perjungti tamsiąją temą pagal sistemos nustatymus</string>
     <string name="settings_night_theme_enabled">Įgalinti tamsiąją temą</string>
-    <string name="settings_sucompat">Senoji su suderinamumas</string>
-    <string name="settings_sucompat_summary">Įgalinti seną su suderinamumą (kai su neveikia)</string>
     <string name="settings_selinux_hide">Slėpti SELinux pakeitimus (Testas)</string>
     <string name="settings_selinux_hide_summary">Paslėpti SELinux pakeitimus, kad jų neaptiktų vartotojo procesai (ši funkcija gali būti nestabili). Saugusis režimas gali išjungti šią funkciją.</string>
     <string name="settings_selinux_hide_warning_title">Įspėjimas</string>

@@ -143,6 +143,7 @@
     <string name="enable_web_debugging">啟用 WebView 偵錯</string>
     <string name="home_more_menu_feedback_or_suggestion">回饋或建議</string>
     <string name="home_more_menu_about">關於</string>
+    <string name="home_more_options">更多選項</string>
     <string name="mode_select_page_install_inactive_slot_warning">重新啟動後，您的裝置將**強制**啟動到目前非活動插槽！
 \n僅在 OTA 完成之後使用此選項。
 \n繼續？</string>
@@ -156,6 +157,7 @@
     <string name="home_dialog_uninstall_title">解除安裝</string>
     <string name="home_dialog_uninstall_ap_only">僅刪除 AndroidPatch</string>
     <string name="home_dialog_uninstall_all">完全卸載</string>
+    <string name="home_dialog_uninstall_message">僅移除 AndroidPatch 會保留已修補的開機映像。完全卸載還可還原原廠開機映像；還原後重新啟動將失去 Root 權限。</string>
     <string name="home_system_version">系統版本</string>
     <string name="home_kpatch_version">KernelPatch 版本</string>
     <string name="patch_mode_install_to_next_slot">模式：安裝到另一個插槽（OTA之後）</string>
@@ -218,8 +220,6 @@
     <string name="search">搜尋</string>
     <string name="search_apps">搜尋應用程式</string>
     <string name="search_modules">搜尋模組</string>
-    <string name="settings_sucompat">舊版 su 相容性</string>
-    <string name="settings_sucompat_summary">啟用舊版su兼容(適用於su不生效)</string>
     <string name="settings_selinux_hide">隱藏SELinux修改（測試）</string>
     <string name="settings_selinux_hide_summary">隱藏 SELinux 的修改以防止被使用者程序偵測到（此功能可能不穩定）。安全模式可停用此功能。</string>
     <string name="settings_selinux_hide_warning_title">警告</string>
@@ -242,4 +242,41 @@
     <string name="kpm_embedded">已嵌入</string>
     <string name="kpm_embedded_unload_invalid">嵌入的 KPM 無法卸載；重新啟動後仍會保持啟用。</string>
     <string name="kpm_install_toast_succ">安裝成功，重新啟動後生效</string>
+    <string name="kpm_update">更新</string>
+    <string name="kpm_update_available">可更新至 %s</string>
+    <string name="kpm_update_confirm_title">更新 KPModule</string>
+    <string name="kpm_update_confirm">將 %1$s 更新至版本 %2$s？已安裝的 KPM 會被取代，重新啟動後生效。</string>
+    <string name="kpm_update_succ">已更新至 %s，重新啟動後生效</string>
+    <string name="online_downloading">正在下載 %1$s（%2$d%%）</string>
+    <string name="online_download_failed">下載失敗</string>
+    <string name="online_download_cancelled">下載已取消</string>
+    <string name="online_install_failed">安裝失敗：%d</string>
+    <string name="online_module">線上模組</string>
+    <string name="online_module_title">%1$s倉庫</string>
+    <string name="online_install">安裝</string>
+    <string name="online_install_confirm">安裝 %s？</string>
+    <string name="online_update">更新</string>
+    <string name="online_update_available">可更新至 %s</string>
+    <string name="online_update_confirm">將 %1$s 從 %2$s 更新至 %3$s？</string>
+    <string name="online_installed">已安裝</string>
+    <string name="online_installed_version">已安裝 %s</string>
+    <string name="online_stars">%s 星</string>
+    <string name="online_empty">暫無模組</string>
+    <string name="online_not_available">該模組暫無可安裝的版本</string>
+    <string name="online_retry">重試</string>
+    <string name="online_load_failed">載入模組列表失敗</string>
+    <string name="online_detail_failed">載入模組詳情失敗</string>
+    <string name="list_load_failed">載入失敗，請下拉重試。</string>
+    <string name="settings_jailbreak_reboot_warning">您正處於越獄模式。重啟將遺失 root 權限，裝置啟動後需重新越獄。確定要重啟嗎？</string>
+    <string name="mode_select_page_ota_url">從線上 OTA URL 提取修補</string>
+    <string name="mode_install_method_ota_url_summary">輸入線上 OTA 連結直接提取 Boot 映像並修補</string>
+    <string name="action_enter_ota_url">輸入 OTA 連結</string>
+    <string name="patch_ota_dialog_title">線上 OTA 提取並修補</string>
+    <string name="patch_ota_url_label">OTA 連結</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">請輸入有效的 http:// 或 https:// 連結</string>
+    <string name="patch_ota_extracting">正在從線上 OTA 提取 Boot 映像...</string>
+    <string name="patch_ota_extract_action">開始修補</string>
+    <string name="patch_ota_done">修補完成</string>
+    <string name="patch_error_title">!!錯誤!!</string>
 </resources>

@@ -162,6 +162,7 @@
 \nUse esta opção somente após a conclusão do OTA.
 \nContinuar?</string>
     <string name="home_more_menu_about">Acerca</string>
+    <string name="home_more_options">Mais opções</string>
     <string name="kpm_control_dialog_title">Controlar KPModule</string>
     <string name="settings_night_theme_enabled">Ativar tema escuro</string>
     <string name="save_log">Salvar logs</string>
@@ -218,8 +219,6 @@
     <string name="search">Pesquisar</string>
     <string name="search_apps">Pesquisar aplicações</string>
     <string name="search_modules">Pesquisar módulos</string>
-    <string name="settings_sucompat">Compatibilidade su legada</string>
-    <string name="settings_sucompat_summary">Ativar compatibilidade su (para quando su não funciona)</string>
     <string name="settings_selinux_hide">Ocultar modificação do SELinux (Teste)</string>
     <string name="settings_selinux_hide_summary">Oculta as alterações do SELinux para não serem detetadas por processos de utilizador (esta função pode ser instável). O modo de segurança pode desativar esta função.</string>
     <string name="settings_selinux_hide_warning_title">Aviso</string>

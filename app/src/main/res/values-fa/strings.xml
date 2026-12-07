@@ -171,6 +171,7 @@
     <string name="mode_select_page_select_file">یک نمونه بوت را برای وصله کردن انتخاب کنید</string>
     <string name="home_new_apatch_found">نسخه جدید %s در دسترس است، برای بروزرسانی کلیک کنید.</string>
     <string name="home_more_menu_about">درباره</string>
+    <string name="home_more_options">گزینه‌های بیشتر</string>
     <string name="kpm_control_paramters">پارامتر ها</string>
     <string name="kpm_control_ok">عملیات موفق بود!</string>
     <string name="kpm_control_failed">عملیات ناموفق بود!</string>
@@ -216,8 +217,6 @@
     <string name="search">جستجو</string>
     <string name="search_apps">جستجوی برنامه‌ها</string>
     <string name="search_modules">جستجوی ماژول‌ها</string>
-    <string name="settings_sucompat">سازگاری su قدیمی</string>
-    <string name="settings_sucompat_summary">فعال‌سازی سازگاری قدیمی su (برای زمانی که su کار نمی‌کند)</string>
     <string name="settings_selinux_hide">پنهان‌سازی تغییر SELinux (آزمایشی)</string>
     <string name="settings_selinux_hide_summary">پنهان‌کردن تغییرات SELinux از شناسایی توسط فرآیندهای کاربر (این قابلیت ممکن است ناپایدار باشد). حالت امن می‌تواند این قابلیت را غیرفعال کند.</string>
     <string name="settings_selinux_hide_warning_title">هشدار</string>

@@ -158,6 +158,7 @@
     <string name="setting_reset_su_path">Su yolunu sıfırla</string>
     <string name="home_more_menu_feedback_or_suggestion">Geri bildirmə və ya təklif</string>
     <string name="home_more_menu_about">Haqqında</string>
+    <string name="home_more_options">Daha çox seçim</string>
     <string name="home_dialog_uninstall_title">Sil</string>
     <string name="home_dialog_uninstall_ap_only">AndroidYamasını silin</string>
     <string name="home_dialog_uninstall_all">Hamısını Silin</string>
@@ -220,8 +221,6 @@
     <string name="search">Axtar</string>
     <string name="search_apps">Proqramları axtar</string>
     <string name="search_modules">Modulları axtar</string>
-    <string name="settings_sucompat">Köhnə su uyğunluğu</string>
-    <string name="settings_sucompat_summary">Köhnə su uyğunluğunu aktivləşdirin (su işləmədikdə)</string>
     <string name="settings_selinux_hide">SELinux dəyişikliyini gizlət (Test)</string>
     <string name="settings_selinux_hide_summary">SELinux dəyişikliklərini istifadəçi proseslərinin aşkarlamasından gizlədir (bu xüsusiyyət qeyri-sabit ola bilər). Təhlükəsiz rejim bu xüsusiyyəti söndürə bilər.</string>
     <string name="settings_selinux_hide_warning_title">Xəbərdarlıq</string>

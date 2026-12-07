@@ -181,6 +181,7 @@
     <string name="home_more_menu_feedback_or_suggestion">Ανατροφοδότηση ή πρόταση</string>
     <string name="about_telegram_channel">Κανάλι Telegram</string>
     <string name="home_more_menu_about">Σχετικά με</string>
+    <string name="home_more_options">Περισσότερες επιλογές</string>
     <string name="home_dialog_uninstall_title">Απεγκατάσταση</string>
     <string name="settings_night_mode_follow_sys_summary">Αυτόματη εναλλαγή σε σκούρο θέμα με βάση τις ρυθμίσεις συστήματος</string>
     <string name="settings_night_theme_enabled">Ενεργοποίηση σκούρου θέματος</string>
@@ -216,8 +217,6 @@
     <string name="search">Αναζήτηση</string>
     <string name="search_apps">Αναζήτηση εφαρμογών</string>
     <string name="search_modules">Αναζήτηση ενοτήτων</string>
-    <string name="settings_sucompat">Συμβατότητα παλαιού su</string>
-    <string name="settings_sucompat_summary">Ενεργοποίηση συμβατότητας su (για όταν το su δεν λειτουργεί)</string>
     <string name="settings_selinux_hide">Απόκρυψη τροποποίησης SELinux (Δοκιμή)</string>
     <string name="settings_selinux_hide_summary">Απόκρυψη των αλλαγών SELinux από την ανίχνευση από διεργασίες χρήστη (αυτή η δυνατότητα μπορεί να είναι ασταθής). Η ασφαλής λειτουργία μπορεί να απενεργοποιήσει αυτή τη δυνατότητα.</string>
     <string name="settings_selinux_hide_warning_title">Προειδοποίηση</string>

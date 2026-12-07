@@ -156,6 +156,7 @@
     <string name="indigo_theme">Indigo</string>
     <string name="patch_select_bootimg_btn">Odaberite pokretanje</string>
     <string name="home_more_menu_about">Informacije</string>
+    <string name="home_more_options">Više opcija</string>
     <string name="home_install_unknown_summary">Pritisnite za instalaciju</string>
     <string name="home_kpatch_info_title">Informacije</string>
     <string name="patch_start_unpatch_btn">Makni patch</string>
@@ -218,8 +219,6 @@
     <string name="search">Pretraži</string>
     <string name="search_apps">Pretraži aplikacije</string>
     <string name="search_modules">Pretraži module</string>
-    <string name="settings_sucompat">Starija su kompatibilnost</string>
-    <string name="settings_sucompat_summary">Omogući stariju su kompatibilnost (kada su ne radi)</string>
     <string name="settings_selinux_hide">Sakrij SELinux modifikaciju (Test)</string>
     <string name="settings_selinux_hide_summary">Sakrij SELinux promjene od otkrivanja od strane korisničkih procesa (ova značajka može biti nestabilna). Sigurni način rada može onemogućiti ovu značajku.</string>
     <string name="settings_selinux_hide_warning_title">Upozorenje</string>

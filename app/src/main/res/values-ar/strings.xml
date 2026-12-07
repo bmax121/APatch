@@ -147,6 +147,7 @@
     <string name="mode_select_page_select_file">اختر صورة تهميد لـAPatch</string>
     <string name="home_more_menu_feedback_or_suggestion">التعليقات أو الاقتراحات</string>
     <string name="home_more_menu_about">حول</string>
+    <string name="home_more_options">المزيد من الخيارات</string>
     <string name="home_dialog_uninstall_title">إلغاء تثبيت</string>
     <string name="home_dialog_uninstall_ap_only">إزالة AndroidPatch</string>
     <string name="home_dialog_uninstall_all">إلغاء تثبيت الكل</string>
@@ -218,8 +219,6 @@
     <string name="search">بحث</string>
     <string name="search_apps">بحث التطبيقات</string>
     <string name="search_modules">بحث الوحدات</string>
-    <string name="settings_sucompat">توافق su القديم</string>
-    <string name="settings_sucompat_summary">تفعيل توافق su القديم (لحالات عدم عمل su)</string>
     <string name="settings_selinux_hide">إخفاء تعديل SELinux (اختباري)</string>
     <string name="settings_selinux_hide_summary">إخفاء تعديلات SELinux لمنع اكتشافها من قبل عمليات المستخدم (قد تكون هذه الميزة غير مستقرة). يمكن للوضع الآمن تعطيل هذه الميزة.</string>
     <string name="settings_selinux_hide_warning_title">تحذير</string>

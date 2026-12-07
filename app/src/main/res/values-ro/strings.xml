@@ -190,6 +190,7 @@
     <string name="home_more_menu_feedback_or_suggestion">Feedback sau sugestie</string>
     <string name="about_telegram_channel">Canalul Telegram</string>
     <string name="home_more_menu_about">Despre</string>
+    <string name="home_more_options">Mai multe opțiuni</string>
     <string name="home_dialog_uninstall_title">Dezinstaleaza</string>
     <string name="home_dialog_uninstall_ap_only">Elimina AndroidPatch</string>
     <string name="home_dialog_uninstall_all">Dezinstalează tot</string>
@@ -220,8 +221,6 @@
     <string name="search">Caută</string>
     <string name="search_apps">Caută aplicații</string>
     <string name="search_modules">Caută module</string>
-    <string name="settings_sucompat">Compatibilitate cu su veche</string>
-    <string name="settings_sucompat_summary">Activați compatibilitatea su veche (pentru când su nu funcționează)</string>
     <string name="settings_selinux_hide">Ascunde modificarea SELinux (Test)</string>
     <string name="settings_selinux_hide_summary">Ascunde modificările SELinux de a fi detectate de procesele utilizatorului (această funcție poate fi instabilă). Modul de siguranță poate dezactiva această funcție.</string>
     <string name="settings_selinux_hide_warning_title">Avertisment</string>

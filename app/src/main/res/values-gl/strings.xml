@@ -92,6 +92,7 @@
     <string name="home_learn_apatch">Coñece APatch</string>
     <string name="home_manager_version">Versión do xestor</string>
     <string name="home_more_menu_about">Acerca de</string>
+    <string name="home_more_options">Máis opcións</string>
     <string name="home_more_menu_feedback_or_suggestion">Comentarios ou suxestións</string>
     <string name="home_need_update">Hai unha nova versión dispoñible</string>
     <string name="home_new_apatch_found">Hai unha nova versión %s dispoñible, preme para actualizar.</string>
@@ -202,8 +203,6 @@
     <string name="settings_night_mode_follow_sys">Seguir o tema escuro do sistema</string>
     <string name="settings_night_mode_follow_sys_summary">Cambiar automaticamente ao tema escuro segundo a configuración do sistema</string>
     <string name="settings_night_theme_enabled">Activar o tema escuro</string>
-    <string name="settings_sucompat">Compatibilidade co su legado</string>
-    <string name="settings_sucompat_summary">Activar a compatibilidade su (para cando su non funciona)</string>
     <string name="settings_selinux_hide">Agochar a modificación de SELinux (Proba)</string>
     <string name="settings_selinux_hide_summary">Agocha os cambios de SELinux para que non sexan detectados por procesos de usuario (esta función pode ser inestable). O modo seguro pode desactivar esta función.</string>
     <string name="settings_selinux_hide_warning_title">Aviso</string>

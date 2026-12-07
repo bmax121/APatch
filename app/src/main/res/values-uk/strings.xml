@@ -150,6 +150,7 @@
     <string name="kpm_install">Встановити</string>
     <string name="mode_select_page_title">Встановити</string>
     <string name="home_more_menu_about">Про</string>
+    <string name="home_more_options">Інші параметри</string>
     <string name="mode_select_page_install_inactive_slot">Встановити в неактивний слот (після OTA)</string>
     <string name="home_dialog_uninstall_title">Видалити</string>
     <string name="home_dialog_uninstall_ap_only">Видалити AndroidPatch</string>
@@ -218,8 +219,6 @@
     <string name="search">Пошук</string>
     <string name="search_apps">Пошук застосунків</string>
     <string name="search_modules">Пошук модулів</string>
-    <string name="settings_sucompat">Сумісність зі старим su</string>
-    <string name="settings_sucompat_summary">Увімкнути сумісність зі старим su (якщо su не працює)</string>
     <string name="settings_selinux_hide">Приховати зміну SELinux (Тест)</string>
     <string name="settings_selinux_hide_summary">Приховує зміни SELinux від виявлення процесами користувача (ця функція може бути нестабільною). Безпечний режим може вимкнути цю функцію.</string>
     <string name="settings_selinux_hide_warning_title">Попередження</string>

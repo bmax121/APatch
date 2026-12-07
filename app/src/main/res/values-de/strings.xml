@@ -154,6 +154,7 @@
     <string name="mode_select_page_select_file">Wählen Sie ein Boot-Image zum Patchen aus</string>
     <string name="home_more_menu_feedback_or_suggestion">Rückmeldung oder Anregung</string>
     <string name="home_more_menu_about">Über</string>
+    <string name="home_more_options">Weitere Optionen</string>
     <string name="home_dialog_uninstall_title">Deinstallieren</string>
     <string name="home_dialog_uninstall_ap_only">AndroidPatch entfernen</string>
     <string name="kpm_control_dialog_title">KPModule steuern</string>
@@ -218,8 +219,6 @@
     <string name="search">Suchen</string>
     <string name="search_apps">Apps suchen</string>
     <string name="search_modules">Module suchen</string>
-    <string name="settings_sucompat">Alte su-Kompatibilität</string>
-    <string name="settings_sucompat_summary">Alt-su-Kompatibilität aktivieren (falls su nicht funktioniert)</string>
     <string name="settings_selinux_hide">SELinux-Änderung verbergen (Test)</string>
     <string name="settings_selinux_hide_summary">Verbirgt SELinux-Änderungen vor der Erkennung durch Benutzerprozesse (diese Funktion kann instabil sein). Der abgesicherte Modus kann diese Funktion deaktivieren.</string>
     <string name="settings_selinux_hide_warning_title">Warnung</string>

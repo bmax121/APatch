@@ -140,6 +140,7 @@
     <string name="settings_check_update_summary">Otomatis memeriksa pembaruan saat membuka manajer</string>
     <string name="apm_webui_open">Buka</string>
     <string name="home_more_menu_about">Tentang</string>
+    <string name="home_more_options">Opsi lainnya</string>
     <string name="mode_select_page_patch_and_install">Patch dan pasang</string>
     <string name="mode_select_page_select_file">Pilih Boot Image</string>
     <string name="home_more_menu_feedback_or_suggestion">Saran dan Masukan</string>
@@ -216,8 +217,6 @@
     <string name="search">Cari</string>
     <string name="search_apps">Cari Aplikasi</string>
     <string name="search_modules">Cari modul</string>
-    <string name="settings_sucompat">Kompatibilitas su lama</string>
-    <string name="settings_sucompat_summary">Aktifkan kompatibilitas su lama (untuk saat su tidak berfungsi)</string>
     <string name="settings_selinux_hide">Sembunyikan modifikasi SELinux (Uji Coba)</string>
     <string name="settings_selinux_hide_summary">Menyembunyikan perubahan SELinux agar tidak terdeteksi oleh proses pengguna (fitur ini mungkin tidak stabil). Mode aman dapat menonaktifkan fitur ini.</string>
     <string name="settings_selinux_hide_warning_title">Peringatan</string>

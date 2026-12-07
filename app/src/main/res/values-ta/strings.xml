@@ -155,6 +155,7 @@
     <string name="mode_select_page_install_inactive_slot_warning">மறுதொடக்கத்திற்குப் பிறகு தற்போதைய செயலற்ற ச்லாட்டுக்கு துவக்க உங்கள் சாதனம் ** கட்டாயப்படுத்தப்படும் **! \nOTA முடிந்ததும் மட்டுமே இந்த விருப்பத்தைப் பயன்படுத்தவும். \nதொடரவா?</string>
     <string name="home_more_menu_feedback_or_suggestion">கருத்து அல்லது பரிந்துரை</string>
     <string name="home_more_menu_about">பற்றி</string>
+    <string name="home_more_options">மேலும் விருப்பங்கள்</string>
     <string name="home_dialog_uninstall_title">நிறுவல் நீக்க</string>
     <string name="home_dialog_uninstall_ap_only">AndroidPatch ஐ அகற்றவும்</string>
     <string name="home_dialog_uninstall_all">அனைத்தையும் நிறுவல் நீக்கவும்</string>
@@ -216,8 +217,6 @@
     <string name="search">தேடு</string>
     <string name="search_apps">பயன்பாடுகளைத் தேடு</string>
     <string name="search_modules">தொகுதிகளைத் தேடு</string>
-    <string name="settings_sucompat">பழைய su இணக்கத்தன்மை</string>
-    <string name="settings_sucompat_summary">பழைய su இணக்கத்தை இயக்கு (su வேலை செய்யாதபோது)</string>
     <string name="settings_selinux_hide">SELinux மாற்றத்தை மறை (சோதனை)</string>
     <string name="settings_selinux_hide_summary">SELinux மாற்றங்களை பயனர் செயல்முறைகள் கண்டறியாத வண்ணம் மறை (இந்த அம்சம் நிலையற்றதாக இருக்கலாம்). பாதுகாப்பு முறை இந்த அம்சத்தை முடக்கலாம்.</string>
     <string name="settings_selinux_hide_warning_title">எச்சரிக்கை</string>

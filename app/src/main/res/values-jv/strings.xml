@@ -93,6 +93,7 @@
     <string name="home_kpatch_version">Versi KernelPatch</string>
     <string name="home_manager_version">Versi manager</string>
     <string name="home_more_menu_about">Tentang</string>
+    <string name="home_more_options">Pilihan liyane</string>
     <string name="home_more_menu_feedback_or_suggestion">Tanggapan utawa saran</string>
     <string name="home_need_update">Versi anyar kasedhiya</string>
     <string name="home_new_apatch_found">Versi anyar %s kasedhiya, klik kanggo upgrade.</string>
@@ -202,8 +203,6 @@
     <string name="settings_night_mode_follow_sys">Tindakake tema peteng sistem</string>
     <string name="settings_night_mode_follow_sys_summary">Kanthi otomatis ngalih menyang tema peteng adhedhasar setelan sistem</string>
     <string name="settings_night_theme_enabled">Aktifake tema peteng</string>
-    <string name="settings_sucompat">Kompatibilitas su lawas</string>
-    <string name="settings_sucompat_summary">Aktifake kompatibilitas su lawas (yen su ora bisa digunakake)</string>
     <string name="settings_selinux_hide">Slingi owah-owahan SELinux (Test)</string>
     <string name="settings_selinux_hide_summary">Slingi owah-owahan SELinux supaya ora bisa dideteksi proses pangguna (fitur iki bisa uga ora stabil). Mode aman bisa mateni fitur iki.</string>
     <string name="settings_selinux_hide_warning_title">Pènget</string>

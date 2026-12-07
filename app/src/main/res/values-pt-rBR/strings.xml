@@ -147,6 +147,7 @@
     <string name="mode_select_page_patch_and_install">Patch e instalação</string>
     <string name="home_more_menu_feedback_or_suggestion">Feedback ou sugestão</string>
     <string name="home_more_menu_about">Sobre</string>
+    <string name="home_more_options">Mais opções</string>
     <string name="apm_webui_open">Abrir</string>
     <string name="enable_web_debugging">Ativar depuração do WebView</string>
     <string name="enable_web_debugging_summary">Pode ser usado para depurar o WebUI. Por favor, ative somente quando necessário.</string>
@@ -218,8 +219,6 @@
     <string name="search">Pesquisar</string>
     <string name="search_apps">Pesquisar apps</string>
     <string name="search_modules">Pesquisar módulos</string>
-    <string name="settings_sucompat">Compatibilidade su legada</string>
-    <string name="settings_sucompat_summary">Ativar compatibilidade su (para quando su não funciona)</string>
     <string name="settings_selinux_hide">Ocultar modificação do SELinux (Teste)</string>
     <string name="settings_selinux_hide_summary">Oculta as alterações do SELinux para não serem detectadas por processos do usuário (este recurso pode ser instável). O modo de segurança pode desativar este recurso.</string>
     <string name="settings_selinux_hide_warning_title">Aviso</string>

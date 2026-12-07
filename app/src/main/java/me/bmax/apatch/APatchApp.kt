@@ -14,6 +14,8 @@ import com.topjohnwu.superuser.CallbackList
 import me.bmax.apatch.ui.CrashHandleActivity
 import me.bmax.apatch.util.APatchCli
 import me.bmax.apatch.util.APatchKeyHelper
+import me.bmax.apatch.util.RootIo
+import me.bmax.apatch.util.SuUnavailableException
 import me.bmax.apatch.util.Version
 import me.bmax.apatch.util.getRootShell
 import me.bmax.apatch.util.rootShellForResult
@@ -51,7 +53,7 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler {
         const val KPATCH_PATH = "/data/adb/kpatch"
         const val SUPERCMD = "/system/bin/truncate"
         const val APATCH_FOLDER = "/data/adb/ap/"
-        private const val APATCH_BIN_FOLDER = APATCH_FOLDER + "bin/"
+        internal const val APATCH_BIN_FOLDER = APATCH_FOLDER + "bin/"
         private const val APATCH_LOG_FOLDER = APATCH_FOLDER + "log/"
         private const val APD_LINK_PATH = APATCH_BIN_FOLDER + "apd"
         const val PACKAGE_CONFIG_FILE = APATCH_FOLDER + "package_config"
@@ -59,7 +61,6 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler {
         const val SAFEMODE_FILE = "/dev/.safemode"
         private const val NEED_REBOOT_FILE = "/dev/.need_reboot"
         const val GLOBAL_NAMESPACE_FILE = "/data/adb/.global_namespace_enable"
-        const val SUCOMPAT_FILE = "/data/adb/ap/sucompat"
         const val SELINUX_HIDE_FILE = APATCH_FOLDER + "selinux_hide"
         const val JAILBREAK_FILE = APATCH_FOLDER + "jailbreak"
         const val JAILBREAK_KO_PATH = APATCH_FOLDER + "kernelpatch.ko"
@@ -190,8 +191,13 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler {
                 if (!ready) return
 
                 thread {
-                    val rc = Natives.su(0, null)
-                    if (!rc) {
+                    // Never elevate this thread with Natives.su(): Version checks invoke
+                    // createRootShell()/getRootShell() and create app files, which would make
+                    // libsu's pooled Shell.EXECUTOR threads (and cache/main.jar) permanently
+                    // uid=0 and later break RootService with EACCES on non-root pool threads.
+                    val needReboot = try {
+                        RootIo.withRootBlocking { File(NEED_REBOOT_FILE).exists() }
+                    } catch (_: SuUnavailableException) {
                         Log.e(TAG, "Native.su failed")
                         return@thread
                     }
@@ -212,7 +218,7 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler {
                     }
                     Log.d(TAG, "kp state: " + _kpStateLiveData.value)
 
-                    if (File(NEED_REBOOT_FILE).exists()) {
+                    if (needReboot) {
                         _kpStateLiveData.postValue(State.KERNELPATCH_NEED_REBOOT)
                     }
                     Log.d(TAG, "kp state: " + _kpStateLiveData.value)
@@ -229,13 +235,15 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler {
                     if (Version.installedApdVInt > 0 && mgv.toInt() != Version.installedApdVInt) {
                         _apStateLiveData.postValue(State.ANDROIDPATCH_NEED_UPDATE)
                         // su path
-                        val suPathFile = File(SU_PATH_FILE)
-                        if (suPathFile.exists()) {
-                            val suPath = suPathFile.readLines()[0].trim()
-                            if (Natives.suPath() != suPath) {
-                                Log.d(TAG, "su path: $suPath")
-                                Natives.resetSuPath(suPath)
+                        val suPath = runCatching {
+                            RootIo.withRootBlocking {
+                                File(SU_PATH_FILE).takeIf { it.exists() }
+                                    ?.readLines()?.firstOrNull()?.trim()
                             }
+                        }.getOrNull()
+                        if (!suPath.isNullOrEmpty() && Natives.suPath() != suPath) {
+                            Log.d(TAG, "su path: $suPath")
+                            Natives.resetSuPath(suPath)
                         }
                     }
                     Log.d(TAG, "ap state: " + _apStateLiveData.value)

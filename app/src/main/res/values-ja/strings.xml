@@ -174,6 +174,7 @@
     <string name="purple_theme">パープル</string>
     <string name="save_log">ログを保存</string>
     <string name="home_more_menu_about">APatch について</string>
+    <string name="home_more_options">その他のオプション</string>
     <string name="settings_use_system_color_theme">ダイナミックテーマ</string>
     <string name="settings_night_mode_follow_sys">システムテーマに従う</string>
     <string name="settings_custom_color_theme">カラーテーマ</string>
@@ -218,8 +219,6 @@
     <string name="search">検索</string>
     <string name="search_apps">アプリを検索</string>
     <string name="search_modules">モジュールを検索</string>
-    <string name="settings_sucompat">レガシー su 互換性</string>
-    <string name="settings_sucompat_summary">レガシーsu互換性を有効にする（suが機能しない場合）</string>
     <string name="settings_selinux_hide">SELinux変更を隠す（テスト）</string>
     <string name="settings_selinux_hide_summary">SELinuxの変更がユーザープロセスから検出されるのを防ぎます（この機能は不安定な場合があります）。セーフモードではこの機能を無効にできます。</string>
     <string name="settings_selinux_hide_warning_title">警告</string>

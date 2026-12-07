@@ -1,178 +1,113 @@
 package me.bmax.apatch.ui.theme
 
+import android.content.SharedPreferences
 import android.os.Build
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.MutableLiveData
-import me.bmax.apatch.APApplication
-import me.bmax.apatch.ui.webui.MonetColorsProvider
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import me.bmax.apatch.ui.LocalUiMode
+import me.bmax.apatch.ui.UiMode
+import me.bmax.apatch.ui.webui.MonetColorsProvider.UpdateCss
+import me.bmax.apatch.ui.theme.apatch.APatchTheme
+import top.yukonga.miuix.kmp.theme.ColorSchemeMode
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.theme.ThemeController
+
+private val LocalColorMode = staticCompositionLocalOf { 0 }
 
 @Composable
-private fun SystemBarStyle(
-    darkMode: Boolean,
-    statusBarScrim: Color = Color.Transparent,
-    navigationBarScrim: Color = Color.Transparent
-) {
-    val context = LocalContext.current
-    val activity = context as ComponentActivity
-
-    SideEffect {
-        activity.enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.auto(
-                statusBarScrim.toArgb(),
-                statusBarScrim.toArgb(),
-            ) { darkMode }, navigationBarStyle = when {
-                darkMode -> SystemBarStyle.dark(
-                    navigationBarScrim.toArgb()
-                )
-
-                else -> SystemBarStyle.light(
-                    navigationBarScrim.toArgb(),
-                    navigationBarScrim.toArgb(),
-                )
-            }
-        )
-    }
-}
-
-val refreshTheme = MutableLiveData(false)
-
-@Composable
-fun APatchTheme(
+fun MiuixAppTheme(
+    colorMode: Int = 0,
+    keyColor: Color? = null,
     content: @Composable () -> Unit
 ) {
-    val context = LocalContext.current
-    val prefs = APApplication.sharedPreferences
-
-    var darkThemeFollowSys by remember {
-        mutableStateOf(
-            prefs.getBoolean(
-                "night_mode_follow_sys",
-                true
-            )
-        )
+    val isDark = isSystemInDarkTheme()
+    val controller = when (colorMode) {
+        1 -> ThemeController(ColorSchemeMode.Light)
+        2 -> ThemeController(ColorSchemeMode.Dark)
+        3 -> ThemeController(ColorSchemeMode.MonetSystem, keyColor = keyColor, isDark = isDark)
+        4 -> ThemeController(ColorSchemeMode.MonetLight, keyColor = keyColor)
+        5 -> ThemeController(ColorSchemeMode.MonetDark, keyColor = keyColor)
+        else -> ThemeController(ColorSchemeMode.System)
     }
-    var nightModeEnabled by remember {
-        mutableStateOf(
-            prefs.getBoolean(
-                "night_mode_enabled",
-                false
-            )
-        )
-    }
-    // Dynamic color is available on Android 12+, and custom 1t!
-    var dynamicColor by remember {
-        mutableStateOf(
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) prefs.getBoolean(
-                "use_system_color_theme",
-                true
-            ) else false
-        )
-    }
-    var customColorScheme by remember { mutableStateOf(prefs.getString("custom_color", "blue")) }
-
-    val refreshThemeObserver by refreshTheme.observeAsState(false)
-    if (refreshThemeObserver == true) {
-        darkThemeFollowSys = prefs.getBoolean("night_mode_follow_sys", true)
-        nightModeEnabled = prefs.getBoolean("night_mode_enabled", false)
-        dynamicColor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) prefs.getBoolean(
-            "use_system_color_theme",
-            true
-        ) else false
-        customColorScheme = prefs.getString("custom_color", "blue")
-        refreshTheme.postValue(false)
-    }
-
-    val darkTheme = if (darkThemeFollowSys) {
-        isSystemInDarkTheme()
-    } else {
-        nightModeEnabled
-    }
-
-    val colorScheme = if (!dynamicColor) {
-        if (darkTheme) {
-            when (customColorScheme) {
-                "amber" -> DarkAmberTheme
-                "blue_grey" -> DarkBlueGreyTheme
-                "blue" -> DarkBlueTheme
-                "brown" -> DarkBrownTheme
-                "cyan" -> DarkCyanTheme
-                "deep_orange" -> DarkDeepOrangeTheme
-                "deep_purple" -> DarkDeepPurpleTheme
-                "green" -> DarkGreenTheme
-                "indigo" -> DarkIndigoTheme
-                "light_blue" -> DarkLightBlueTheme
-                "light_green" -> DarkLightGreenTheme
-                "lime" -> DarkLimeTheme
-                "orange" -> DarkOrangeTheme
-                "pink" -> DarkPinkTheme
-                "purple" -> DarkPurpleTheme
-                "red" -> DarkRedTheme
-                "sakura" -> DarkSakuraTheme
-                "teal" -> DarkTealTheme
-                "yellow" -> DarkYellowTheme
-                else -> DarkBlueTheme
-            }
-        } else {
-            when (customColorScheme) {
-                "amber" -> LightAmberTheme
-                "blue_grey" -> LightBlueGreyTheme
-                "blue" -> LightBlueTheme
-                "brown" -> LightBrownTheme
-                "cyan" -> LightCyanTheme
-                "deep_orange" -> LightDeepOrangeTheme
-                "deep_purple" -> LightDeepPurpleTheme
-                "green" -> LightGreenTheme
-                "indigo" -> LightIndigoTheme
-                "light_blue" -> LightLightBlueTheme
-                "light_green" -> LightLightGreenTheme
-                "lime" -> LightLimeTheme
-                "orange" -> LightOrangeTheme
-                "pink" -> LightPinkTheme
-                "purple" -> LightPurpleTheme
-                "red" -> LightRedTheme
-                "sakura" -> LightSakuraTheme
-                "teal" -> LightTealTheme
-                "yellow" -> LightYellowTheme
-                else -> LightBlueTheme
-            }
-        }
-    } else {
-        when {
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-                if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            }
-
-            darkTheme -> DarkBlueTheme
-            else -> LightBlueTheme
-        }
-    }
-
-    SystemBarStyle(
-        darkMode = darkTheme
-    )
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
+    return MiuixTheme(
+        controller = controller,
         content = {
-            MonetColorsProvider.UpdateCss()
+            UpdateCss()
             content()
         }
     )
+}
+
+data class AppThemeSettings(
+    val uiMode: UiMode,
+    val colorMode: Int,
+    val keyColor: Color?,
+)
+
+fun readAppThemeSettings(prefs: SharedPreferences): AppThemeSettings = AppThemeSettings(
+    uiMode = UiMode.fromValue(prefs.getString("ui_mode", null)),
+    colorMode = prefs.readColorMode(),
+    keyColor = prefs.getInt("key_color", 0).takeIf { it != 0 }?.let { Color(it) },
+)
+
+internal fun SharedPreferences.readColorMode(): Int = getInt(
+    "color_mode",
+    when {
+        getBoolean("night_mode_follow_sys", true) -> 0
+        getBoolean("night_mode_enabled", false) -> 2
+        else -> 1
+    },
+)
+
+@Composable
+fun APatchAppTheme(
+    settings: AppThemeSettings,
+    content: @Composable () -> Unit
+) {
+    // Move the content across theme branches on ui_mode switch instead of
+    // rebuilding it, so NavHost/pager state survives the swap.
+    val preservedContent = remember {
+        movableContentOf<@Composable () -> Unit> { targetContent ->
+            targetContent()
+        }
+    }
+
+    CompositionLocalProvider(
+        LocalUiMode provides settings.uiMode,
+        LocalColorMode provides settings.colorMode,
+    ) {
+        when (settings.uiMode) {
+            UiMode.Miuix -> MiuixAppTheme(
+                colorMode = settings.colorMode,
+                keyColor = settings.keyColor
+            ) {
+                preservedContent(content)
+            }
+
+            UiMode.APatch -> APatchTheme(
+                darkThemeOverride = isInDarkTheme(),
+            ) { preservedContent(content) }
+        }
+    }
+}
+
+@Composable
+@ReadOnlyComposable
+fun isInDarkTheme(): Boolean {
+    return when (LocalColorMode.current) {
+        1, 4 -> false  // Force light mode
+        2, 5 -> true   // Force dark mode
+        else -> isSystemInDarkTheme()  // Follow system (0 or default)
+    }
 }

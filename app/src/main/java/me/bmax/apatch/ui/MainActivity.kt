@@ -1,309 +1,162 @@
 package me.bmax.apatch.ui
 
-import android.annotation.SuppressLint
-import android.content.res.Configuration
+import android.content.Intent
+import android.content.SharedPreferences
 import android.os.Build
 import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavHostController
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.compose.rememberNavController
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
-import com.ramcosta.composedestinations.DestinationsNavHost
-import com.ramcosta.composedestinations.animations.NavHostAnimatedDestinationStyle
-import com.ramcosta.composedestinations.generated.NavGraphs
-import com.ramcosta.composedestinations.rememberNavHostEngine
-import com.ramcosta.composedestinations.utils.isRouteOnBackStackAsState
-import com.ramcosta.composedestinations.utils.rememberDestinationsNavigator
-import me.bmax.apatch.APApplication
-import me.bmax.apatch.ui.screen.BottomBarDestination
-import me.bmax.apatch.ui.theme.APatchTheme
-import me.bmax.apatch.ui.viewmodel.SuperUserViewModel
-import me.bmax.apatch.util.ui.LocalSnackbarHost
+import kotlinx.coroutines.channels.Channel
+import me.bmax.apatch.ui.navigation.LocalNavigator
+import me.bmax.apatch.ui.navigation.NavGraph
+import me.bmax.apatch.ui.navigation.Navigator
+import me.bmax.apatch.ui.page.theme.pageScale
+import me.bmax.apatch.ui.theme.APatchAppTheme
+import me.bmax.apatch.ui.theme.AppThemeSettings
+import me.bmax.apatch.ui.theme.blurEnabled
+import me.bmax.apatch.ui.theme.readColorMode
+import me.bmax.apatch.util.ui.applyAppLocale
 
-class MainActivity : AppCompatActivity() {
+
+open class MainActivity : ComponentActivity() {
+
+    protected open val acceptsModuleActionShortcuts = false
 
     private var isLoading = true
+    private val incomingIntents = Channel<Intent>(Channel.BUFFERED)
 
-    @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(applyAppLocale(newBase))
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        incomingIntents.trySend(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-
         installSplashScreen().setKeepOnScreenCondition { isLoading }
-
-        enableEdgeToEdge()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.isNavigationBarContrastEnforced = false
-        }
-
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) incomingIntents.trySend(intent)
+        // Let the app route external requests through its ZIP preview first.
+        setIntent(Intent())
+
+        // Apply persisted page scale and blur preference immediately
+        // instead of waiting for ThemeViewModel (only created when the
+        // theme screen is opened)
+        val prefs = getSharedPreferences("config", MODE_PRIVATE)
+        pageScale = prefs.getFloat("page_scale", 1.0f).coerceIn(0.8f, 1.1f)
+        blurEnabled = prefs.getBoolean("blur_enabled", true)
+
+        SingletonImageLoader.setSafe { context ->
+            ImageLoader.Builder(context)
+                .components {
+                    add(AppIconKeyer())
+                    add(AppIconFetcher.Factory(context))
+                }
+                .build()
+        }
 
         setContent {
-            APatchTheme {
-                val navController = rememberNavController()
-                val snackBarHostState = remember { SnackbarHostState() }
-                val configuration = LocalConfiguration.current
-                val bottomBarRoutes = remember {
-                    BottomBarDestination.entries.map { it.direction.route }.toSet()
-                }
-                val state by APApplication.apStateLiveData.observeAsState(APApplication.State.UNKNOWN_STATE)
-                val kPatchReady = state != APApplication.State.UNKNOWN_STATE
-                val aPatchReady = state == APApplication.State.ANDROIDPATCH_INSTALLED
-                val visibleDestinations = remember(state) {
-                    BottomBarDestination.entries.filter { destination ->
-                        !(destination.kPatchRequired && !kPatchReady) && !(destination.aPatchRequired && !aPatchReady)
-                    }.toSet()
-                }
+            val navController = rememberNavController()
+            val navigator = remember { Navigator(navController) }
 
-                val defaultTransitions = object : NavHostAnimatedDestinationStyle() {
-                    override val enterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition =
-                        {
-                            // If the target is a detail page (not a bottom navigation page), slide in from the right
-                            if (targetState.destination.route !in bottomBarRoutes) {
-                                slideInHorizontally(initialOffsetX = { it })
-                            } else {
-                                // Otherwise (switching between bottom navigation pages), use fade in
-                                fadeIn(animationSpec = tween(340))
-                            }
-                        }
+            val context = LocalActivity.current ?: this
+            val prefs = context.getSharedPreferences("config", MODE_PRIVATE)
+            var colorMode by remember { mutableIntStateOf(prefs.readColorMode()) }
+            var keyColorInt by remember { mutableIntStateOf(prefs.getInt("key_color", 0)) }
+            var uiMode by remember {
+                mutableStateOf(
+                    UiMode.fromValue(prefs.getString("ui_mode", null))
+                )
+            }
+            val keyColor =
+                remember(keyColorInt) { if (keyColorInt == 0) null else Color(keyColorInt) }
 
-                    override val exitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition =
-                        {
-                            // If navigating from the home page (bottom navigation page) to a detail page, slide out to the left
-                            if (initialState.destination.route in bottomBarRoutes && targetState.destination.route !in bottomBarRoutes) {
-                                slideOutHorizontally(targetOffsetX = { -it / 4 }) + fadeOut()
-                            } else {
-                                // Otherwise (switching between bottom navigation pages), use fade out
-                                fadeOut(animationSpec = tween(340))
-                            }
-                        }
+            val darkMode = when (colorMode) {
+                2, 5 -> true
+                0, 3 -> isSystemInDarkTheme()
+                else -> false
+            }
 
-                    override val popEnterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition =
-                        {
-                            // If returning to the home page (bottom navigation page), slide in from the left
-                            if (targetState.destination.route in bottomBarRoutes) {
-                                slideInHorizontally(initialOffsetX = { -it / 4 }) + fadeIn()
-                            } else {
-                                // Otherwise (e.g., returning between multiple detail pages), use default fade in
-                                fadeIn(animationSpec = tween(340))
-                            }
-                        }
-
-                    override val popExitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition =
-                        {
-                            // If returning from a detail page (not a bottom navigation page), scale down and fade out
-                            if (initialState.destination.route !in bottomBarRoutes) {
-                                scaleOut(targetScale = 0.9f) + fadeOut()
-                            } else {
-                                // Otherwise, use default fade out
-                                fadeOut(animationSpec = tween(340))
-                            }
-                        }
+            DisposableEffect(prefs, darkMode) {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(
+                        Color.Transparent.value.toInt(),
+                        Color.Transparent.value.toInt()
+                    ) { darkMode },
+                    navigationBarStyle = SystemBarStyle.auto(
+                        Color.Transparent.value.toInt(),
+                        Color.Transparent.value.toInt()
+                    ) { darkMode },
+                )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    window.isNavigationBarContrastEnforced = false
                 }
 
-                LaunchedEffect(Unit) {
-                    if (SuperUserViewModel.apps.isEmpty()) {
-                        SuperUserViewModel().fetchAppList()
+                val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                    when (key) {
+                        "color_mode" -> colorMode = prefs.readColorMode()
+                        "key_color" -> keyColorInt = prefs.getInt("key_color", 0)
+                        "ui_mode" -> uiMode = UiMode.fromValue(prefs.getString("ui_mode", null))
                     }
                 }
+                prefs.registerOnSharedPreferenceChangeListener(listener)
+                onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+            }
 
-                Scaffold(
-                    bottomBar = {
-                        if (configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
-                            BottomBar(navController, visibleDestinations)
-                        }
-                    },
-                    contentWindowInsets = WindowInsets(0, 0, 0, 0)
-                ) { innerPadding ->
-                    CompositionLocalProvider(
-                        LocalSnackbarHost provides snackBarHostState,
-                    ) {
-                        if (configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-                            Row(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))) {
-                                SideBar(
-                                    navController = navController,
-                                    modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top)),
-                                    visibleDestinations = visibleDestinations
-                                )
-                                DestinationsNavHost(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Start)),
-                                    navGraph = NavGraphs.root,
-                                    navController = navController,
-                                    engine = rememberNavHostEngine(navHostContentAlignment = Alignment.TopCenter),
-                                    defaultTransitions = defaultTransitions
-                                )
+            val density = LocalDensity.current
+            val scale = pageScale
+            val scaledDensity = remember(density, scale) {
+                Density(density.density * scale, density.fontScale)
+            }
+
+            CompositionLocalProvider(LocalDensity provides scaledDensity) {
+                APatchAppTheme(
+                    settings = AppThemeSettings(
+                        uiMode = uiMode,
+                        colorMode = colorMode,
+                        keyColor = keyColor,
+                    )
+                ) {
+                    CompositionLocalProvider(LocalNavigator provides navigator) {
+                        NavGraph()
+                        LaunchedEffect(navigator) {
+                            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                                for (incomingIntent in incomingIntents) {
+                                    navigator.onNewIntent(incomingIntent, acceptsModuleActionShortcuts)
+                                }
                             }
-                        } else {
-                            DestinationsNavHost(
-                                modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
-                                navGraph = NavGraphs.root,
-                                navController = navController,
-                                engine = rememberNavHostEngine(navHostContentAlignment = Alignment.TopCenter),
-                                defaultTransitions = defaultTransitions
-                            )
                         }
                     }
                 }
             }
         }
-
-        SingletonImageLoader.setSafe(
-            SingletonImageLoader.Factory { context ->
-                ImageLoader.Builder(context)
-                    .components {
-                        add(AppIconKeyer())
-                        add(AppIconFetcher.Factory(context))
-                    }
-                    .build()
-            }
-        )
-
         isLoading = false
     }
 }
 
-@Composable
-private fun BottomBar(navController: NavHostController, visibleDestinations: Set<BottomBarDestination>) {
-    val navigator = navController.rememberDestinationsNavigator()
-
-    Crossfade(
-        targetState = visibleDestinations,
-        label = "BottomBarStateCrossfade"
-    ) { visibleDestinations ->
-        NavigationBar(tonalElevation = 8.dp) {
-            visibleDestinations.forEach { destination ->
-                val isCurrentDestOnBackStack by navController.isRouteOnBackStackAsState(destination.direction)
-
-                NavigationBarItem(
-                    selected = isCurrentDestOnBackStack,
-                    onClick = {
-                        if (isCurrentDestOnBackStack) {
-                            navigator.popBackStack(destination.direction, false)
-                        }
-                        navigator.navigate(destination.direction) {
-                            popUpTo(NavGraphs.root) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                    icon = {
-                        if (isCurrentDestOnBackStack) {
-                            Icon(destination.iconSelected, stringResource(destination.label))
-                        } else {
-                            Icon(destination.iconNotSelected, stringResource(destination.label))
-                        }
-                    },
-                    label = {
-                        Text(
-                            text = stringResource(destination.label),
-                            overflow = TextOverflow.Visible,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                    },
-                    alwaysShowLabel = false
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SideBar(navController: NavHostController, modifier: Modifier = Modifier, visibleDestinations: Set<BottomBarDestination>) {
-    val navigator = navController.rememberDestinationsNavigator()
-
-    Crossfade(
-        targetState = visibleDestinations,
-        label = "SideBarStateCrossfade"
-    ) { visibleDestinations ->
-        NavigationRail(
-            modifier = modifier,
-            containerColor = MaterialTheme.colorScheme.background,
-        ) {
-            Column(
-                modifier = Modifier.fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
-            ) {
-                visibleDestinations.forEach { destination ->
-                    val isCurrentDestOnBackStack by navController.isRouteOnBackStackAsState(destination.direction)
-                    NavigationRailItem(
-                        selected = isCurrentDestOnBackStack,
-                        onClick = {
-                            if (isCurrentDestOnBackStack) {
-                                navigator.popBackStack(destination.direction, false)
-                            }
-                            navigator.navigate(destination.direction) {
-                                popUpTo(NavGraphs.root) {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = {
-                            if (isCurrentDestOnBackStack) {
-                                Icon(destination.iconSelected, stringResource(destination.label))
-                            } else {
-                                Icon(destination.iconNotSelected, stringResource(destination.label))
-                            }
-                        },
-                        label = { Text(stringResource(destination.label)) },
-                        alwaysShowLabel = false,
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
-                }
-            }
-        }
-    }
+class ModuleActionShortcutActivity : MainActivity() {
+    override val acceptsModuleActionShortcuts = true
 }

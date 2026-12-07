@@ -140,6 +140,7 @@
     <string name="settings_check_update">Buscar actualizaciones</string>
     <string name="home_more_menu_feedback_or_suggestion">Comentarios o sugerencias</string>
     <string name="home_more_menu_about">Acerca de</string>
+    <string name="home_more_options">Más opciones</string>
     <string name="mode_select_page_install_inactive_slot">Instalar en la partición («slot») inactiva (tras una actualización OTA)</string>
     <string name="mode_select_page_select_file">Elige una imagen de arranque «boot» que parchear</string>
     <string name="mode_select_page_title">Instalar</string>
@@ -216,8 +217,6 @@
     <string name="search">Buscar</string>
     <string name="search_apps">Buscar aplicaciones</string>
     <string name="search_modules">Buscar módulos</string>
-    <string name="settings_sucompat">Compatibilidad su heredada</string>
-    <string name="settings_sucompat_summary">Activar compatibilidad su heredada (para cuando su no funciona)</string>
     <string name="settings_selinux_hide">Ocultar modificación de SELinux (Prueba)</string>
     <string name="settings_selinux_hide_summary">Oculta los cambios de SELinux para que los procesos de usuario no los detecten (esta función puede ser inestable). El modo seguro puede desactivar esta función.</string>
     <string name="settings_selinux_hide_warning_title">Advertencia</string>

@@ -150,6 +150,7 @@
     <string name="apm_action">Akce</string>
     <string name="patch_item_kpimg">kpimg</string>
     <string name="home_more_menu_about">O projektu</string>
+    <string name="home_more_options">Další možnosti</string>
     <string name="patch_item_bootimg">bootimg</string>
     <string name="home_new_apatch_found">Je k dispozici nová verze: %s, kliknutím aktualizovat.</string>
     <string name="mode_select_page_select_file">Vybrat a záplatovat bootovací obraz</string>
@@ -216,8 +217,6 @@
     <string name="search">Hledat</string>
     <string name="search_apps">Hledat aplikace</string>
     <string name="search_modules">Hledat moduly</string>
-    <string name="settings_sucompat">Kompatibilita staršího su</string>
-    <string name="settings_sucompat_summary">Enable path_probe hooks for legacy su compatibility</string>
     <string name="settings_selinux_hide">Skrýt úpravy SELinuxu (Test)</string>
     <string name="settings_selinux_hide_summary">Skryje změny SELinuxu před detekcí uživatelskými procesy (tato funkce může být nestabilní). Nouzový režim může tuto funkci zakázat.</string>
     <string name="settings_selinux_hide_warning_title">Varování</string>

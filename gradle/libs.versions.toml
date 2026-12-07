@@ -7,6 +7,11 @@ lifecycle = "2.11.0"
 compose-destination = "2.3.0"
 libsu = "6.0.0"
 coil3 = "3.5.0"
+navigation-compose = "2.10.2"
+miuix = "0.9.4"
+commons-compress = "1.28.0"
+xz = "1.12"
+appiconloader = "1.5.1"
 
 [plugins]
 agp-app = { id = "com.android.application", version.ref = "agp" }
@@ -15,6 +20,7 @@ lsplugin-apksign = { id = "org.lsposed.lsplugin.apksign", version = "1.4" }
 lsplugin-resopt = { id = "org.lsposed.lsplugin.resopt", version = "1.6" }
 kotlin = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 
 [libraries]
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version = "1.8.0" }
@@ -56,3 +62,11 @@ markdown = { group = "io.noties.markwon", name = "core", version = "4.6.2" }
 ini4j = { group = "org.ini4j", name = "ini4j", version = "0.5.4" }
 
 cxx = { module = "org.lsposed.libcxx:libcxx", version = "29.0.14206865" }
+androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigation-compose" }
+miuix-ui = { group = "top.yukonga.miuix.kmp", name= "miuix-ui-android", version.ref = "miuix"}
+miuix-blur = { group = "top.yukonga.miuix.kmp", name = "miuix-blur-android", version.ref = "miuix" }
+miuix-icons = { group = "top.yukonga.miuix.kmp", name = "miuix-icons-android", version.ref = "miuix"}
+miuix-preference = { group = "top.yukonga.miuix.kmp", name = "miuix-preference-android", version.ref = "miuix" }
+commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "commons-compress" }
+xz = { module = "org.tukaani:xz", version.ref = "xz" }
+appiconloader = { module = "io.github.prslc.android.appiconloader:appiconloader", version.ref = "appiconloader" }

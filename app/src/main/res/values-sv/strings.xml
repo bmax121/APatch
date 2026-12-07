@@ -117,6 +117,7 @@
     <string name="enable_web_debugging">Aktivera felsökning för WebView</string>
     <string name="mode_select_page_patch_and_install">Patcha och installera</string>
     <string name="home_more_menu_about">Om</string>
+    <string name="home_more_options">Fler alternativ</string>
     <string name="home_more_menu_feedback_or_suggestion">Återkoppling eller förslag</string>
     <string name="kpm_control_ok">Åtgärden lyckades!</string>
     <string name="kpm_control_failed">Åtgärden misslyckades!</string>
@@ -216,8 +217,6 @@
     <string name="search_modules">Sök i moduler</string>
     <string name="settings_global_namespace_mode">Globalt namnområdesläge</string>
     <string name="settings_night_mode_follow_sys_summary">Byt automatiskt till mörkt tema baserat på systeminställningarna</string>
-    <string name="settings_sucompat">Äldre su-kompatibilitet</string>
-    <string name="settings_sucompat_summary">Aktivera äldre su-kompatibilitet (när su inte fungerar)</string>
     <string name="settings_selinux_hide">Dölj SELinux-ändring (Test)</string>
     <string name="settings_selinux_hide_summary">Döljer SELinux-ändringar från att upptäckas av användarprocesser (den här funktionen kan vara instabil). Säkerhetsläget kan inaktivera den här funktionen.</string>
     <string name="settings_selinux_hide_warning_title">Varning</string>
@@ -242,5 +241,5 @@
     <string name="kpm_install_toast_succ">Installerad; börjar gälla efter omstart</string>
     <string name="reboot_download_confirm">Starta om i nedladdningsläge? Enheten startar till gränssnittet för att installera inbyggd programvara.</string>
     <string name="reboot_edl_confirm">Starta om i EDL-läge (Emergency Download)? Skärmen förblir svart och enheten kan bara återställas med ett verktyg för avancerad ominstallation.</string>
-    <string name="home_dialog_uninstall_message">Om du väljer Ta bort AndroidPatch tas endast hanterarappen bort och den korrigerade startavbilden behålls. Avinstallera allt återställer också den ursprungliga startavbilden, och enheten förlorar rootåtkomst tills den korrigeras igen.</string>
+    <string name="home_dialog_uninstall_message">Om du bara tar bort AndroidPatch behålls den korrigerade startavbilden. Om du avinstallerar allt kan du även återställa den ursprungliga startavbilden. Efter återställning och omstart försvinner rootåtkomsten.</string>
 </resources>

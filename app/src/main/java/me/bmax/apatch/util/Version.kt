@@ -9,7 +9,7 @@ import me.bmax.apatch.apApp
 import me.bmax.apatch.util.shellForResult
 import org.ini4j.Ini
 import java.io.StringReader
-import me.bmax.apatch.ui.viewmodel.KPModel
+import me.bmax.apatch.ui.page.kpm.KPModel
 import com.topjohnwu.superuser.nio.ExtendedFile
 import com.topjohnwu.superuser.nio.FileSystemManager
 import com.topjohnwu.superuser.Shell
@@ -33,7 +33,14 @@ object Version {
 
     fun getKpImg(): String {
         val patchDir: ExtendedFile = FileSystemManager.getLocal().getFile(apApp.filesDir.parent, "check")
-        patchDir.deleteRecursively()
+        if (patchDir.exists() && !patchDir.deleteRecursively()) {
+            // Older versions created check/ as uid 0; clear it on a throwaway root thread once.
+            runCatching {
+                RootIo.withRootBlocking {
+                    File(apApp.filesDir.parent, "check").deleteRecursively()
+                }
+            }
+        }
         patchDir.mkdirs()
         val execs = listOf(
             "libkptools.so",  "libbusybox.so"

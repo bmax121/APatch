@@ -143,6 +143,7 @@
     <string name="mode_select_page_select_file">Yama yapılacak bir boot (önyükleme) imajı seçin.</string>
     <string name="home_more_menu_feedback_or_suggestion">Geri bildirim veya öneri</string>
     <string name="home_more_menu_about">Hakkında</string>
+    <string name="home_more_options">Diğer seçenekler</string>
     <string name="mode_select_page_title">Kur</string>
     <string name="mode_select_page_install_inactive_slot">"Etkin olmayan yuvaya kur (OTA\'dan sonra)"</string>
     <string name="mode_select_page_install_inactive_slot_warning">Aygıtınız yeniden başlatıldıktan sonra geçerli etkin olmayan yuvaya önyükleme yapmaya **ZORLANACAK**!
@@ -218,8 +219,6 @@
     <string name="search">Ara</string>
     <string name="search_apps">Uygulamaları ara</string>
     <string name="search_modules">Modülleri ara</string>
-    <string name="settings_sucompat">Eski su uyumluluğu</string>
-    <string name="settings_sucompat_summary">Enable path_probe hooks for legacy su compatibility</string>
     <string name="settings_selinux_hide">SELinux değişikliğini gizle (Test)</string>
     <string name="settings_selinux_hide_summary">SELinux değişikliklerini kullanıcı süreçleri tarafından algılanmaktan gizler (bu özellik kararsız olabilir). Güvenli mod bu özelliği devre dışı bırakabilir.</string>
     <string name="settings_selinux_hide_warning_title">Uyarı</string>

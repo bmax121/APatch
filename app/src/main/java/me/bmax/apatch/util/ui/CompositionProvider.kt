@@ -1,8 +1,7 @@
 package me.bmax.apatch.util.ui
 
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.unit.dp
 
-val LocalSnackbarHost = compositionLocalOf<SnackbarHostState> {
-    error("CompositionLocal LocalSnackbarController not present")
-}
+val LocalAPBottomBarPadding = compositionLocalOf { 0.dp }
+val LocalAPBottomBarVisible = compositionLocalOf { false }
