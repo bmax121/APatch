@@ -367,4 +367,8 @@
     <string name="patch_ota_extract_action">开始修补</string>
     <string name="patch_ota_done">修补完成</string>
     <string name="patch_error_title">!!错误!!</string>
+    <string name="reboot_download_confirm">重新启动进入 Download 模式？设备将启动到固件刷写界面。</string>
+    <string name="reboot_edl_confirm">重新启动进入 EDL（Emergency Download）模式？屏幕将保持黑屏，只能使用深度刷机工具恢复设备。</string>
+    <string name="webui_download_complete">已下载 %1$s</string>
+    <string name="webui_download_failed">下载失败：%1$s</string>
 </resources>
