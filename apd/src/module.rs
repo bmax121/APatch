@@ -3,7 +3,6 @@ use crate::{lua, module_config};
 use anyhow::{Context, Result, anyhow, bail, ensure};
 use const_format::concatcp;
 use is_executable::is_executable;
-use java_properties::PropertiesIter;
 use log::{debug, info, warn};
 #[cfg(unix)]
 use std::os::unix::{prelude::PermissionsExt, process::CommandExt};
@@ -11,7 +10,7 @@ use std::{
     collections::HashMap,
     env::var as env_var,
     fs::{self, remove_dir_all},
-    io::{Cursor, Read},
+    io::Read,
     path::{Path, PathBuf},
     process::Command,
     str::FromStr,
@@ -386,12 +385,7 @@ fn _install_module(zip: &str) -> Result<()> {
         let mut archive = zip::ZipArchive::new(fs::File::open(&zip_path)?)?;
         archive.by_name("module.prop")?.read_to_end(&mut buffer)?;
     }
-    let mut module_prop = HashMap::new();
-    PropertiesIter::new_with_encoding(Cursor::new(buffer), encoding_rs::UTF_8).read_into(
-        |k, v| {
-            module_prop.insert(k, v);
-        },
-    )?;
+    let module_prop = parse_properties(&buffer);
     info!("module prop: {:?}", module_prop);
 
     let Some(module_id) = module_prop.get("id") else {
@@ -528,14 +522,7 @@ pub fn _uninstall_module(id: &str, update_dir: &str) -> Result<()> {
             continue;
         }
         let content = fs::read(module_prop)?;
-        let mut module_id: String = String::new();
-        PropertiesIter::new_with_encoding(Cursor::new(content), encoding_rs::UTF_8).read_into(
-            |k, v| {
-                if k.eq("id") {
-                    module_id = v;
-                }
-            },
-        )?;
+        let module_id = parse_properties(&content).remove("id").unwrap_or_default();
         if module_id.eq(id) {
             let remove_file = path.join(defs::REMOVE_FILE_NAME);
             fs::File::create(remove_file).with_context(|| "Failed to create remove file.")?;
@@ -575,15 +562,7 @@ pub fn _undo_uninstall_module(id: &str, update_dir: &str) -> Result<()> {
         }
 
         let content = fs::read(&module_prop)?;
-        let mut module_id = String::new();
-
-        PropertiesIter::new_with_encoding(Cursor::new(content), encoding_rs::UTF_8).read_into(
-            |k, v| {
-                if k == "id" {
-                    module_id = v;
-                }
-            },
-        )?;
+        let module_id = parse_properties(&content).remove("id").unwrap_or_default();
         if module_id == id {
             let remove_file = path.join(defs::REMOVE_FILE_NAME);
             fs::remove_file(remove_file).with_context(|| "Failed to remove removefile.")?;
@@ -615,14 +594,7 @@ pub fn read_module_prop(module_path: &Path) -> Result<HashMap<String, String>> {
     let content = std::fs::read(&module_prop)
         .with_context(|| format!("Failed to read module.prop: {}", module_prop.display()))?;
 
-    let mut prop_map: HashMap<String, String> = HashMap::new();
-    PropertiesIter::new_with_encoding(Cursor::new(content), encoding_rs::UTF_8)
-        .read_into(|k, v| {
-            prop_map.insert(k, v);
-        })
-        .with_context(|| format!("Failed to parse module.prop: {}", module_prop.display()))?;
-
-    Ok(prop_map)
+    Ok(parse_properties(&content))
 }
 
 pub fn run_action(id: &str) -> Result<()> {
@@ -741,18 +713,7 @@ fn _list_modules(path: &str) -> Vec<HashMap<String, String>> {
             warn!("Failed to read file: {}", module_prop.display());
             continue;
         };
-        let mut module_prop_map: HashMap<String, String> = HashMap::new();
-        let encoding = encoding_rs::UTF_8;
-
-        if PropertiesIter::new_with_encoding(Cursor::new(content), encoding)
-            .read_into(|k, v| {
-                module_prop_map.insert(k, v);
-            })
-            .is_err()
-        {
-            warn!("Failed to parse module.prop: {}", module_prop.display());
-            continue;
-        }
+        let mut module_prop_map = parse_properties(&content);
 
         if !module_prop_map.contains_key("id") || module_prop_map["id"].is_empty() {
             match entry.file_name().to_str() {
@@ -802,4 +763,152 @@ pub fn list_modules() -> Result<()> {
     let modules = _list_modules(defs::MODULE_DIR);
     println!("{}", serde_json::to_string_pretty(&modules)?);
     Ok(())
+}
+
+/// Lightweight Java `.properties` parser for UTF-8 `module.prop` files.
+/// Supports `#`/`!` comments, `=`/`:`/whitespace key-value delimiters,
+/// backslash line continuations, and standard escape sequences (`\n`, `\r`,
+/// `\t`, `\f`, `\\`, `\uXXXX`).
+fn parse_properties(bytes: &[u8]) -> HashMap<String, String> {
+    let text = String::from_utf8_lossy(bytes);
+    let text = text.strip_prefix('\u{FEFF}').unwrap_or(&text);
+
+    let mut map = HashMap::new();
+    let mut logical_line = String::new();
+    let mut continuing = false;
+
+    for raw_line in text.split('\n') {
+        let line = raw_line.strip_suffix('\r').unwrap_or(raw_line);
+        let slice = if continuing {
+            line.trim_start_matches([' ', '\t', '\x0C'])
+        } else {
+            let trimmed = line.trim_start_matches([' ', '\t', '\x0C']);
+            if trimmed.is_empty() || trimmed.starts_with('#') || trimmed.starts_with('!') {
+                continue;
+            }
+            trimmed
+        };
+
+        let trailing_backslashes = slice.chars().rev().take_while(|&c| c == '\\').count();
+        if trailing_backslashes % 2 == 1 {
+            logical_line.push_str(&slice[..slice.len() - 1]);
+            continuing = true;
+            continue;
+        }
+
+        logical_line.push_str(slice);
+        continuing = false;
+        if let Some((k, v)) = split_property_line(&logical_line) {
+            map.insert(k, v);
+        }
+        logical_line.clear();
+    }
+
+    if continuing && let Some((k, v)) = split_property_line(&logical_line) {
+        map.insert(k, v);
+    }
+
+    map
+}
+
+fn split_property_line(line: &str) -> Option<(String, String)> {
+    let mut key_end = line.len();
+    let mut escaped = false;
+
+    for (idx, ch) in line.char_indices() {
+        if escaped {
+            escaped = false;
+            continue;
+        }
+        if ch == '\\' {
+            escaped = true;
+            continue;
+        }
+        if matches!(ch, '=' | ':' | ' ' | '\t' | '\x0C') {
+            key_end = idx;
+            break;
+        }
+    }
+
+    let key = unescape_property(&line[..key_end]);
+    if key.is_empty() {
+        return None;
+    }
+
+    let mut rest = line[key_end..].trim_start_matches([' ', '\t', '\x0C']);
+    if let Some(after_sep) = rest.strip_prefix('=').or_else(|| rest.strip_prefix(':')) {
+        rest = after_sep.trim_start_matches([' ', '\t', '\x0C']);
+    }
+    Some((key, unescape_property(rest)))
+}
+
+fn unescape_property(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut chars = s.chars();
+    while let Some(ch) = chars.next() {
+        if ch != '\\' {
+            out.push(ch);
+            continue;
+        }
+        match chars.next() {
+            Some('t') => out.push('\t'),
+            Some('n') => out.push('\n'),
+            Some('r') => out.push('\r'),
+            Some('f') => out.push('\x0C'),
+            Some('u') => {
+                let mut hex = String::with_capacity(4);
+                let mut cloned = chars.clone();
+                for _ in 0..4 {
+                    if let Some(h) = cloned.next() {
+                        hex.push(h);
+                    }
+                }
+                if hex.len() == 4
+                    && let Ok(code) = u32::from_str_radix(&hex, 16)
+                    && let Some(decoded) = char::from_u32(code)
+                {
+                    out.push(decoded);
+                    chars = cloned;
+                } else {
+                    out.push('\\');
+                    out.push('u');
+                }
+            }
+            Some(other) => out.push(other),
+            None => {}
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_properties;
+
+    #[test]
+    fn parses_standard_module_prop() {
+        let data = b"\xEF\xBB\xBF# comment\n! bang comment\n\nid=my_mod\nname = My Module\r\nversion: v1.0\nauthor=Alice\ndescription=Line 1 \\\n  Line 2\\nDone\\u0021\nurl=https://example.com/a=1&b=2\n";
+        let props = parse_properties(data);
+        assert_eq!(props.get("id").map(String::as_str), Some("my_mod"));
+        assert_eq!(props.get("name").map(String::as_str), Some("My Module"));
+        assert_eq!(props.get("version").map(String::as_str), Some("v1.0"));
+        assert_eq!(props.get("author").map(String::as_str), Some("Alice"));
+        assert_eq!(
+            props.get("description").map(String::as_str),
+            Some("Line 1 Line 2\nDone!")
+        );
+        assert_eq!(
+            props.get("url").map(String::as_str),
+            Some("https://example.com/a=1&b=2")
+        );
+    }
+
+    #[test]
+    fn handles_escaped_keys_and_empty_values() {
+        let data = b"a\\=b = c\\\\d\nempty=\nkey_only\n";
+        let props = parse_properties(data);
+        assert_eq!(props.get("a=b").map(String::as_str), Some("c\\d"));
+        assert_eq!(props.get("empty").map(String::as_str), Some(""));
+        assert_eq!(props.get("key_only").map(String::as_str), Some(""));
+    }
 }
