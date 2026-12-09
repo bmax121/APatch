@@ -26,6 +26,7 @@ const SUPERCALL_SU_NUMS: c_long = 0x1102;
 const SUPERCALL_SU_LIST: c_long = 0x1103;
 const SUPERCALL_SU_RESET_PATH: c_long = 0x1111;
 const SUPERCALL_SU_GET_SAFEMODE: c_long = 0x1112;
+const SUPERCALL_SU_GET_FASTBOOTD: c_long = 0x1113;
 
 const SUPERCALL_SCONTEXT_LEN: usize = 0x60;
 
@@ -123,6 +124,20 @@ pub fn sc_su_get_safemode(key: &CStr) -> c_long {
             __NR_SUPERCALL,
             key_ptr,
             ver_and_cmd(SUPERCALL_SU_GET_SAFEMODE),
+        ) as c_long
+    }
+}
+
+pub fn sc_su_get_fastbootd(key: &CStr) -> c_long {
+    if key.to_bytes().is_empty() {
+        return 0;
+    }
+
+    unsafe {
+        syscall(
+            __NR_SUPERCALL,
+            key.as_ptr(),
+            ver_and_cmd(SUPERCALL_SU_GET_FASTBOOTD),
         ) as c_long
     }
 }

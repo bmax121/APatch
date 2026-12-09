@@ -40,6 +40,38 @@ pub fn report_kernel(superkey: Option<String>, event: &str, state: &str) {
     }
 }
 
+fn is_fastbootd_requested(superkey: &Option<String>) -> bool {
+    superkey
+        .as_ref()
+        .and_then(|key| std::ffi::CString::new(key.as_str()).ok())
+        .is_some_and(|key| supercall::sc_su_get_fastbootd(&key) == 1)
+}
+
+fn request_fastbootd_reboot() -> bool {
+    let dynamic_partitions = matches!(
+        utils::getprop("ro.boot.dynamic_partitions").as_deref(),
+        Some("1" | "y" | "yes" | "on" | "true")
+    );
+    if !dynamic_partitions {
+        info!("fastbootd rescue skipped: dynamic partitions are not enabled");
+        return false;
+    }
+
+    let (Ok(name), Ok(value)) = (
+        std::ffi::CString::new("sys.powerctl"),
+        std::ffi::CString::new("reboot,fastboot"),
+    ) else {
+        return false;
+    };
+    let ret = unsafe { libc::__system_property_set(name.as_ptr(), value.as_ptr()) };
+    if ret != 0 {
+        warn!("fastbootd rescue failed, continue normal boot ({ret})");
+        return false;
+    }
+    info!("fastbootd rescue requested, rebooting through Android init");
+    true
+}
+
 pub fn on_post_data_fs(superkey: Option<String>) -> Result<()> {
     utils::umask(0);
     report_kernel(superkey.clone(), "post-fs-data", "before");
@@ -55,6 +87,10 @@ pub fn on_post_data_fs(superkey: Option<String>) -> Result<()> {
 
     info!("Re-privilege apd profile after injecting sepolicy");
     supercall::privilege_apd_profile(&superkey);
+
+    if is_fastbootd_requested(&superkey) && request_fastbootd_reboot() {
+        return Ok(());
+    }
 
     // Clear all temporary module configs early
     if let Err(e) = crate::module_config::clear_all_temp_configs() {
