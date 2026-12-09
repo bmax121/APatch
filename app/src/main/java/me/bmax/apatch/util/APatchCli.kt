@@ -121,8 +121,48 @@ private fun createMainRootShell() : Shell {
         }
     }
 
-    MainShell.setBuilder(builder)
+    try {
+        MainShell.setBuilder(builder)
+    } catch (e: IllegalStateException) {
+        // Another thread may invoke SuFile / MainShell.get() before APatchCli
+        // finishes initializing; clear the premature MainShell singleton and
+        // install our configured builder so APatchCli.<clinit> never fails.
+        Log.w(TAG, "MainShell already initialized; resetting builder", e)
+        runCatching { resetMainShell(builder) }
+            .onFailure { Log.e(TAG, "resetMainShell failed", it) }
+    }
     return shell
+}
+
+private fun resetMainShell(builder: Shell.Builder? = null) {
+    synchronized(MainShell::class.java) {
+        val clazz = MainShell::class.java // reset MainShell
+        clazz.getDeclaredField("isInitMain").apply {
+            isAccessible = true
+            setBoolean(null, false)
+            isAccessible = false
+        }
+
+        clazz.getDeclaredField("mainShell").apply {
+            isAccessible = true
+            @Suppress("UNCHECKED_CAST")
+            val arr = get(null) as Array<Any?>
+            synchronized(arr) {
+                arr[0] = null
+            }
+            isAccessible = false
+        }
+
+        clazz.getDeclaredField("mainBuilder").apply {
+            isAccessible = true
+            set(null, null)
+            isAccessible = false
+        }
+
+        if (builder != null) {
+            MainShell.setBuilder(builder)
+        }
+    }
 }
 
 object APatchCli {
@@ -135,28 +175,7 @@ object APatchCli {
     @Synchronized
     fun refresh() {
         val tmp = SHELL
-
-        val clazz = MainShell::class.java // reset MainShell
-        clazz.getDeclaredField("isInitMain").apply {
-            isAccessible = true
-            setBoolean(null, false)
-            isAccessible = false
-        }
-
-        clazz.getDeclaredField("mainShell").apply {
-            isAccessible = true
-            @Suppress("UNCHECKED_CAST")
-            val arr = get(null) as Array<Any?>
-            arr[0] = null
-            isAccessible = false
-        }
-
-        clazz.getDeclaredField("mainBuilder").apply {
-            isAccessible = true
-            set(null, null)
-            isAccessible = false
-        }
-
+        resetMainShell()
         SHELL = createMainRootShell()
         tmp.close()
     }
@@ -255,7 +274,11 @@ fun hasMetaModule(): Boolean {
 
 fun getMetaModuleImplement(): String {
     try {
-        val metaModuleProp = SuFile.open("/data/adb/metamodule/module.prop")
+        // Bind to APatchCli's root shell directly instead of triggering MainShell.get().
+        val shell = getRootShell()
+        val metaModuleProp = SuFile("/data/adb/metamodule/module.prop").apply {
+            this.shell = shell
+        }
         if (!metaModuleProp.isFile) {
             Log.i(TAG, "Meta module implement: None")
             return "None"
@@ -463,7 +486,10 @@ fun isSELinuxPermissive(): Boolean {
 
 /** Whether jailbreak mode is active (the ko has been loaded and a marker written). */
 fun isJailbreakMode(): Boolean {
-    return runCatching { SuFile(APApplication.JAILBREAK_FILE).exists() }.getOrDefault(false)
+    return runCatching {
+        val shell = getRootShell()
+        SuFile(APApplication.JAILBREAK_FILE).apply { this.shell = shell }.exists()
+    }.getOrDefault(false)
 }
 
 fun hasMagisk(): Boolean {
