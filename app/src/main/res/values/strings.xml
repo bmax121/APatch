@@ -85,6 +85,7 @@
     <string name="home_ap_cando_update">Update</string>
     <string name="home_ap_cando_uninstall">Uninstall</string>
     <string name="home_ap_cando_reboot">Reboot</string>
+    <string name="home_kp_reboot_confirm">KernelPatch has been updated. Reboot now to apply it?</string>
 
     <string name="patch_title">Patch</string>
 

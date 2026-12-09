@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.R
+import me.bmax.apatch.ui.component.dialog.rememberConfirmDialog
 import me.bmax.apatch.ui.component.dialog.rememberJailbreakSoftRebootDialog
 import me.bmax.apatch.ui.navigation.LocalNavigator
 import me.bmax.apatch.ui.page.patch.PatchMode
@@ -69,6 +70,9 @@ fun KStatusCard(
     }
 
     val softRebootDialog = rememberJailbreakSoftRebootDialog()
+    val rebootDialog = rememberConfirmDialog(onConfirm = { reboot() })
+    val rebootTitle = stringResource(R.string.reboot)
+    val rebootContent = stringResource(R.string.home_kp_reboot_confirm)
 
     val onMainCardClick = {
         when (cardState.buttonAction) {
@@ -81,7 +85,7 @@ fun KStatusCard(
                 }
             }
 
-            KPatchAction.REBOOT -> reboot()
+            KPatchAction.REBOOT -> rebootDialog.showConfirm(title = rebootTitle, content = rebootContent)
 
             else -> {
                 if (kpState != APApplication.State.KERNELPATCH_INSTALLED) {
