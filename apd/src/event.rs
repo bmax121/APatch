@@ -23,21 +23,46 @@ use crate::{
     utils::{self, switch_cgroups},
 };
 
-pub fn report_kernel(superkey: Option<String>, event: &str, state: &str) {
-    let args = [
-        superkey.unwrap_or("su".to_string()),
-        "event".to_string(),
-        event.to_string(),
-        state.to_string(),
-    ];
-    let args_ref: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
+fn report_kernel_with_runner<F>(superkey: Option<&str>, event: &str, state: &str, mut run: F)
+where
+    F: FnMut(&str) -> Result<Option<String>>,
+{
+    let primary_key = superkey.filter(|key| !key.is_empty()).unwrap_or("su");
+
+    // In -S (root_superkey) mode, a module script or user action may rotate the
+    // active superkey mid-boot, invalidating the boot-time key passed to apd.
+    // Fall back to "su" (accepted for uid=0 once sucompat is initialized).
+    let keys: &[&str] = if primary_key == "su" {
+        &["su"]
+    } else {
+        &[primary_key, "su"]
+    };
+
     // Best-effort notification to the kernel; a failed report must not abort
     // boot stages such as post-fs-data.
-    if let Err(e) = utils::run_command("truncate", &args_ref, None)
-        .and_then(|mut child| child.wait().map_err(anyhow::Error::from))
-    {
-        warn!("report kernel event {event}/{state} failed: {e}");
+    for (idx, key) in keys.iter().enumerate() {
+        match run(key) {
+            Ok(None) => return,
+            Ok(Some(status)) if idx + 1 < keys.len() => {
+                warn!("report kernel event {event}/{state} exited with {status}, retrying with su");
+            }
+            Ok(Some(status)) => {
+                warn!("report kernel event {event}/{state} failed: {status}");
+            }
+            Err(e) => {
+                warn!("report kernel event {event}/{state} failed: {e}");
+                return;
+            }
+        }
     }
+}
+
+pub fn report_kernel(superkey: Option<String>, event: &str, state: &str) {
+    report_kernel_with_runner(superkey.as_deref(), event, state, |key| {
+        let args = [key, "event", event, state];
+        let status = utils::run_command("truncate", &args, None)?.wait()?;
+        Ok((!status.success()).then(|| status.to_string()))
+    });
 }
 
 pub fn on_post_data_fs(superkey: Option<String>) -> Result<()> {
@@ -406,5 +431,67 @@ fn wait_boot_completed(timeout: Duration) {
         }
         thread::sleep(step);
         waited += step;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::report_kernel_with_runner;
+    use anyhow::anyhow;
+
+    #[test]
+    fn none_and_empty_superkey_use_su_once() {
+        for input in [None, Some("")] {
+            let mut calls = Vec::new();
+            report_kernel_with_runner(input, "post-fs-data", "after", |key| {
+                calls.push(key.to_string());
+                Ok(Some("exit status: 1".to_string()))
+            });
+            assert_eq!(calls, vec!["su"]);
+        }
+    }
+
+    #[test]
+    fn explicit_su_key_is_not_retried() {
+        let mut calls = Vec::new();
+        report_kernel_with_runner(Some("su"), "post-fs-data", "after", |key| {
+            calls.push(key.to_string());
+            Ok(Some("exit status: 1".to_string()))
+        });
+        assert_eq!(calls, vec!["su"]);
+    }
+
+    #[test]
+    fn primary_key_success_skips_su_fallback() {
+        let mut calls = Vec::new();
+        report_kernel_with_runner(Some("boot_key"), "post-fs-data", "before", |key| {
+            calls.push(key.to_string());
+            Ok(None)
+        });
+        assert_eq!(calls, vec!["boot_key"]);
+    }
+
+    #[test]
+    fn rotated_key_non_zero_exit_retries_with_su() {
+        let mut calls = Vec::new();
+        report_kernel_with_runner(Some("stale_rand"), "post-fs-data", "after", |key| {
+            calls.push(key.to_string());
+            if key == "su" {
+                Ok(None)
+            } else {
+                Ok(Some("exit status: 1".to_string()))
+            }
+        });
+        assert_eq!(calls, vec!["stale_rand", "su"]);
+    }
+
+    #[test]
+    fn spawn_error_aborts_without_retry() {
+        let mut calls = Vec::new();
+        report_kernel_with_runner(Some("boot_key"), "post-fs-data", "after", |key| {
+            calls.push(key.to_string());
+            Err(anyhow!("ENOENT"))
+        });
+        assert_eq!(calls, vec!["boot_key"]);
     }
 }
