@@ -64,7 +64,7 @@
     <string name="home_install_unknown">KernelPatch غير مثبّت</string>
     <string name="home_install_unknown_summary">الروت مش متاح حاليًا. يمكن النواة ما متباتشة أو ما متفلّشة بعد.</string>
     <string name="home_click_to_install">اضغط للتثبيت</string>
-    <string name="home_working">عم يشتغل 😋</string>
+    <string name="home_working">عم يشتغل</string>
     <string name="home_installing">جاري التثبيت</string>
     <string name="home_need_update">في نسخة جديدة متوفرة</string>
     <string name="kpatch_version">النسخة: %s</string>

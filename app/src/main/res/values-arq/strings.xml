@@ -64,7 +64,7 @@
     <string name="home_install_unknown">KernelPatch ما راهوش مثبّت</string>
     <string name="home_install_unknown_summary">ما نقدرش نجيب Root دوك، يمكن الكيرنل مازال ما تباتشاش ولا ما تفلاشاش.</string>
     <string name="home_click_to_install">اضغط هنا للتثبيت</string>
-    <string name="home_working">راه يخدم 😋</string>
+    <string name="home_working">راه يخدم</string>
     <string name="home_installing">راه يتركب</string>
     <string name="home_need_update">كاينة نسخة جديدة</string>
     <string name="kpatch_version">النسخة: %s</string>

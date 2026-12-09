@@ -67,7 +67,7 @@
     <string name="home_install_unknown">KernelPatch иҭагалоу амӡам</string>
     <string name="home_install_unknown_summary">Root иаурымԥшаӡом. Акернел апатч ада ԥхьаҟа аԥсахра ауп.</string>
     <string name="home_click_to_install">Аҭагаларазы аҟны ақәыӷәӷәара</string>
-    <string name="home_working">Аусура ҟаҵоит 😋</string>
+    <string name="home_working">Аусура ҟаҵоит</string>
     <string name="home_installing">Аҭагалара мҩаԥысуеит</string>
     <string name="home_need_update">Аверсиа ҿыц аартуп</string>
     <string name="kpatch_version">Аверсиа: %s</string>
