@@ -60,7 +60,10 @@ data class AppInfo(
     val versionCode: Long,
     val packageInfo: PackageInfo,
     val config: PkgConfig.Config
-) : Parcelable
+) : Parcelable {
+    val userId: Int get() = uid / 100_000
+    val orderKey: String get() = "$packageName#$uid"
+}
 
 object AppRepository {
     private val _apps = MutableStateFlow<List<AppInfo>>(emptyList())

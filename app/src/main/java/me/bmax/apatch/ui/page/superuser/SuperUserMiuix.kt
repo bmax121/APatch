@@ -151,10 +151,11 @@ fun SuperUserScreenMiuix(
                         } else {
                             items(
                                 items = appList,
-                                key = { it.packageName + it.uid }
+                                key = { it.orderKey }
                             ) { app ->
                                 AppItem(
                                     app = app,
+                                    showUserId = uiState.showUserId,
                                     onToggleSu = { granted -> viewModel.toggleSu(app, granted) },
                                     onToggleExclude = { excluded ->
                                         viewModel.toggleExclude(app, excluded)
@@ -235,6 +236,7 @@ fun SuperTopBar(
 @Composable
 private fun AppItem(
     app: AppInfo,
+    showUserId: Boolean,
     onToggleSu: (Boolean) -> Unit,
     onToggleExclude: (Boolean) -> Unit
 ) {
@@ -278,6 +280,14 @@ private fun AppItem(
                         maxLines = 1
                     )
 
+                    if (showUserId) {
+                        Text(
+                            text = stringResource(R.string.su_user_uid, app.userId, app.uid),
+                            style = MiuixTheme.textStyles.body2,
+                            color = colorScheme.onSurfaceVariantSummary
+                        )
+                    }
+
                     Row {
                         if (isExcluded) {
                             LabelText(
@@ -287,13 +297,15 @@ private fun AppItem(
                                 contentColor = colorScheme.onTertiaryContainer
                             )
                         }
-                        if (isAllowed) {
+                        if (isAllowed && !showUserId) {
                             LabelText(
                                 label = "UID: ${app.config.profile.uid}",
                                 modifier = Modifier.padding(top = 4.dp),
                                 containerColor = colorScheme.tertiaryContainer,
                                 contentColor = colorScheme.onTertiaryContainer
                             )
+                        }
+                        if (isAllowed) {
                             val scontext = app.config.profile.scontext.ifEmpty {
                                 stringResource(R.string.su_selinux_via_hook)
                             }

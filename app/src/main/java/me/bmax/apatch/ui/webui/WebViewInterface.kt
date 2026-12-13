@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.os.UserHandle
+import android.os.UserManager
 import android.text.TextUtils
 import android.view.Window
 import android.webkit.JavascriptInterface
@@ -15,6 +17,7 @@ import com.topjohnwu.superuser.CallbackList
 import com.topjohnwu.superuser.ShellUtils
 import com.topjohnwu.superuser.internal.UiThreadHandler
 import kotlinx.coroutines.runBlocking
+import me.bmax.apatch.apApp
 import me.bmax.apatch.data.AppInfo
 import me.bmax.apatch.data.AppRepository
 import me.bmax.apatch.ui.WebUIActivity
@@ -28,7 +31,9 @@ import java.util.concurrent.CompletableFuture
 
 /** Loads the app list on first use so opening a WebUI does not block on a full scan. */
 internal fun webUIApps(): List<AppInfo> = runBlocking {
-    if (AppRepository.loadApps(useCache = true).isSuccess) AppRepository.apps.value else emptyList()
+    if (AppRepository.loadApps(useCache = true).isFailure) return@runBlocking emptyList()
+    val profiles = apApp.getSystemService(UserManager::class.java)?.userProfiles.orEmpty()
+    AppRepository.apps.value.filter { UserHandle.getUserHandleForUid(it.uid) in profiles }
 }
 
 class WebViewInterface(val context: Context, private val webView: WebView) {

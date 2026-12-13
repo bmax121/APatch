@@ -1,6 +1,5 @@
 package me.bmax.apatch.services;
 
-import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -16,6 +15,8 @@ import com.topjohnwu.superuser.ipc.RootService;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 import me.bmax.apatch.IAPRootService;
 import rikka.parcelablelist.ParcelableListSlice;
@@ -28,20 +29,30 @@ public class RootServices extends RootService {
         return new Stub();
     }
 
-    List<Integer> getUserIds() {
-        List<Integer> result = new ArrayList<>();
-        UserManager um = (UserManager) getSystemService(Context.USER_SERVICE);
-        List<UserHandle> userProfiles = um.getUserProfiles();
-        for (UserHandle userProfile : userProfiles) {
-            int userId = userProfile.hashCode();
-            result.add(userProfile.hashCode());
+    private static Set<Integer> getUserIds(UserManager um) {
+        Set<Integer> result = new TreeSet<>();
+        for (UserHandle profile : um.getUserProfiles()) {
+            result.add(profile.hashCode());
+        }
+        try {
+            Method getUsers = UserManager.class.getMethod("getUsers", boolean.class);
+            for (Object user : (List<?>) getUsers.invoke(um, true)) {
+                Class<?> type = user.getClass();
+                if ((boolean) type.getMethod("isEnabled").invoke(user)
+                        && (boolean) type.getMethod("supportsSwitchTo").invoke(user)
+                        && !(boolean) type.getMethod("isRestricted").invoke(user)) {
+                    result.add(type.getField("id").getInt(user));
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            Log.w(TAG, "Cannot enumerate additional users", e);
         }
         return result;
     }
 
     ArrayList<PackageInfo> getInstalledPackagesAll(int flags) {
         ArrayList<PackageInfo> packages = new ArrayList<>();
-        for (Integer userId : getUserIds()) {
+        for (int userId : getUserIds(getSystemService(UserManager.class))) {
             Log.i(TAG, "getInstalledPackagesAll: " + userId);
             packages.addAll(getInstalledPackagesAsUser(flags, userId));
         }
@@ -51,10 +62,10 @@ public class RootServices extends RootService {
     List<PackageInfo> getInstalledPackagesAsUser(int flags, int userId) {
         try {
             PackageManager pm = getPackageManager();
-            Method getInstalledPackagesAsUser = pm.getClass().getDeclaredMethod("getInstalledPackagesAsUser", int.class, int.class);
+            Method getInstalledPackagesAsUser = pm.getClass().getMethod("getInstalledPackagesAsUser", int.class, int.class);
             return (List<PackageInfo>) getInstalledPackagesAsUser.invoke(pm, flags, userId);
-        } catch (Throwable e) {
-            Log.e(TAG, "err", e);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            Log.e(TAG, "Cannot list packages for user " + userId, e);
         }
 
         return new ArrayList<>();
