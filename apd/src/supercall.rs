@@ -1,4 +1,5 @@
 use std::{
+    collections::{BTreeMap, BTreeSet},
     ffi::{CStr, CString},
     fs::File,
     io::{self, Read},
@@ -6,6 +7,7 @@ use std::{
     sync::{Arc, Mutex},
 };
 
+use anyhow::{Context, Result, ensure};
 use libc::{EINVAL, c_long, c_void, syscall, uid_t};
 use log::{error, info, warn};
 
@@ -16,20 +18,24 @@ use crate::package::{read_ap_package_config_validated, synchronize_package_uid};
 include!(concat!(env!("OUT_DIR"), "/kp_version.rs"));
 
 const KSTORAGE_EXCLUDE_LIST_GROUP: i32 = 1;
+const LKM_LIST_LIMIT: usize = 128;
 
 const __NR_SUPERCALL: c_long = 45;
 const SUPERCALL_SU: c_long = 0x1010;
 const SUPERCALL_KSTORAGE_WRITE: c_long = 0x1041;
+const SUPERCALL_KSTORAGE_READ: c_long = 0x1042;
 const SUPERCALL_SU_GRANT_UID: c_long = 0x1100;
 const SUPERCALL_SU_REVOKE_UID: c_long = 0x1101;
 const SUPERCALL_SU_NUMS: c_long = 0x1102;
 const SUPERCALL_SU_LIST: c_long = 0x1103;
+const SUPERCALL_SU_PROFILE: c_long = 0x1104;
 const SUPERCALL_SU_RESET_PATH: c_long = 0x1111;
 const SUPERCALL_SU_GET_SAFEMODE: c_long = 0x1112;
 
 const SUPERCALL_SCONTEXT_LEN: usize = 0x60;
 
 #[repr(C)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 struct SuProfile {
     uid: i32,
     to_uid: i32,
@@ -199,6 +205,212 @@ fn convert_superkey(s: &Option<String>) -> Option<CString> {
     s.as_ref().and_then(|s| CString::new(s.clone()).ok())
 }
 
+fn sc_su_profile(key: &CStr, uid: uid_t) -> Result<SuProfile> {
+    let mut profile = SuProfile {
+        uid: -1,
+        to_uid: -1,
+        scontext: [0; SUPERCALL_SCONTEXT_LEN],
+    };
+    let rc = unsafe {
+        syscall(
+            __NR_SUPERCALL,
+            key.as_ptr(),
+            ver_and_cmd(SUPERCALL_SU_PROFILE),
+            uid,
+            &mut profile as *mut SuProfile,
+        )
+    };
+    if rc < 0 {
+        return Err(io::Error::last_os_error()).context("Cannot read SU profile");
+    }
+    ensure!(
+        profile.uid as uid_t == uid && profile.to_uid >= 0,
+        "Invalid SU profile"
+    );
+    let len = CStr::from_bytes_until_nul(&profile.scontext)?
+        .to_bytes()
+        .len();
+    profile.scontext[len..].fill(0);
+    Ok(profile)
+}
+
+fn sc_get_ap_mod_exclude(key: &CStr, uid: uid_t) -> io::Result<bool> {
+    let mut excluded = -1i32;
+    let rc = unsafe {
+        syscall(
+            __NR_SUPERCALL,
+            key.as_ptr(),
+            ver_and_cmd(SUPERCALL_KSTORAGE_READ),
+            KSTORAGE_EXCLUDE_LIST_GROUP as c_long,
+            uid as c_long,
+            &mut excluded as *mut i32,
+            size_of::<i32>() as c_long,
+        )
+    };
+    if rc < 0 {
+        let err = io::Error::last_os_error();
+        return match err.raw_os_error() {
+            Some(libc::ENOENT) => Ok(false),
+            _ => Err(err),
+        };
+    }
+    match excluded {
+        0 => Ok(false),
+        1 => Ok(true),
+        _ => Err(io::Error::from(io::ErrorKind::InvalidData)),
+    }
+}
+
+fn read_uids(key: &CStr) -> Result<BTreeSet<uid_t>> {
+    let count = sc_su_uid_nums(key);
+    if count < 0 {
+        return Err(io::Error::last_os_error()).context("Cannot count SU grants");
+    }
+    let count = i32::try_from(count)? as usize;
+    let mut uids = Vec::new();
+    uids.try_reserve_exact(count)?;
+    uids.resize(count, 0);
+    let listed = if uids.is_empty() {
+        0
+    } else {
+        sc_su_allow_uids(key, &mut uids)
+    };
+    if listed < 0 {
+        return Err(io::Error::last_os_error()).context("Cannot list SU grants");
+    }
+    checked_uids(uids, listed, sc_su_uid_nums(key))
+}
+
+fn checked_uids(uids: Vec<uid_t>, listed: c_long, total: c_long) -> Result<BTreeSet<uid_t>> {
+    let count = uids.len();
+    ensure!(
+        listed == count as c_long,
+        "Incomplete SU list ({listed}/{count})"
+    );
+    let uids: BTreeSet<_> = uids.into_iter().collect();
+    ensure!(
+        uids.len() == count && total == listed,
+        "Inconsistent SU list"
+    );
+    Ok(uids)
+}
+
+#[derive(Default)]
+struct UidPolicy {
+    grants: BTreeMap<uid_t, SuProfile>,
+    exclusions: BTreeSet<uid_t>,
+}
+
+enum Change<'a> {
+    Revoke(uid_t),
+    Grant(&'a SuProfile),
+    Exclude(uid_t),
+}
+
+impl UidPolicy {
+    fn preserve_service_grant(&mut self, profile: SuProfile) {
+        if matches!(profile.uid, 0 | 2000) {
+            self.grants.insert(profile.uid as uid_t, profile);
+        }
+    }
+
+    fn changes(&self, current: &Self) -> Vec<Change<'_>> {
+        let mut changes = Vec::new();
+        for &uid in current.grants.keys() {
+            if !self.grants.contains_key(&uid) {
+                changes.push(Change::Revoke(uid));
+            }
+        }
+        for &uid in self.exclusions.difference(&current.exclusions) {
+            changes.push(Change::Exclude(uid));
+        }
+        for (uid, profile) in &self.grants {
+            if current.grants.get(uid) != Some(profile) {
+                changes.push(Change::Grant(profile));
+            }
+        }
+        changes
+    }
+
+    fn skip_unsupported_exclusions(&mut self) -> Result<()> {
+        ensure!(
+            self.grants.len() <= LKM_LIST_LIMIT,
+            "Cannot verify more than 128 LKM grants"
+        );
+        warn!("Kernel does not support exclusion queries, skipping exclusions");
+        self.exclusions.clear();
+        Ok(())
+    }
+
+    fn apply(mut self, key: &CStr, mut current: Self) -> Result<()> {
+        ensure!(
+            self.exclusions
+                .iter()
+                .all(|uid| !self.grants.contains_key(uid)),
+            "Conflicting SU grant and exclusion"
+        );
+        if self.grants.len() > LKM_LIST_LIMIT && self.exclusions.is_empty() {
+            sc_get_ap_mod_exclude(key, 0)
+                .context("Cannot verify a grant list over the LKM limit")?;
+        }
+        for &uid in &self.exclusions {
+            match sc_get_ap_mod_exclude(key, uid) {
+                Ok(true) => {
+                    current.exclusions.insert(uid);
+                }
+                Ok(false) => {}
+                Err(err) if err.raw_os_error() == Some(libc::ENOSYS) => {
+                    self.skip_unsupported_exclusions()?;
+                    break;
+                }
+                Err(err) => return Err(err.into()),
+            }
+        }
+        let changes = self.changes(&current);
+        if changes.is_empty() {
+            return Ok(());
+        }
+        current
+            .verify(key)
+            .context("UID policy changed before refresh")?;
+        for change in changes {
+            let (op, uid, rc) = match change {
+                Change::Revoke(uid) => ("revoke", uid, sc_su_revoke_uid(key, uid)),
+                Change::Grant(profile) => {
+                    ("grant", profile.uid as uid_t, sc_su_grant_uid(key, profile))
+                }
+                Change::Exclude(uid) => ("exclude", uid, sc_set_ap_mod_exclude(key, uid.into(), 1)),
+            };
+            if rc < 0 {
+                return Err(io::Error::last_os_error())
+                    .with_context(|| format!("Failed to {op} UID {uid}"));
+            }
+            ensure!(rc == 0, "Unexpected {op} result for UID {uid}: {rc}");
+        }
+        self.verify(key).context("UID policy readback failed")
+    }
+
+    fn verify(&self, key: &CStr) -> Result<()> {
+        ensure!(
+            read_uids(key)?.iter().eq(self.grants.keys()),
+            "SU list mismatch"
+        );
+        for (&uid, profile) in &self.grants {
+            ensure!(
+                sc_su_profile(key, uid)? == *profile,
+                "SU profile mismatch for UID {uid}"
+            );
+        }
+        for &uid in &self.exclusions {
+            ensure!(
+                sc_get_ap_mod_exclude(key, uid)?,
+                "Exclusion missing for UID {uid}"
+            );
+        }
+        Ok(())
+    }
+}
+
 pub fn refresh_ap_package_list(skey: &CStr, mutex: &Arc<Mutex<()>>) {
     // Poison-tolerant: a panicked holder must not permanently kill the
     // uid-listener thread; re-acquire the inner guard instead.
@@ -224,27 +436,15 @@ pub fn refresh_ap_package_list(skey: &CStr, mutex: &Arc<Mutex<()>>) {
     let package_configs = read.configs;
     let config_valid = read.valid;
 
-    let num = sc_su_uid_nums(skey);
-    if num < 0 {
-        error!("[refresh_su_list] Error getting number of UIDs: {}", num);
-        return;
-    }
-    // num == 0 means no grants in the kernel: nothing to revoke, just
-    // (re-)grant below. This also skips sc_su_allow_uids, which rejects
-    // empty buffers with -EINVAL.
-    let num = num as usize;
-    let mut uids: Vec<uid_t> = vec![0 as uid_t; num];
-    if !uids.is_empty() {
-        let n = sc_su_allow_uids(skey, &mut uids);
-        if n < 0 {
-            error!("[refresh_su_list] Error getting su list");
+    let mut policy = UidPolicy::default();
+    let mut current = UidPolicy::default();
+    let uids = match read_uids(skey) {
+        Ok(uids) => uids,
+        Err(e) => {
+            error!("Failed to read SU grants: {e:#}");
             return;
         }
-        // The kernel returns the actual count; truncate padding zeros so the
-        // grant-presence check and logs below see only real entries.
-        let n = (n as usize).min(uids.len());
-        uids.truncate(n);
-    }
+    };
 
     let non_critical_grants = uids
         .iter()
@@ -268,43 +468,44 @@ pub fn refresh_ap_package_list(skey: &CStr, mutex: &Arc<Mutex<()>>) {
     }
 
     for uid in &uids {
-        if *uid == 0 || *uid == 2000 {
-            warn!(
-                "[refresh_ap_package_list] Skip revoking critical uid: {}",
-                uid
-            );
-            continue;
-        }
-        info!(
-            "[refresh_ap_package_list] Revoking {} root permission...",
-            uid
-        );
-        let rc = sc_su_revoke_uid(skey, *uid);
-        if rc != 0 {
-            error!("[refresh_ap_package_list] Error revoking UID: {}", rc);
-        }
+        let profile = match sc_su_profile(skey, *uid) {
+            Ok(profile) => profile,
+            Err(e) => {
+                error!("Failed to read SU profile for UID {uid}: {e:#}");
+                return;
+            }
+        };
+        policy.preserve_service_grant(profile);
+        current.grants.insert(*uid, profile);
     }
 
     for config in package_configs {
         if config.allow == 1 && config.exclude == 0 {
+            if config.uid < 0
+                || config.to_uid < 0
+                || config.sctx.len() >= SUPERCALL_SCONTEXT_LEN
+                || config.sctx.as_bytes().contains(&0)
+            {
+                error!("Invalid SU profile for UID {}", config.uid);
+                return;
+            }
             let profile = SuProfile {
                 uid: config.uid,
                 to_uid: config.to_uid,
                 scontext: convert_string_to_u8_array(&config.sctx),
             };
-            let result = sc_su_grant_uid(skey, &profile);
-            info!(
-                "[refresh_ap_package_list] Loading {}: result = {}",
-                config.pkg, result
-            );
+            policy.grants.insert(config.uid as uid_t, profile);
         }
         if config.allow == 0 && config.exclude == 1 {
-            let result = sc_set_ap_mod_exclude(skey, config.uid as i64, 1);
-            info!(
-                "[refresh_ap_package_list] Loading exclude {}: result = {}",
-                config.pkg, result
-            );
+            let Ok(uid) = uid_t::try_from(config.uid) else {
+                error!("Invalid exclusion UID");
+                return;
+            };
+            policy.exclusions.insert(uid);
         }
+    }
+    if let Err(e) = policy.apply(skey, current) {
+        error!("Failed to refresh UID policy: {e:#}");
     }
 }
 
@@ -352,5 +553,100 @@ pub fn init_load_su_path(superkey: &Option<String>) {
         Err(e) => {
             warn!("Failed to read su_path file: {}", e);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn profile(uid: i32) -> SuProfile {
+        SuProfile {
+            uid,
+            to_uid: 0,
+            scontext: convert_string_to_u8_array("u:r:magisk:s0"),
+        }
+    }
+
+    #[test]
+    fn unchanged_policy_needs_no_writes() {
+        let mut current = UidPolicy::default();
+        current.grants.insert(10001, profile(10001));
+        current.exclusions.insert(10002);
+        assert!(current.changes(&current).is_empty());
+    }
+
+    #[test]
+    fn changed_profile_is_replaced_without_revoking() {
+        let mut current = UidPolicy::default();
+        let mut desired = UidPolicy::default();
+        for uid in [10001, 110001] {
+            current.grants.insert(uid, profile(uid as i32));
+            desired.grants.insert(uid, profile(uid as i32));
+        }
+        for changed in [
+            SuProfile {
+                to_uid: 2000,
+                ..profile(110001)
+            },
+            SuProfile {
+                scontext: convert_string_to_u8_array("u:r:su:s0"),
+                ..profile(110001)
+            },
+        ] {
+            desired.grants.insert(110001, changed);
+            assert!(
+                matches!(desired.changes(&current).as_slice(), [Change::Grant(p)] if **p == changed)
+            );
+        }
+    }
+
+    #[test]
+    fn empty_config_keeps_service_grants() {
+        let mut current = UidPolicy::default();
+        let mut desired = UidPolicy::default();
+        for uid in [0, 2000, 10001] {
+            let p = profile(uid);
+            current.grants.insert(uid as uid_t, p);
+            desired.preserve_service_grant(p);
+        }
+        assert!(matches!(
+            desired.changes(&current).as_slice(),
+            [Change::Revoke(10001)]
+        ));
+    }
+
+    #[test]
+    fn revoke_precedes_exclusion_and_new_grant() {
+        let mut current = UidPolicy::default();
+        let mut desired = UidPolicy::default();
+        current.grants.insert(10001, profile(10001));
+        desired.exclusions.insert(10001);
+        desired.grants.insert(10002, profile(10002));
+        assert!(matches!(desired.changes(&current).as_slice(),
+            [Change::Revoke(10001), Change::Exclude(10001), Change::Grant(p)] if p.uid == 10002));
+    }
+
+    #[test]
+    fn reject_incomplete_or_changing_lists() {
+        assert!(checked_uids(vec![], 0, 0).is_ok());
+        assert!(checked_uids(vec![0, 0], 2, 2).is_err());
+        assert!(checked_uids(vec![0, 2000], 2, 3).is_err());
+        assert!(checked_uids((0..129).collect(), 128, 129).is_err());
+        assert!(checked_uids((0..129).collect(), 129, 129).is_ok());
+    }
+
+    #[test]
+    fn unsupported_exclusions_do_not_discard_grants() {
+        let mut policy = UidPolicy::default();
+        policy.exclusions.insert(20000);
+        for uid in 10000..10128 {
+            policy.grants.insert(uid, profile(uid as i32));
+        }
+        policy.skip_unsupported_exclusions().unwrap();
+        assert!(policy.exclusions.is_empty());
+        assert_eq!(policy.grants.len(), 128);
+        policy.grants.insert(10128, profile(10128));
+        assert!(policy.skip_unsupported_exclusions().is_err());
     }
 }
