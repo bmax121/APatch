@@ -22,8 +22,12 @@ internal class AppIconFetcher(
 ) : Fetcher {
 
     override suspend fun fetch(): FetchResult {
-        val image = iconLoader?.loadIcon(applicationInfo)?.asImage()
-            ?: applicationInfo.loadIcon(context.packageManager).asImage()
+        val image = try {
+            iconLoader?.loadIcon(applicationInfo)?.asImage()
+                ?: applicationInfo.loadIcon(context.packageManager).asImage()
+        } catch (_: SecurityException) {
+            applicationInfo.loadUnbadgedIcon(context.packageManager).asImage()
+        }
         return ImageFetchResult(
             image = image,
             isSampled = false,

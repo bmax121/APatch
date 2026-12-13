@@ -135,10 +135,11 @@ fun SuperUserScreenAPatch(
                 if (uiState.filteredApps.isNotEmpty()) {
                     items(
                         items = uiState.filteredApps,
-                        key = { app -> app.packageName + app.uid }
+                        key = { it.orderKey }
                     ) { app ->
                         AppItemAPatch(
                             app = app,
+                            showUserId = uiState.showUserId,
                             onToggleSu = { granted ->
                                 viewModel.toggleSu(app, granted)
                             },
@@ -210,6 +211,7 @@ private fun SortDropdown(
 @Composable
 private fun AppItemAPatch(
     app: AppInfo,
+    showUserId: Boolean,
     onToggleSu: (Boolean) -> Unit,
     onToggleExclude: (Boolean) -> Unit
 ) {
@@ -255,6 +257,15 @@ private fun AppItemAPatch(
                     overflow = TextOverflow.Ellipsis,
                 )
 
+                if (showUserId) {
+                    val identity = stringResource(R.string.su_user_uid, app.userId, app.uid)
+                    APText(
+                        text = if (isAllowed) "$identity → ${app.config.profile.toUid}" else identity,
+                        style = APatchTheme.typography.bodySmall,
+                        color = if (isAllowed) colors.accent else colors.textSecondary,
+                    )
+                }
+
                 if (isExcluded || isAllowed) {
                     Spacer(Modifier.height(2.dp))
                     FlowRow(
@@ -268,12 +279,14 @@ private fun AppItemAPatch(
                                 contentColor = colors.warning,
                             )
                         }
-                        if (isAllowed) {
+                        if (isAllowed && !showUserId) {
                             APBadge(
                                 text = "UID ${app.config.profile.uid} → ${app.config.profile.toUid}",
                                 containerColor = colors.accentSubtle,
                                 contentColor = colors.accent,
                             )
+                        }
+                        if (isAllowed) {
                             APBadge(
                                 text = app.config.profile.scontext.ifEmpty {
                                     stringResource(R.string.su_selinux_via_hook)
