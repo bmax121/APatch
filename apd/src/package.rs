@@ -1,8 +1,8 @@
 use std::{
-    fs::{File, OpenOptions},
-    io::{self, BufRead},
+    collections::{HashMap, HashSet},
+    fs::{self, File, OpenOptions},
+    io,
     os::unix::io::AsRawFd,
-    path::Path,
     thread,
     time::Duration,
 };
@@ -29,6 +29,7 @@ fn strip_bom(s: &str) -> &str {
     s.trim_start_matches('\u{FEFF}')
 }
 
+const PER_USER_RANGE: i32 = 100_000;
 const HEADER: [&str; 6] = ["pkg", "exclude", "allow", "uid", "to_uid", "sctx"];
 
 fn is_header_record(record: &csv::StringRecord) -> bool {
@@ -43,7 +44,25 @@ fn is_header_record(record: &csv::StringRecord) -> bool {
 }
 
 fn is_blank_record(record: &csv::StringRecord) -> bool {
-    record.iter().all(|f| f.trim().is_empty())
+    record.len() == 1
+        && !record[0].is_empty()
+        && record[0].bytes().all(|c| matches!(c, b' ' | b'\t'))
+}
+
+fn is_package_name(name: &str) -> bool {
+    !name.is_empty()
+        && name
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'_'))
+}
+
+fn is_complete_context(sctx: &str) -> bool {
+    let mut fields = sctx.split(':');
+    sctx.len() < crate::supercall::SUPERCALL_SCONTEXT_LEN
+        && (0..3).all(|_| fields.next().is_some_and(|field| !field.is_empty()))
+        && fields
+            .next()
+            .is_some_and(|level| level.starts_with('s') && level.len() > 1)
 }
 
 pub fn read_ap_package_config_validated() -> PackageConfigRead {
@@ -67,14 +86,14 @@ pub fn read_ap_package_config_validated() -> PackageConfigRead {
         // would always fail with `invalid digit` before any content check.
         let mut reader = csv::ReaderBuilder::new()
             .has_headers(false)
-            .trim(csv::Trim::All)
             .flexible(true)
             .from_reader(file);
         let mut package_configs = Vec::new();
+        let mut uids = HashSet::new();
         let mut success = true;
 
         for record in reader.records() {
-            let record = match record {
+            let mut record = match record {
                 Ok(record) => record,
                 Err(e) => {
                     warn!("Error reading CSV record: {}", e);
@@ -85,6 +104,16 @@ pub fn read_ap_package_config_validated() -> PackageConfigRead {
             if is_blank_record(&record) {
                 continue;
             }
+            if record.len() != HEADER.len()
+                || record
+                    .iter()
+                    .any(|field| field.contains(['\0', '\r', '\n']))
+            {
+                warn!("Invalid package_config row");
+                success = false;
+                break;
+            }
+            record.trim();
             if is_header_record(&record) {
                 continue;
             }
@@ -94,6 +123,17 @@ pub fn read_ap_package_config_validated() -> PackageConfigRead {
                     // data row; strip it so pkg matching / retain() works.
                     if config.pkg.starts_with('\u{FEFF}') {
                         config.pkg = strip_bom(&config.pkg).to_owned();
+                    }
+                    if !is_package_name(&config.pkg)
+                        || config.uid < 0
+                        || config.to_uid < 0
+                        || !matches!((config.allow, config.exclude), (0, 0) | (1, 0) | (0, 1))
+                        || !is_complete_context(&config.sctx)
+                        || !uids.insert(config.uid)
+                    {
+                        warn!("Invalid or duplicate package_config record");
+                        success = false;
+                        break;
                     }
                     package_configs.push(config)
                 }
@@ -187,19 +227,13 @@ pub fn write_ap_package_config(package_configs: &[PackageConfig]) -> io::Result<
 struct PackageConfigLock(File);
 
 impl PackageConfigLock {
-    fn acquire() -> Option<PackageConfigLock> {
-        let file = match OpenOptions::new()
+    fn acquire() -> io::Result<Self> {
+        let file = OpenOptions::new()
             .read(true)
             .write(true)
             .create(true)
-            .open("/data/adb/ap/package_config.lock")
-        {
-            Ok(file) => file,
-            Err(e) => {
-                warn!("Failed to open config lock, proceeding unlocked: {}", e);
-                return None;
-            }
-        };
+            .truncate(false)
+            .open("/data/adb/ap/package_config.lock")?;
         let fl = libc::flock {
             l_type: libc::F_WRLCK as i16,
             l_whence: libc::SEEK_SET as i16,
@@ -208,13 +242,9 @@ impl PackageConfigLock {
             l_pid: 0,
         };
         if unsafe { libc::fcntl(file.as_raw_fd(), libc::F_SETLKW, &fl) } != 0 {
-            warn!(
-                "Failed to acquire config lock, proceeding unlocked: {}",
-                io::Error::last_os_error()
-            );
-            return None;
+            return Err(io::Error::last_os_error());
         }
-        Some(PackageConfigLock(file))
+        Ok(Self(file))
     }
 }
 
@@ -231,100 +261,82 @@ impl Drop for PackageConfigLock {
     }
 }
 
-fn read_lines<P>(filename: P) -> io::Result<io::Lines<io::BufReader<File>>>
-where
-    P: AsRef<Path>,
-{
-    File::open(filename).map(|file| io::BufReader::new(file).lines())
+fn parse_packages_list(list: &str) -> io::Result<HashMap<&str, i32>> {
+    if !list.ends_with('\n') {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "Empty or truncated packages.list",
+        ));
+    }
+
+    let mut packages = HashMap::new();
+    for (i, line) in list.lines().enumerate() {
+        let invalid = || {
+            io::Error::new(
+                io::ErrorKind::InvalidData,
+                format!("Invalid packages.list entry at line {}", i + 1),
+            )
+        };
+        let mut fields = line.split_ascii_whitespace();
+        let pkg = fields.next().ok_or_else(invalid)?;
+        let uid = fields
+            .next()
+            .ok_or_else(invalid)?
+            .parse::<i32>()
+            .map_err(|_| invalid())?;
+        if !is_package_name(pkg)
+            || uid < 0
+            || !matches!(fields.next(), Some("0" | "1"))
+            || fields.take(3).count() != 3
+            || packages.insert(pkg, uid % PER_USER_RANGE).is_some()
+        {
+            return Err(invalid());
+        }
+    }
+    Ok(packages)
 }
 
-pub fn synchronize_package_uid() -> io::Result<()> {
+pub struct SyncedPackageConfig {
+    pub configs: Vec<PackageConfig>,
+    _lock: PackageConfigLock,
+}
+
+pub fn synchronize_package_uid() -> io::Result<SyncedPackageConfig> {
     info!("[synchronize_package_uid] Start synchronizing root list with system packages...");
 
     let max_retry = 5;
     for _ in 0..max_retry {
-        match read_lines("/data/system/packages.list") {
-            Ok(lines) => {
-                // Skip bad lines instead of `map_while(Result::ok)`: truncating
-                // at the first error would drop the tail of the list, and the
-                // retain() below would then revoke grants for those packages.
-                #[allow(clippy::lines_filter_map_ok)]
-                let lines: Vec<_> = lines.filter_map(|line| line.ok()).collect();
-
-                let system_packages: Vec<String> = lines
-                    .iter()
-                    .filter_map(|line| line.split_whitespace().next())
-                    .map(|pkg| pkg.to_string())
-                    .collect();
-
-                // An empty/blank packages.list is almost certainly a torn read
-                // (PackageManager rewrites it via .tmp + rename) rather than a
-                // device with no packages. Retaining against it would wipe every
-                // persisted config below, so refuse to sync in that case.
-                if system_packages.is_empty() {
-                    warn!("[synchronize_package_uid] packages.list has no parsable entries, aborting sync");
-                    return Err(io::Error::other("packages.list is empty"));
-                }
-
-                let _lock = PackageConfigLock::acquire();
-
-                // A torn package_config read must fail-open: syncing (and
-                // persisting) against an empty snapshot would drop grants.
-                let read = read_ap_package_config_validated();
-                if !read.valid {
-                    warn!("[synchronize_package_uid] package_config unreadable, skipping sync");
-                    return Err(io::Error::other("package_config is unreadable"));
-                }
-                let mut package_configs = read.configs;
-
-                let original_len = package_configs.len();
-                package_configs.retain(|config| system_packages.contains(&config.pkg));
-                let removed_count = original_len - package_configs.len();
-
-                if removed_count > 0 {
-                    info!(
-                        "Removed {} uninstalled package configurations",
-                        removed_count
-                    );
-                }
-
-                let mut updated = false;
-
-                for line in &lines {
-                    let words: Vec<&str> = line.split_whitespace().collect();
-                    if words.len() >= 2 {
-                        let pkg_name = words[0];
-                        if let Ok(uid) = words[1].parse::<i32>() {
-                            for config in package_configs
-                                .iter_mut()
-                                .filter(|config| config.pkg == pkg_name)
-                            {
-                                if config.uid % 100000 != uid % 100000 {
-                                    let new_uid = config.uid / 100000 * 100000 + uid % 100000;
-                                    info!(
-                                        "Updating uid for package {}: {} -> {}",
-                                        pkg_name, config.uid, new_uid
-                                    );
-                                    config.uid = new_uid;
-                                    updated = true;
-                                }
-                            }
-                        } else {
-                            warn!("Error parsing uid: {}", words[1]);
-                        }
-                    }
-                }
-
-                if updated || removed_count > 0 {
-                    write_ap_package_config(&package_configs)?;
-                }
-                return Ok(());
-            }
+        let lock = PackageConfigLock::acquire()?;
+        let list = match fs::read_to_string("/data/system/packages.list") {
+            Ok(list) => list,
             Err(e) => {
+                drop(lock);
                 warn!("Error reading packages.list: {}", e);
                 thread::sleep(Duration::from_secs(1));
+                continue;
             }
+        };
+        let packages = parse_packages_list(&list)?;
+        let read = read_ap_package_config_validated();
+        if !read.valid {
+            return Err(io::Error::other("package_config is unreadable"));
         }
+        let mut configs = read.configs;
+        let original_len = configs.len();
+        configs.retain(|config| {
+            packages.get(config.pkg.as_str()).copied() == Some(config.uid % PER_USER_RANGE)
+        });
+        if configs.len() != original_len {
+            write_ap_package_config(&configs)?;
+            info!(
+                "Removed {} stale package configurations",
+                original_len - configs.len()
+            );
+        }
+        return Ok(SyncedPackageConfig {
+            configs,
+            _lock: lock,
+        });
     }
     Err(io::Error::other("Failed after max retries"))
 }
