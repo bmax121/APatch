@@ -186,6 +186,7 @@
     <string name="online_downloading">Downloading %1$s (%2$d%%)</string>
 
     <string name="su_title">Superuser</string>
+    <string name="su_config_save_failed">Failed to save changes for %1$s. They may still be active.</string>
     <string name="su_selinux_via_hook">Bypass via hook</string>
     <string name="su_pkg_excluded_label">Exclude</string>
     <string name="su_pkg_excluded_setting_title">Exclude modifications</string>
