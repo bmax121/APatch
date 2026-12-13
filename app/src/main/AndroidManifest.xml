@@ -62,7 +62,8 @@
             android:autoRemoveFromRecents="true"
             android:documentLaunchMode="intoExisting"
             android:exported="false"
-            android:theme="@style/Theme.APatch.WebUI" />
+            android:theme="@style/Theme.APatch.WebUI"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".ui.CrashHandleActivity"
