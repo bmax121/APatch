@@ -156,7 +156,7 @@ object PkgConfig {
                     if (config.allow == 1) {
                         config.exclude = 0
                     }
-                    if (config.allow == 0 && configs[uid] != null && config.exclude != 0) {
+                    if (config.isDefault()) {
                         configs.remove(uid)
                     } else {
                         Log.d(TAG, "change config: $config")
