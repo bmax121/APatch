@@ -329,8 +329,6 @@
     <string name="home_dialog_restore_image">Pulihkan Image Stok</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_theme_summary">Pilih mode tema</string>
-    <string name="settings_ui_mode">Gaya antarmuka</string>
-    <string name="settings_ui_mode_miuix_summary">Mirip HyperOS</string>
     <string name="settings_theme_mode_system">Ikuti sistem</string>
     <string name="settings_theme_mode_light">Terang</string>
     <string name="settings_theme_mode_dark">Gelap</string>
@@ -352,9 +350,6 @@
     <string name="about_telegram_channel_summary">Dapatkan info rilis dan pembaruan terbaru</string>
     <string name="about_telegram_group_summary">Bergabung ke grup Telegram untuk diskusi teknis</string>
     <string name="settings_jailbreak_reboot_warning">Anda sedang dalam mode jailbreak. Reboot akan menghilangkan akses root, dan setelah perangkat menyala Anda perlu melakukan jailbreak lagi. Yakin ingin reboot?</string>
-    <string name="settings_ui_name_miuix">Miuix</string>
-    <string name="settings_ui_name_apatch">APatch</string>
-    <string name="settings_ui_mode_apatch_summary">Antarmuka default APatch</string>
     <string name="mode_select_page_ota_url">Ekstrak &amp; Patch dari URL OTA</string>
     <string name="mode_install_method_ota_url_summary">Masukkan tautan OTA online untuk mengekstrak image Boot dan mem-patch langsung</string>
     <string name="action_enter_ota_url">Masukkan URL OTA</string>

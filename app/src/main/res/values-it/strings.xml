@@ -331,8 +331,6 @@
     <string name="home_dialog_restore_image">Ripristina immagini originali</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_theme_summary">Scegli la modalità del tema</string>
-    <string name="settings_ui_mode">Stile interfaccia</string>
-    <string name="settings_ui_mode_miuix_summary">Simile a HyperOS</string>
     <string name="settings_theme_mode_system">Segui sistema</string>
     <string name="settings_theme_mode_light">Chiaro</string>
     <string name="settings_theme_mode_dark">Scuro</string>
@@ -354,9 +352,6 @@
     <string name="about_telegram_channel_summary">Iscriviti per ricevere gli ultimi aggiornamenti e novità</string>
     <string name="about_telegram_group_summary">Unisciti alla community per le discussioni</string>
     <string name="settings_jailbreak_reboot_warning">Sei in modalità jailbreak. Il riavvio comporterà la perdita dell\'accesso root e dovrai eseguire nuovamente il jailbreak dopo l\'avvio del dispositivo. Riavviare comunque?</string>
-    <string name="settings_ui_name_miuix">Miuix</string>
-    <string name="settings_ui_name_apatch">APatch</string>
-    <string name="settings_ui_mode_apatch_summary">Interfaccia predefinita di APatch</string>
     <string name="mode_select_page_ota_url">Estrai e applica patch da URL OTA</string>
     <string name="mode_install_method_ota_url_summary">Inserisci un URL OTA per estrarre l\'immagine Boot e applicare la patch direttamente</string>
     <string name="action_enter_ota_url">Inserisci URL OTA</string>

@@ -329,8 +329,6 @@
     <string name="home_dialog_restore_image">මුල් රූප ප්‍රතිසාධනය කරන්න</string>
     <string name="settings_theme">තේමාව</string>
     <string name="settings_theme_summary">යෙදුමේ තේමා ප්‍රකාරය තෝරන්න</string>
-    <string name="settings_ui_mode">UI විලාසය</string>
-    <string name="settings_ui_mode_miuix_summary">HyperOS හා සමානයි</string>
     <string name="settings_theme_mode_system">පද්ධතිය අනුගමනය කරන්න</string>
     <string name="settings_theme_mode_light">දීප්ත</string>
     <string name="settings_theme_mode_dark">අඳුරු</string>
@@ -352,9 +350,6 @@
     <string name="about_telegram_channel_summary">නවතම නිකුතු තොරතුරු සහ යාවත්කාලීන ලබාගන්න</string>
     <string name="about_telegram_group_summary">තාක්ෂණික සාකච්ඡා සඳහා Telegram කණ්ඩායමට එක්වන්න</string>
     <string name="settings_jailbreak_reboot_warning">ඔබ දැන් ජේල්බ්‍රේක් මාදිලියේ සිටී. නැවත ආරම්භ කිරීමෙන් root අවසරය අහිමි වන අතර, උපාංගය ආරම්භ වූ පසු නැවත ජේල්බ්‍රේක් කළ යුතුය. එසේ නැවත ආරම්භ කරන්නද?</string>
-    <string name="settings_ui_name_miuix">Miuix</string>
-    <string name="settings_ui_name_apatch">APatch</string>
-    <string name="settings_ui_mode_apatch_summary">APatch පෙරනිමි අතුරුමුහුණත</string>
     <string name="mode_select_page_ota_url">OTA URL වෙතින් උපුටා ගෙන පැච් කරන්න</string>
     <string name="mode_install_method_ota_url_summary">OTA සබැඳියකින් Boot රූපය උපුටා ගෙන කෙලින්ම පැච් කරන්න</string>
     <string name="action_enter_ota_url">OTA සබැඳිය ඇතුළත් කරන්න</string>

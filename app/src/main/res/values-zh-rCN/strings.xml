@@ -331,8 +331,6 @@
     <string name="home_dialog_restore_image">还原原厂镜像</string>
     <string name="settings_theme">主题</string>
     <string name="settings_theme_summary">选择应用的主题模式</string>
-    <string name="settings_ui_mode">界面风格</string>
-    <string name="settings_ui_mode_miuix_summary">类似 HyperOS</string>
     <string name="settings_theme_mode_system">跟随系统</string>
     <string name="settings_theme_mode_light">浅色</string>
     <string name="settings_theme_mode_dark">深色</string>
@@ -353,9 +351,6 @@
     <string name="about_weblate_summary">通过 Weblate 平台完善多语言支持</string>
     <string name="about_telegram_channel_summary">获取最新的发布信息与动态</string>
     <string name="about_telegram_group_summary">加入 Telegram 群组参与技术交流</string>
-    <string name="settings_ui_name_miuix">Miuix</string>
-    <string name="settings_ui_name_apatch">APatch</string>
-    <string name="settings_ui_mode_apatch_summary">APatch 默认界面</string>
     <string name="mode_select_page_ota_url">从在线 OTA URL 提取修补</string>
     <string name="mode_install_method_ota_url_summary">输入在线 OTA 链接直接提取 Boot 镜像并修补</string>
     <string name="action_enter_ota_url">输入 OTA 链接</string>

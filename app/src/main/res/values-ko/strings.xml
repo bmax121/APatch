@@ -331,8 +331,6 @@
     <string name="home_dialog_restore_image">원본 이미지 복원</string>
     <string name="settings_theme">테마</string>
     <string name="settings_theme_summary">앱 테마 모드 선택</string>
-    <string name="settings_ui_mode">UI 스타일</string>
-    <string name="settings_ui_mode_miuix_summary">HyperOS와 유사</string>
     <string name="settings_theme_mode_system">시스템 설정 따름</string>
     <string name="settings_theme_mode_light">라이트</string>
     <string name="settings_theme_mode_dark">다크</string>
@@ -354,9 +352,6 @@
     <string name="about_telegram_channel_summary">최신 릴리스 정보와 소식을 받아보세요</string>
     <string name="about_telegram_group_summary">Telegram 그룹에 참여해 기술 정보를 교환하세요</string>
     <string name="settings_jailbreak_reboot_warning">탈옥 모드입니다. 재부팅하면 root 권한이 사라지며, 장치 시작 후 다시 탈옥해야 합니다. 그래도 재부팅하시겠습니까?</string>
-    <string name="settings_ui_name_miuix">Miuix</string>
-    <string name="settings_ui_name_apatch">APatch</string>
-    <string name="settings_ui_mode_apatch_summary">APatch 기본 인터페이스</string>
     <string name="mode_select_page_ota_url">온라인 OTA URL에서 추출 및 패치</string>
     <string name="mode_install_method_ota_url_summary">온라인 OTA 링크를 입력해 Boot 이미지를 직접 추출하고 패치합니다</string>
     <string name="action_enter_ota_url">OTA 링크 입력</string>

@@ -343,8 +343,6 @@
     <string name="home_dialog_restore_image">還原原廠映像檔</string>
     <string name="settings_theme">主題</string>
     <string name="settings_theme_summary">選擇應用程式的主題模式</string>
-    <string name="settings_ui_mode">介面風格</string>
-    <string name="settings_ui_mode_miuix_summary">類似 HyperOS</string>
     <string name="settings_theme_mode_system">跟隨系統</string>
     <string name="settings_theme_mode_light">淺色</string>
     <string name="settings_theme_mode_dark">深色</string>
@@ -365,9 +363,6 @@
     <string name="about_weblate_summary">透過 Weblate 平台完善多語言支援</string>
     <string name="about_telegram_channel_summary">取得最新的發布資訊與動態</string>
     <string name="about_telegram_group_summary">加入 Telegram 群組參與技術交流</string>
-    <string name="settings_ui_name_miuix">Miuix</string>
-    <string name="settings_ui_name_apatch">APatch</string>
-    <string name="settings_ui_mode_apatch_summary">APatch 預設介面</string>
     <string name="webui_download_complete">已下載 %1$s</string>
     <string name="webui_download_failed">下載失敗：%1$s</string>
 </resources>

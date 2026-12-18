@@ -26,7 +26,16 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
@@ -47,19 +57,13 @@ import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import me.bmax.apatch.APApplication
-import me.bmax.apatch.ui.component.loadingindicator.LoadingIndicator
-import me.bmax.apatch.ui.theme.APatchAppTheme
-import me.bmax.apatch.ui.theme.apatch.APatchTheme
-import me.bmax.apatch.ui.theme.readAppThemeSettings
+import me.bmax.apatch.ui.theme.APatchTheme
 import me.bmax.apatch.ui.webui.AppIconUtil
-import me.bmax.apatch.ui.webui.HandleWebUIEventAPatch
-import me.bmax.apatch.ui.webui.HandleWebUIEventMiuix
 import me.bmax.apatch.ui.webui.Insets
 import me.bmax.apatch.ui.webui.SuFilePathHandler
 import me.bmax.apatch.ui.webui.WebUIDownloadInterface
 import me.bmax.apatch.ui.webui.WebUIEvent
 import me.bmax.apatch.ui.webui.WebViewInterface
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -113,43 +117,27 @@ class WebUIActivity : ComponentActivity() {
         })
 
         setContent {
-            val settings = remember {
-                readAppThemeSettings(getSharedPreferences("config", MODE_PRIVATE))
-            }
-
-            APatchAppTheme(settings) {
-                val background = when (LocalUiMode.current) {
-                    UiMode.Miuix -> MiuixTheme.colorScheme.background
-                    UiMode.APatch -> APatchTheme.colors.background
-                }
+            APatchTheme {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(background)
+                        .background(MaterialTheme.colorScheme.background)
                 ) {
                     if (isLoading) {
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
                         ) {
-                            LoadingIndicator()
+                            CircularProgressIndicator()
                         }
                     }
                 }
-                when (LocalUiMode.current) {
-                    UiMode.Miuix -> HandleWebUIEventMiuix(
-                        event = uiEvent,
-                        onAlertResult = ::dismissAlert,
-                        onConfirmResult = ::dismissConfirm,
-                        onPromptResult = ::dismissPrompt,
-                    )
-                    UiMode.APatch -> HandleWebUIEventAPatch(
-                        event = uiEvent,
-                        onAlertResult = ::dismissAlert,
-                        onConfirmResult = ::dismissConfirm,
-                        onPromptResult = ::dismissPrompt,
-                    )
-                }
+                WebUIEventDialogs(
+                    event = uiEvent,
+                    onAlertResult = ::dismissAlert,
+                    onConfirmResult = ::dismissConfirm,
+                    onPromptResult = ::dismissPrompt,
+                )
 
                 val lifecycleOwner = LocalLifecycleOwner.current
                 DisposableEffect(lifecycleOwner) {
@@ -402,5 +390,61 @@ class WebUIActivity : ComponentActivity() {
                 ViewCompat.requestApplyInsets(container)
             }
         }
+    }
+}
+
+// basic js dialog bridge for webui
+@Composable
+private fun WebUIEventDialogs(
+    event: WebUIEvent?,
+    onAlertResult: () -> Unit,
+    onConfirmResult: (Boolean) -> Unit,
+    onPromptResult: (String?) -> Unit,
+) {
+    when (event) {
+        is WebUIEvent.ShowAlert -> AlertDialog(
+            onDismissRequest = onAlertResult,
+            text = { Text(event.message) },
+            confirmButton = {
+                TextButton(onClick = onAlertResult) { Text(stringResource(android.R.string.ok)) }
+            }
+        )
+
+        is WebUIEvent.ShowConfirm -> AlertDialog(
+            onDismissRequest = { onConfirmResult(false) },
+            text = { Text(event.message) },
+            confirmButton = {
+                TextButton(onClick = { onConfirmResult(true) }) { Text(stringResource(android.R.string.ok)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { onConfirmResult(false) }) { Text(stringResource(android.R.string.cancel)) }
+            }
+        )
+
+        is WebUIEvent.ShowPrompt -> {
+            var input by remember(event) { mutableStateOf(event.defaultValue) }
+            AlertDialog(
+                onDismissRequest = { onPromptResult(null) },
+                title = { Text(event.message) },
+                text = {
+                    Column {
+                        OutlinedTextField(
+                            value = input,
+                            onValueChange = { input = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { onPromptResult(input) }) { Text(stringResource(android.R.string.ok)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { onPromptResult(null) }) { Text(stringResource(android.R.string.cancel)) }
+                }
+            )
+        }
+
+        null -> {}
     }
 }

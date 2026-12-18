@@ -331,8 +331,6 @@
     <string name="home_dialog_restore_image">Khôi phục ảnh gốc</string>
     <string name="settings_theme">Chủ đề</string>
     <string name="settings_theme_summary">Chọn chế độ chủ đề của ứng dụng</string>
-    <string name="settings_ui_mode">Phong cách giao diện</string>
-    <string name="settings_ui_mode_miuix_summary">Tương tự HyperOS</string>
     <string name="settings_theme_mode_system">Theo hệ thống</string>
     <string name="settings_theme_mode_light">Sáng</string>
     <string name="settings_theme_mode_dark">Tối</string>
@@ -354,9 +352,6 @@
     <string name="about_telegram_channel_summary">Nhận thông tin phát hành và cập nhật mới nhất</string>
     <string name="about_telegram_group_summary">Tham gia nhóm Telegram để trao đổi kỹ thuật</string>
     <string name="settings_jailbreak_reboot_warning">Bạn đang ở chế độ jailbreak. Khởi động lại sẽ mất quyền root, sau khi thiết bị khởi động bạn cần jailbreak lại. Bạn có chắc muốn khởi động lại không?</string>
-    <string name="settings_ui_name_miuix">Miuix</string>
-    <string name="settings_ui_name_apatch">APatch</string>
-    <string name="settings_ui_mode_apatch_summary">Giao diện mặc định của APatch</string>
     <string name="mode_select_page_ota_url">Trích xuất và vá từ URL OTA</string>
     <string name="mode_install_method_ota_url_summary">Nhập liên kết OTA trực tuyến để trích xuất ảnh Boot và vá trực tiếp</string>
     <string name="action_enter_ota_url">Nhập liên kết OTA</string>
