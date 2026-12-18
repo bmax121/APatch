@@ -399,4 +399,6 @@ dependencies {
     implementation(libs.ini4j)
 
     compileOnly(libs.cxx)
+
+    testImplementation(libs.junit)
 }

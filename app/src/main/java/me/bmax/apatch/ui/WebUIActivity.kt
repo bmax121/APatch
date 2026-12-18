@@ -56,9 +56,12 @@ import me.bmax.apatch.ui.webui.HandleWebUIEventAPatch
 import me.bmax.apatch.ui.webui.HandleWebUIEventMiuix
 import me.bmax.apatch.ui.webui.Insets
 import me.bmax.apatch.ui.webui.SuFilePathHandler
+import me.bmax.apatch.ui.webui.WEBUI_DOMAIN
 import me.bmax.apatch.ui.webui.WebUIDownloadInterface
 import me.bmax.apatch.ui.webui.WebUIEvent
+import me.bmax.apatch.ui.webui.WebUINavigation
 import me.bmax.apatch.ui.webui.WebViewInterface
+import me.bmax.apatch.ui.webui.resolveWebUINavigation
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -260,7 +263,7 @@ class WebUIActivity : ComponentActivity() {
         }
 
         val webViewAssetLoader = WebViewAssetLoader.Builder()
-            .setDomain("mui.kernelsu.org")
+            .setDomain(WEBUI_DOMAIN)
             .addPathHandler(
                 "/",
                 SuFilePathHandler(this, webRoot, { insets }, { enable -> enableInsets(enable) }).also {
@@ -294,6 +297,24 @@ class WebUIActivity : ComponentActivity() {
                 }
 
                 return webViewAssetLoader.shouldInterceptRequest(url)
+            }
+
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val url = request.url
+                return when (resolveWebUINavigation(url.scheme, url.authority, request.isForMainFrame)) {
+                    WebUINavigation.LOAD_IN_WEBVIEW -> false
+                    WebUINavigation.OPEN_EXTERNALLY -> {
+                        val intent = Intent(Intent.ACTION_VIEW, url.normalizeScheme())
+                            .addCategory(Intent.CATEGORY_BROWSABLE)
+                        try {
+                            startActivity(intent)
+                        } catch (_: ActivityNotFoundException) {
+                            // No app can handle the link; stay on the module page.
+                        }
+                        true
+                    }
+                    WebUINavigation.BLOCK -> true
+                }
             }
 
             override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
@@ -367,7 +388,7 @@ class WebUIActivity : ComponentActivity() {
                     return true
                 }
             }
-            loadUrl("https://mui.kernelsu.org/index.html")
+            loadUrl("https://$WEBUI_DOMAIN/index.html")
             evaluateJavascript(loadDownloadJs(this@WebUIActivity), null)
         }
     }
