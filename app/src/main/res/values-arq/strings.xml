@@ -326,8 +326,6 @@
     <string name="home_dialog_restore_image">استعادة الصور الأصلية</string>
     <string name="settings_theme">الثيم</string>
     <string name="settings_theme_summary">اختيار نمط ثيم التطبيق</string>
-    <string name="settings_ui_mode">نمط الواجهة</string>
-    <string name="settings_ui_mode_miuix_summary">مشابه لـ HyperOS</string>
     <string name="settings_theme_mode_system">يتبع النظام</string>
     <string name="settings_theme_mode_light">فاتح</string>
     <string name="settings_theme_mode_dark">داكن</string>
@@ -349,9 +347,6 @@
     <string name="about_telegram_channel_summary">اشترك باش توصلك آخر الأخبار والتحديثات</string>
     <string name="about_telegram_group_summary">انضم لمجموعة Telegram وشارك في النقاشات التقنية</string>
     <string name="settings_jailbreak_reboot_warning">راك في وضع الجيلبريك. إذا تعاود تشعل الجهاز، راح تخسر صلاحيات root، ولازم تعاود تعمل الجيلبريك بعد ما يقلع الجهاز. متأكد بلي تحب تعاود تشعل؟</string>
-    <string name="settings_ui_name_miuix">Miuix</string>
-    <string name="settings_ui_name_apatch">APatch</string>
-    <string name="settings_ui_mode_apatch_summary">واجهة APatch الافتراضية</string>
     <string name="mode_select_page_ota_url">استخراج وتعديل من رابط OTA</string>
     <string name="mode_install_method_ota_url_summary">دخّل رابط OTA مباشرة باش تستخرج صورة Boot وتعدّلها</string>
     <string name="action_enter_ota_url">دخّل رابط OTA</string>

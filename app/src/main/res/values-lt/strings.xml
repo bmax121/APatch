@@ -329,8 +329,6 @@
     <string name="home_dialog_restore_image">Atkurti atvaizdus</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_theme_summary">Pasirinkti temos režimą</string>
-    <string name="settings_ui_mode">Sąsajos stilius</string>
-    <string name="settings_ui_mode_miuix_summary">Panašus į HyperOS</string>
     <string name="settings_theme_mode_system">Pagal sistemą</string>
     <string name="settings_theme_mode_light">Šviesus</string>
     <string name="settings_theme_mode_dark">Tamsus</string>
@@ -352,9 +350,6 @@
     <string name="about_telegram_channel_summary">Gaukite naujausią informaciją ir naujienas</string>
     <string name="about_telegram_group_summary">Prisijunkite prie bendruomenės diskusijų</string>
     <string name="settings_jailbreak_reboot_warning">Esate jailbreak režime. Paleidus iš naujo bus prarastos root teisės, o įrenginiui įsijungus teks vėl atlikti jailbreak. Ar vis tiek paleisti iš naujo?</string>
-    <string name="settings_ui_name_miuix">Miuix</string>
-    <string name="settings_ui_name_apatch">APatch</string>
-    <string name="settings_ui_mode_apatch_summary">Numatytoji APatch sąsaja</string>
     <string name="mode_select_page_ota_url">Išgauti ir pataisyti iš OTA URL</string>
     <string name="mode_install_method_ota_url_summary">Įveskite OTA nuorodą, kad būtų išgautas ir tiesiogiai pataisytas boot atvaizdis</string>
     <string name="action_enter_ota_url">Įvesti OTA URL</string>

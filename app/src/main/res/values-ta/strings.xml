@@ -329,8 +329,6 @@
     <string name="home_dialog_restore_image">அசல் இமேஜ்களை மீட்டெடு</string>
     <string name="settings_theme">தீம்</string>
     <string name="settings_theme_summary">பயன்பாட்டின் தீம் பயன்முறையைத் தேர்வுசெய்யவும்</string>
-    <string name="settings_ui_mode">UI பாணி</string>
-    <string name="settings_ui_mode_miuix_summary">HyperOS போன்றது</string>
     <string name="settings_theme_mode_system">சிஸ்டத்தைப் பின்பற்று</string>
     <string name="settings_theme_mode_light">ஒளி</string>
     <string name="settings_theme_mode_dark">இருள்</string>
@@ -352,9 +350,6 @@
     <string name="about_telegram_channel_summary">சமீபத்திய வெளியீடுகள் மற்றும் செய்திகளுக்கு குழுசேருங்கள்</string>
     <string name="about_telegram_group_summary">தொழில்நுட்ப விவாதங்களுக்கு Telegram குழுவில் சேருங்கள்</string>
     <string name="settings_jailbreak_reboot_warning">நீங்கள் ஜெயில்பிரேக் முறையில் உள்ளீர்கள். மறுதொடக்கம் செய்தால் root அணுகல் இழக்கப்படும், சாதனம் தொடங்கிய பிறகு மீண்டும் ஜெயில்பிரேக் செய்ய வேண்டும். மறுதொடக்கம் செய்யவா?</string>
-    <string name="settings_ui_name_miuix">Miuix</string>
-    <string name="settings_ui_name_apatch">APatch</string>
-    <string name="settings_ui_mode_apatch_summary">APatch இயல்புநிலை இடைமுகம்</string>
     <string name="mode_select_page_ota_url">OTA URL இலிருந்து பிரித்தெடுத்து பேட்ச் செய்</string>
     <string name="mode_install_method_ota_url_summary">OTA இணைப்பை உள்ளிட்டு Boot இமேஜை நேரடியாகப் பிரித்தெடுத்து பேட்ச் செய்யவும்</string>
     <string name="action_enter_ota_url">OTA URL ஐ உள்ளிடவும்</string>

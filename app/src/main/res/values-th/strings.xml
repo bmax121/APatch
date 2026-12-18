@@ -329,8 +329,6 @@
     <string name="home_dialog_restore_image">คืนค่าอิมเมจจากโรงงาน</string>
     <string name="settings_theme">ธีม</string>
     <string name="settings_theme_summary">เลือกโหมดธีมของแอป</string>
-    <string name="settings_ui_mode">สไตล์อินเทอร์เฟซ</string>
-    <string name="settings_ui_mode_miuix_summary">คล้ายกับ HyperOS</string>
     <string name="settings_theme_mode_system">ตามระบบ</string>
     <string name="settings_theme_mode_light">สว่าง</string>
     <string name="settings_theme_mode_dark">มืด</string>
@@ -352,9 +350,6 @@
     <string name="about_telegram_channel_summary">รับข้อมูลการอัปเดตและข่าวสารล่าสุด</string>
     <string name="about_telegram_group_summary">เข้าร่วมกลุ่ม Telegram เพื่อแลกเปลี่ยนความรู้</string>
     <string name="settings_jailbreak_reboot_warning">คุณอยู่ในโหมด jailbreak การรีบูตจะสูญเสียสิทธิ์ root และต้อง jailbreak ใหม่หลังอุปกรณ์เริ่มทำงาน ต้องการรีบูตหรือไม่?</string>
-    <string name="settings_ui_name_miuix">Miuix</string>
-    <string name="settings_ui_name_apatch">APatch</string>
-    <string name="settings_ui_mode_apatch_summary">อินเทอร์เฟซเริ่มต้นของ APatch</string>
     <string name="mode_select_page_ota_url">แตกไฟล์และแพตช์จาก OTA URL</string>
     <string name="mode_install_method_ota_url_summary">ป้อนลิงก์ OTA ออนไลน์เพื่อแตกไฟล์ boot image และแพตช์โดยตรง</string>
     <string name="action_enter_ota_url">ป้อน OTA URL</string>

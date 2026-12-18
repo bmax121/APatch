@@ -329,8 +329,6 @@
     <string name="home_dialog_restore_image">Obnovit obrazy</string>
     <string name="settings_theme">Motiv</string>
     <string name="settings_theme_summary">Zvolte režim motivu</string>
-    <string name="settings_ui_mode">Styl rozhraní</string>
-    <string name="settings_ui_mode_miuix_summary">Podobné jako HyperOS</string>
     <string name="settings_theme_mode_system">Podle systému</string>
     <string name="settings_theme_mode_light">Světlý</string>
     <string name="settings_theme_mode_dark">Tmavý</string>
@@ -352,9 +350,6 @@
     <string name="about_telegram_channel_summary">Získejte nejnovější aktualizace a novinky</string>
     <string name="about_telegram_group_summary">Připojte se ke komunitě a zapojte se do diskuzí</string>
     <string name="settings_jailbreak_reboot_warning">Nacházíte se v režimu jailbreak. Restartováním ztratíte přístup root a po spuštění zařízení budete muset provést jailbreak znovu. Opravdu restartovat?</string>
-    <string name="settings_ui_name_miuix">Miuix</string>
-    <string name="settings_ui_name_apatch">APatch</string>
-    <string name="settings_ui_mode_apatch_summary">Výchozí rozhraní APatch</string>
     <string name="mode_select_page_ota_url">Extrahovat a patchovat z URL OTA</string>
     <string name="mode_install_method_ota_url_summary">Extrahovat obraz boot z URL OTA a přímo patchovat</string>
     <string name="action_enter_ota_url">Zadat URL OTA</string>

@@ -331,8 +331,6 @@
     <string name="home_dialog_restore_image">Stok imajları geri yükle</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_theme_summary">Uygulama tema modunu seç</string>
-    <string name="settings_ui_mode">Arayüz Stili</string>
-    <string name="settings_ui_mode_miuix_summary">HyperOS\'a benzer</string>
     <string name="settings_theme_mode_system">Sistemi takip et</string>
     <string name="settings_theme_mode_light">Açık</string>
     <string name="settings_theme_mode_dark">Koyu</string>
@@ -354,9 +352,6 @@
     <string name="about_telegram_channel_summary">En son sürüm bilgilerini ve duyuruları alın</string>
     <string name="about_telegram_group_summary">Teknik tartışmalar için Telegram grubuna katılın</string>
     <string name="settings_jailbreak_reboot_warning">Jailbreak modundasınız. Yeniden başlatma root erişimini kaybettirir; cihaz açıldıktan sonra yeniden jailbreak yapmanız gerekir. Yine de yeniden başlatılsın mı?</string>
-    <string name="settings_ui_name_miuix">Miuix</string>
-    <string name="settings_ui_name_apatch">APatch</string>
-    <string name="settings_ui_mode_apatch_summary">APatch varsayılan arayüzü</string>
     <string name="mode_select_page_ota_url">OTA URL\'sinden çıkar ve yamala</string>
     <string name="mode_install_method_ota_url_summary">Bir OTA URL\'si girerek boot imajını çıkarın ve doğrudan yamalayın</string>
     <string name="action_enter_ota_url">OTA URL\'si gir</string>

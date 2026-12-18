@@ -12,6 +12,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,25 +32,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import me.bmax.apatch.R
-import me.bmax.apatch.ui.LocalUiMode
-import me.bmax.apatch.ui.UiMode
-import me.bmax.apatch.ui.component.APAlertDialog
-import me.bmax.apatch.ui.component.APButton
-import me.bmax.apatch.ui.component.APButtonVariant
-import me.bmax.apatch.ui.component.APCircularProgress
-import me.bmax.apatch.ui.component.APDivider
-import me.bmax.apatch.ui.component.APSurface
-import me.bmax.apatch.ui.component.APText
-import me.bmax.apatch.ui.theme.apatch.APatchTheme
 import me.bmax.apatch.util.ModuleRepo
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.CircularProgressIndicator as MiuixCircularProgressIndicator
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
-import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
-import top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
-import top.yukonga.miuix.kmp.window.WindowDialog
 
 @Composable
 fun OnlineModuleDetailDialog(
@@ -70,165 +60,80 @@ fun OnlineModuleDetailDialog(
         loading = false
         when {
             result.doc != null -> doc = result.doc
-
             doc == null && result.unavailable -> {
                 unavailable = true
                 unavailableMessage = result.error
             }
-
             doc == null -> failed = true
         }
     }
 
-    when (LocalUiMode.current) {
-        UiMode.APatch -> OnlineDetailDialogAPatch(
-            module = module,
-            doc = doc,
-            loading = loading,
-            failed = failed,
-            unavailable = unavailable,
-            unavailableMessage = unavailableMessage,
-            kpatchReady = kpatchReady,
-            onDismiss = onDismiss,
-            onRetry = { attempt++ },
-            onInstall = onInstall
-        )
+    val loadedDoc = doc
+    val currentUnavailableMessage = unavailableMessage
+    val title = loadedDoc?.name?.ifBlank { module.id } ?: module.id
+    val canUpdate = loadedDoc != null && updateAvailable(module, loadedDoc)
 
-        UiMode.Miuix -> OnlineDetailDialogMiuix(
-            module = module,
-            doc = doc,
-            loading = loading,
-            failed = failed,
-            unavailable = unavailable,
-            unavailableMessage = unavailableMessage,
-            kpatchReady = kpatchReady,
-            onDismiss = onDismiss,
-            onRetry = { attempt++ },
-            onInstall = onInstall
-        )
-    }
-}
-
-private fun updateAvailable(module: OnlineModule, doc: ModuleRepo.RepoModuleDoc): Boolean {
-    val installed = module.installedModule ?: return false
-    return ModuleRepo.isNewerVersion(doc, installed.version, installed.versionCode)
-}
-
-@Composable
-private fun statusText(module: OnlineModule, doc: ModuleRepo.RepoModuleDoc): String {
-    return when {
-        updateAvailable(module, doc) -> stringResource(
-            R.string.online_update_available,
-            doc.version
-        )
-
-        module.installed -> if (module.installedVersion.isBlank()) {
-            stringResource(R.string.online_installed)
-        } else {
-            stringResource(R.string.online_installed_version, module.installedVersion)
-        }
-
-        else -> ""
-    }
-}
-
-@Composable
-private fun OnlineDetailDialogAPatch(
-    module: OnlineModule,
-    doc: ModuleRepo.RepoModuleDoc?,
-    loading: Boolean,
-    failed: Boolean,
-    unavailable: Boolean,
-    unavailableMessage: String?,
-    kpatchReady: Boolean,
-    onDismiss: () -> Unit,
-    onRetry: () -> Unit,
-    onInstall: (ModuleRepo.RepoModuleDoc) -> Unit
-) {
-    val title = doc?.name?.ifBlank { module.id } ?: module.id
-    val canUpdate = doc != null && updateAvailable(module, doc)
-
-    APAlertDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
-        title = {
-            APText(
-                text = title,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-        },
+        title = { Text(text = title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         text = {
             Column {
                 when {
-                    loading && doc == null -> Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(96.dp),
+                    loading && loadedDoc == null -> Box(
+                        modifier = Modifier.fillMaxWidth().height(96.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        APCircularProgress()
+                        CircularProgressIndicator()
                     }
 
-                    unavailable && doc == null -> Column(
+                    unavailable && loadedDoc == null -> Column(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        APText(stringResource(R.string.online_not_available))
-                        if (!unavailableMessage.isNullOrBlank()) {
-                            APText(
-                                text = unavailableMessage,
-                                style = APatchTheme.typography.labelSmall,
-                                color = APatchTheme.colors.borderStrong
+                        Text(stringResource(R.string.online_not_available))
+                        if (!currentUnavailableMessage.isNullOrBlank()) {
+                            Text(
+                                text = currentUnavailableMessage,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
 
-                    failed && doc == null -> APText(
-                        text = stringResource(R.string.online_detail_failed)
-                    )
+                    failed && loadedDoc == null -> Text(stringResource(R.string.online_detail_failed))
 
-                    doc != null -> {
-                        val status = statusText(module, doc)
+                    loadedDoc != null -> {
+                        val status = statusText(module, loadedDoc)
                         if (status.isNotBlank()) {
-                            APText(
+                            Text(
                                 text = status,
-                                style = APatchTheme.typography.labelMedium,
-                                color = APatchTheme.colors.accent
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary
                             )
                             Spacer(Modifier.height(8.dp))
                         }
-                        APSurface(
+                        Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
-                            color = APatchTheme.colors.surface
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                         ) {
                             Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                InfoItemAPatch(
-                                    label = stringResource(R.string.module_info_version),
-                                    value = doc.version
+                                InfoItem(stringResource(R.string.module_info_version), loadedDoc.version)
+                                InfoItem(
+                                    stringResource(R.string.module_info_author),
+                                    loadedDoc.authors.joinToString(", ")
                                 )
-                                InfoItemAPatch(
-                                    label = stringResource(R.string.module_info_author),
-                                    value = doc.authors.joinToString(", ")
-                                )
-                                if (doc.license.isNotBlank()) {
-                                    InfoItemAPatch(
-                                        label = stringResource(R.string.module_info_license),
-                                        value = doc.license
-                                    )
+                                if (loadedDoc.license.isNotBlank()) {
+                                    InfoItem(stringResource(R.string.module_info_license), loadedDoc.license)
                                 }
-                                val description =
-                                    doc.descriptionText().ifBlank { doc.summaryText() }
+                                val description = loadedDoc.descriptionText().ifBlank { loadedDoc.summaryText() }
                                 if (description.isNotBlank()) {
-                                    APDivider()
-                                    APText(
+                                    HorizontalDivider()
+                                    Text(
                                         text = description,
-                                        style = APatchTheme.typography.bodyMedium,
-                                        color = APatchTheme.colors.textPrimary,
+                                        style = MaterialTheme.typography.bodyMedium,
                                         maxLines = 10,
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier
@@ -240,10 +145,10 @@ private fun OnlineDetailDialogAPatch(
                         }
                         if (module.kpm && !kpatchReady) {
                             Spacer(Modifier.height(8.dp))
-                            APText(
+                            Text(
                                 text = stringResource(R.string.kpm_kp_not_installed),
-                                style = APatchTheme.typography.labelSmall,
-                                color = APatchTheme.colors.danger
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.error
                             )
                         }
                     }
@@ -252,212 +157,60 @@ private fun OnlineDetailDialogAPatch(
         },
         confirmButton = {
             when {
-                doc != null && doc.downloadUrl.isNotBlank() &&
-                    (!module.installed || canUpdate) -> APButton(
-                    onClick = { onInstall(doc) },
-                    enabled = !module.kpm || kpatchReady,
-                    variant = APButtonVariant.Primary,
+                loadedDoc != null && loadedDoc.downloadUrl.isNotBlank() &&
+                    (!module.installed || canUpdate) -> TextButton(
+                    onClick = { loadedDoc.let(onInstall) },
+                    enabled = !module.kpm || kpatchReady
                 ) {
-                    APText(
-                        stringResource(
-                            if (canUpdate) R.string.online_update else R.string.online_install
-                        ),
-                        style = APatchTheme.typography.labelLarge,
-                    )
+                    Text(stringResource(if (canUpdate) R.string.online_update else R.string.online_install))
                 }
 
-                failed && doc == null -> APButton(
-                    onClick = onRetry,
-                    variant = APButtonVariant.Primary,
-                ) {
-                    APText(stringResource(R.string.online_retry), style = APatchTheme.typography.labelLarge)
+                failed && loadedDoc == null -> TextButton(onClick = { attempt++ }) {
+                    Text(stringResource(R.string.online_retry))
                 }
             }
         },
         dismissButton = {
-            APButton(onClick = onDismiss, variant = APButtonVariant.Secondary) {
-                APText(stringResource(android.R.string.cancel), style = APatchTheme.typography.labelLarge)
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(android.R.string.cancel))
             }
         }
     )
 }
 
+private fun updateAvailable(module: OnlineModule, doc: ModuleRepo.RepoModuleDoc): Boolean {
+    val installed = module.installedModule ?: return false
+    return ModuleRepo.isNewerVersion(doc, installed.version, installed.versionCode)
+}
+
 @Composable
-private fun OnlineDetailDialogMiuix(
-    module: OnlineModule,
-    doc: ModuleRepo.RepoModuleDoc?,
-    loading: Boolean,
-    failed: Boolean,
-    unavailable: Boolean,
-    unavailableMessage: String?,
-    kpatchReady: Boolean,
-    onDismiss: () -> Unit,
-    onRetry: () -> Unit,
-    onInstall: (ModuleRepo.RepoModuleDoc) -> Unit
-) {
-    val title = doc?.name?.ifBlank { module.id } ?: module.id
-    val canUpdate = doc != null && updateAvailable(module, doc)
-
-    WindowDialog(
-        show = true,
-        title = title,
-        onDismissRequest = onDismiss
-    ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            when {
-                loading && doc == null -> Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(96.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    MiuixCircularProgressIndicator()
-                }
-
-                unavailable && doc == null -> Column(
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    MiuixText(
-                        text = stringResource(R.string.online_not_available),
-                        fontSize = 14.sp,
-                        color = colorScheme.onSurfaceVariantSummary
-                    )
-                    if (!unavailableMessage.isNullOrBlank()) {
-                        MiuixText(
-                            text = unavailableMessage,
-                            fontSize = 12.sp,
-                            color = colorScheme.onSurfaceVariantSummary
-                        )
-                    }
-                }
-
-                failed && doc == null -> MiuixText(
-                    text = stringResource(R.string.online_detail_failed),
-                    fontSize = 14.sp,
-                    color = colorScheme.onSurfaceVariantSummary
-                )
-
-                doc != null -> {
-                    val status = statusText(module, doc)
-                    if (status.isNotBlank()) {
-                        MiuixText(
-                            text = status,
-                            fontSize = 12.sp,
-                            color = colorScheme.primary
-                        )
-                        Spacer(Modifier.height(6.dp))
-                    }
-                    Column(
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        InfoItemMiuix(
-                            label = stringResource(R.string.module_info_version),
-                            value = doc.version
-                        )
-                        InfoItemMiuix(
-                            label = stringResource(R.string.module_info_author),
-                            value = doc.authors.joinToString(", ")
-                        )
-                        if (doc.license.isNotBlank()) {
-                            InfoItemMiuix(
-                                label = stringResource(R.string.module_info_license),
-                                value = doc.license
-                            )
-                        }
-                        val description = doc.descriptionText().ifBlank { doc.summaryText() }
-                        if (description.isNotBlank()) {
-                            MiuixText(
-                                text = description,
-                                fontSize = 14.sp,
-                                color = colorScheme.onSurface,
-                                maxLines = 10,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                    if (module.kpm && !kpatchReady) {
-                        Spacer(Modifier.height(8.dp))
-                        MiuixText(
-                            text = stringResource(R.string.kpm_kp_not_installed),
-                            fontSize = 12.sp,
-                            color = colorScheme.error
-                        )
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(12.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
-                MiuixTextButton(
-                    text = stringResource(android.R.string.cancel),
-                    onClick = onDismiss,
-                    modifier = Modifier.weight(1f)
-                )
-                when {
-                    failed && doc == null -> MiuixTextButton(
-                        text = stringResource(R.string.online_retry),
-                        onClick = onRetry,
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.textButtonColorsPrimary()
-                    )
-
-                    doc != null && doc.downloadUrl.isNotBlank() &&
-                        (!module.installed || canUpdate) -> MiuixTextButton(
-                        text = stringResource(
-                            if (canUpdate) R.string.online_update else R.string.online_install
-                        ),
-                        onClick = { onInstall(doc) },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
-                        enabled = !module.kpm || kpatchReady
-                    )
-                }
-            }
+private fun statusText(module: OnlineModule, doc: ModuleRepo.RepoModuleDoc): String {
+    return when {
+        updateAvailable(module, doc) -> stringResource(R.string.online_update_available, doc.version)
+        module.installed -> if (module.installedVersion.isBlank()) {
+            stringResource(R.string.online_installed)
+        } else {
+            stringResource(R.string.online_installed_version, module.installedVersion)
         }
+        else -> ""
     }
 }
 
 @Composable
-private fun InfoItemAPatch(label: String, value: String) {
+private fun InfoItem(label: String, value: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        APText(
+        Text(
             text = label,
-            style = APatchTheme.typography.bodyMedium,
-            color = APatchTheme.colors.textSecondary
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        APText(
+        Text(
             text = value,
-            style = APatchTheme.typography.bodyMedium,
-            color = APatchTheme.colors.textPrimary,
-            textAlign = TextAlign.End
-        )
-    }
-}
-
-@Composable
-private fun InfoItemMiuix(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        MiuixText(
-            text = label,
-            fontSize = 12.sp,
-            color = colorScheme.onSurfaceVariantSummary
-        )
-        MiuixText(
-            text = value,
-            fontSize = 14.sp,
-            color = colorScheme.onSurface,
+            style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.End
         )
     }

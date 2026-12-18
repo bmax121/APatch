@@ -329,8 +329,6 @@
     <string name="home_dialog_restore_image">Gendan images</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_theme_summary">Vælg temaindstilling</string>
-    <string name="settings_ui_mode">Brugerfladestil</string>
-    <string name="settings_ui_mode_miuix_summary">Ligner HyperOS</string>
     <string name="settings_theme_mode_system">Følg systemet</string>
     <string name="settings_theme_mode_light">Lys</string>
     <string name="settings_theme_mode_dark">Mørk</string>
@@ -352,9 +350,6 @@
     <string name="about_telegram_channel_summary">Få de seneste udgivelser og nyheder</string>
     <string name="about_telegram_group_summary">Deltag i vores fællesskab for diskussioner</string>
     <string name="settings_jailbreak_reboot_warning">Du er i jailbreak-tilstand. Genstart vil miste root-adgang, og du skal jailbreak igen, når enheden er startet. Vil du genstarte alligevel?</string>
-    <string name="settings_ui_name_miuix">Miuix</string>
-    <string name="settings_ui_name_apatch">APatch</string>
-    <string name="settings_ui_mode_apatch_summary">APatch-standardgrænseflade</string>
     <string name="mode_select_page_ota_url">Udpak og patch fra OTA-URL</string>
     <string name="mode_install_method_ota_url_summary">Udpak boot-image fra en OTA-URL, og patch det direkte</string>
     <string name="action_enter_ota_url">Indtast OTA-URL</string>

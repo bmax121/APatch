@@ -6,28 +6,25 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.core.net.toUri
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.toRoute
-import me.bmax.apatch.ui.LocalUiMode
 import me.bmax.apatch.ui.MainScreen
-import me.bmax.apatch.ui.UiMode
 import me.bmax.apatch.ui.component.moduleinstalldialog.ModuleInstallDialog
 import me.bmax.apatch.ui.page.about.AboutScreen
 import me.bmax.apatch.ui.page.online.OnlineScreen
 import me.bmax.apatch.ui.page.patch.PatchesScreen
-import me.bmax.apatch.ui.page.theme.ThemeScreen
 import me.bmax.apatch.ui.page.patchmode.PatchMode
 import me.bmax.apatch.ui.page.terminal.TerminalScreen
-import me.bmax.apatch.ui.theme.apatch.APatchTheme
-import top.yukonga.miuix.kmp.basic.Surface
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import me.bmax.apatch.ui.page.theme.ThemeScreen
 
 @Composable
 fun NavGraph() {
@@ -35,10 +32,7 @@ fun NavGraph() {
 
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = when (LocalUiMode.current) {
-            UiMode.Miuix -> MiuixTheme.colorScheme.surface
-            UiMode.APatch -> APatchTheme.colors.background
-        }
+        color = MaterialTheme.colorScheme.background
     ) {
         NavHost(
             navController = navigator.navController,

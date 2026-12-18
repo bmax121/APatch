@@ -329,8 +329,6 @@
     <string name="home_dialog_restore_image">Originele images herstellen</string>
     <string name="settings_theme">Thema</string>
     <string name="settings_theme_summary">Kies de themamodus</string>
-    <string name="settings_ui_mode">Interfacestijl</string>
-    <string name="settings_ui_mode_miuix_summary">Vergelijkbaar met HyperOS</string>
     <string name="settings_theme_mode_system">Systeemstandaard</string>
     <string name="settings_theme_mode_light">Licht</string>
     <string name="settings_theme_mode_dark">Donker</string>
@@ -352,9 +350,6 @@
     <string name="about_telegram_channel_summary">Ontvang de nieuwste releases en aankondigingen</string>
     <string name="about_telegram_group_summary">Sluit je aan bij onze community voor discussies</string>
     <string name="settings_jailbreak_reboot_warning">Je bevindt je in de jailbreakmodus. Bij een herstart verlies je root-toegang en moet je na het opstarten van het apparaat opnieuw jailbreaken. Toch herstarten?</string>
-    <string name="settings_ui_name_miuix">Miuix</string>
-    <string name="settings_ui_name_apatch">APatch</string>
-    <string name="settings_ui_mode_apatch_summary">APatch-standaardinterface</string>
     <string name="mode_select_page_ota_url">Extraheren en patchen vanaf OTA-URL</string>
     <string name="mode_install_method_ota_url_summary">Boot-image rechtstreeks vanaf een OTA-URL extraheren en patchen</string>
     <string name="action_enter_ota_url">OTA-URL invoeren</string>

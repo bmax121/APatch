@@ -329,8 +329,6 @@
     <string name="home_dialog_restore_image">Ibalik ang mga Stock Image</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_theme_summary">Pumili ng mode ng tema</string>
-    <string name="settings_ui_mode">Estilo ng UI</string>
-    <string name="settings_ui_mode_miuix_summary">Katulad ng HyperOS</string>
     <string name="settings_theme_mode_system">Sundin ang system</string>
     <string name="settings_theme_mode_light">Maliwanag</string>
     <string name="settings_theme_mode_dark">Madilim</string>
@@ -352,9 +350,6 @@
     <string name="about_telegram_channel_summary">Mag-subscribe para sa pinakabagong update at balita</string>
     <string name="about_telegram_group_summary">Sumali sa aming community para sa mga talakayan</string>
     <string name="settings_jailbreak_reboot_warning">Nasa jailbreak mode ka. Kapag nag-reboot, mawawala ang root access, at kailangan mong mag-jailbreak muli pagkatapos mag-boot ang device. Mag-reboot pa rin?</string>
-    <string name="settings_ui_name_miuix">Miuix</string>
-    <string name="settings_ui_name_apatch">APatch</string>
-    <string name="settings_ui_mode_apatch_summary">Default na interface ng APatch</string>
     <string name="mode_select_page_ota_url">I-extract at i-patch mula sa OTA URL</string>
     <string name="mode_install_method_ota_url_summary">I-extract ang boot image mula sa OTA URL at i-patch nang direkta</string>
     <string name="action_enter_ota_url">Ilagay ang OTA URL</string>
