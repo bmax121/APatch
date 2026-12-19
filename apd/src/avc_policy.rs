@@ -28,6 +28,7 @@ allow domain init process sigchld
 allow domain init fd use
 allow domain init fifo_file { write read open getattr }
 allow domain init unix_stream_socket { read write getopt setopt shutdown }
+allow netd init { tcp_socket udp_socket rawip_socket icmp_socket } { read write getattr getopt setopt }
 "#;
 
 /// Magisk compatibility rules (virtual types + kernel file access),
