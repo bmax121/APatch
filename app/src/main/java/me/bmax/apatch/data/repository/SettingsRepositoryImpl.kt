@@ -7,7 +7,7 @@ import kotlinx.coroutines.withContext
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.Natives
 import me.bmax.apatch.apApp
-import me.bmax.apatch.util.getRootShell
+import me.bmax.apatch.util.APConfig
 import me.bmax.apatch.util.rootShellForResult
 import java.io.File
 import androidx.core.content.edit
@@ -33,22 +33,16 @@ object SettingsRepositoryImpl : SettingsRepository {
     override fun setPageScale(scale: Float) { prefs.edit { putFloat("page_scale", scale.coerceIn(0.8f, 1.1f)) } }
 
     override suspend fun isGlobalNamespaceEnabled(): Boolean = withContext(Dispatchers.IO) {
-        val shell = getRootShell()
-        val result = com.topjohnwu.superuser.ShellUtils.fastCmd(
-            shell, "cat ${APApplication.GLOBAL_NAMESPACE_FILE}"
-        )
-        Log.i(TAG, "is global namespace enabled: $result")
-        result == "1"
+        val enabled = APConfig.isGlobalNamespaceEnabled()
+        Log.i(TAG, "is global namespace enabled: $enabled")
+        enabled
     }
 
     override suspend fun setGlobalNamespaceEnabled(enabled: Boolean): Boolean =
         withContext(Dispatchers.IO) {
-            val value = if (enabled) "1" else "0"
-            val result = getRootShell().newJob()
-                .add("echo $value > ${APApplication.GLOBAL_NAMESPACE_FILE}")
-                .exec()
-            Log.i(TAG, "setGlobalNamespaceEnabled result: ${result.isSuccess}")
-            result.isSuccess
+            val success = APConfig.setGlobalNamespaceEnabled(enabled)
+            Log.i(TAG, "setGlobalNamespaceEnabled result: $success")
+            success
         }
 
     override suspend fun calculateCacheSize(): Long = withContext(Dispatchers.IO) {

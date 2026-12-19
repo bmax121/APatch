@@ -120,9 +120,32 @@ pub fn get_policy_main(args: &[String]) -> Result<SePolicy> {
     Ok(sepol)
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SelinuxMode {
+    MagiskPolicy,
+    SelinuxHide,
+    AvcMode,
+}
+
+pub fn read_selinux_mode() -> SelinuxMode {
+    match crate::utils::read_config_value("selinux_mode").as_deref() {
+        Some("avc_mode") => SelinuxMode::AvcMode,
+        Some("selinux_hide") => SelinuxMode::SelinuxHide,
+        _ => SelinuxMode::MagiskPolicy,
+    }
+}
+
+pub fn is_avc_mode() -> bool {
+    read_selinux_mode() == SelinuxMode::AvcMode
+}
+
 /// Load the live SELinux policy, apply Magisk rules and push it into the kernel.
 /// Equivalent to `magiskpolicy --magisk --live`.
 pub fn apply_magisk_policy_live() -> Result<()> {
+    if is_avc_mode() {
+        log::info!("avc_mode enabled, applying minimal base root IPC rules via kernel AVC engine");
+        return crate::avc_policy::apply_base_root_rules(None);
+    }
     let mut sepol = get_policy_main(&["magiskpolicy".to_string(), "--live".to_string()])
         .context("Cannot load policy")?;
     sepol.magisk_rules();
@@ -135,6 +158,15 @@ pub fn apply_magisk_policy_live() -> Result<()> {
 /// Execute magiskpolicy logic
 /// Subcommand will direct call that, skip run_from_args
 pub fn execute(cli: &Args) -> Result<()> {
+    if cli.live && cli.save.is_none() && !cli.print_rules && is_avc_mode() {
+        if cli.magisk || !cli.apply.is_empty() || !cli.policies.is_empty() {
+            log::info!("avc_mode enabled, applying magiskpolicy rules via kernel AVC engine");
+            crate::avc_policy::apply_live_statements(cli.magisk, &cli.apply, &cli.policies, None)?;
+        } else {
+            log::info!("avc_mode enabled, skip magiskpolicy --live");
+        }
+        return Ok(());
+    }
     // Validate mutually exclusive options
     let load_count = cli.load.iter().count() + cli.compile_split as usize + cli.load_split as usize;
     if load_count > 1 {
@@ -185,9 +217,23 @@ fn execute_next(cli: &Args, sepol: &mut SePolicy) -> Result<()> {
     }
 
     if cli.live {
-        sepol
-            .to_file("/sys/fs/selinux/load")
-            .context("Cannot apply policy")?;
+        if is_avc_mode() {
+            if cli.magisk || !cli.apply.is_empty() || !cli.policies.is_empty() {
+                log::info!("avc_mode enabled, applying rules via kernel AVC engine");
+                crate::avc_policy::apply_live_statements(
+                    cli.magisk,
+                    &cli.apply,
+                    &cli.policies,
+                    None,
+                )?;
+            } else {
+                log::info!("avc_mode enabled, skip live sepolicy load");
+            }
+        } else {
+            sepol
+                .to_file("/sys/fs/selinux/load")
+                .context("Cannot apply policy")?;
+        }
     }
 
     if let Some(ref file) = cli.save {

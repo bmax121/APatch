@@ -24,10 +24,10 @@ import me.bmax.apatch.R
 import me.bmax.apatch.apApp
 import me.bmax.apatch.data.repository.SettingsRepository
 import me.bmax.apatch.data.repository.SettingsRepositoryImpl
+import me.bmax.apatch.util.APConfig
 import me.bmax.apatch.util.getKernelVersionCode
 import me.bmax.apatch.util.isGkiKernel
 import me.bmax.apatch.util.isJailbreakMode
-import me.bmax.apatch.util.rootShellForResult
 
 class SettingsViewModel(
     private val settingsRepo: SettingsRepository = SettingsRepositoryImpl
@@ -41,6 +41,7 @@ class SettingsViewModel(
         refreshCacheSize()
         refreshSuPath()
         refreshJailbreakState()
+        refreshConfigSettings()
     }
 
     private fun refreshJailbreakState() {
@@ -65,7 +66,6 @@ class SettingsViewModel(
 
         _uiState.update {
             it.copy(
-                selinuxHideEnabled = settingsRepo.getBoolean(SELINUX_HIDE_PREF, false),
                 enableWebDebugging = settingsRepo.getBoolean("enable_web_debugging", false),
                 checkUpdate = settingsRepo.getBoolean("check_update", true),
                 currentLanguageIndex = languagesValues.indexOf(tag).coerceAtLeast(0),
@@ -95,14 +95,27 @@ class SettingsViewModel(
                     )
                 }
 
-                val globalMount = if (kReady && aReady) {
+                val config = if (kReady && aReady) {
                     withContext(Dispatchers.IO) {
-                        settingsRepo.isGlobalNamespaceEnabled()
+                        APConfig.readAll()
                     }
                 } else {
-                    false
+                    emptyMap()
                 }
-                _uiState.update { it.copy(isGlobalNamespaceEnabled = globalMount) }
+                _uiState.update {
+                    it.copy(
+                        isGlobalNamespaceEnabled = if (kReady && aReady) {
+                            APConfig.isGlobalNamespaceEnabled(config)
+                        } else {
+                            false
+                        },
+                        selinuxMode = if (kReady && aReady) {
+                            SelinuxMode.fromConfigValue(config[APConfig.KEY_SELINUX_MODE])
+                        } else {
+                            SelinuxMode.MAGISKPOLICY
+                        }
+                    )
+                }
             }
         }
     }
@@ -130,36 +143,46 @@ class SettingsViewModel(
         }
     }
 
+    fun refreshConfigSettings() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val config = APConfig.readAll()
+            val mode = SelinuxMode.fromConfigValue(config[APConfig.KEY_SELINUX_MODE])
+            val globalMount = APConfig.isGlobalNamespaceEnabled(config)
+            _uiState.update {
+                it.copy(
+                    selinuxMode = mode,
+                    isGlobalNamespaceEnabled = globalMount
+                )
+            }
+        }
+    }
+
     /**
-     * Enabling SELinux hide on an untested kernel asks for confirmation first;
-     * disabling is always safe and applied immediately.
+     * Selecting SELinux hide on an untested kernel asks for confirmation first;
+     * other modes are applied immediately.
      */
-    fun requestSelinuxHide(enabled: Boolean) {
-        if (enabled && _uiState.value.selinuxHideNeedsWarning) {
+    fun requestSelinuxMode(mode: SelinuxMode) {
+        if (mode == _uiState.value.selinuxMode) return
+        if (mode == SelinuxMode.SELINUX_HIDE && _uiState.value.selinuxHideNeedsWarning) {
             showDialog(SettingDialogType.SELINUX_HIDE_WARNING)
         } else {
-            applySelinuxHide(enabled)
+            applySelinuxMode(mode)
         }
     }
 
     fun confirmSelinuxHide() {
         dismissDialog()
-        applySelinuxHide(true)
+        applySelinuxMode(SelinuxMode.SELINUX_HIDE)
     }
 
-    private fun applySelinuxHide(enabled: Boolean) {
+    private fun applySelinuxMode(mode: SelinuxMode) {
         viewModelScope.launch(Dispatchers.IO) {
-            val command = if (enabled) {
-                "touch ${APApplication.SELINUX_HIDE_FILE}"
-            } else {
-                "rm -f ${APApplication.SELINUX_HIDE_FILE}"
-            }
-            val success = runCatching { rootShellForResult(command).isSuccess }
-                .getOrDefault(false)
-            Log.d("SelinuxHideToggle", "$command result: $success")
+            val success = APConfig.set(APConfig.KEY_SELINUX_MODE, mode.configValue)
+            Log.d("SelinuxMode", "set ${mode.configValue} result: $success")
             if (success) {
-                settingsRepo.setBoolean(SELINUX_HIDE_PREF, enabled)
-                _uiState.update { it.copy(selinuxHideEnabled = enabled) }
+                _uiState.update { it.copy(selinuxMode = mode) }
+            } else {
+                refreshConfigSettings()
             }
         }
     }
@@ -216,9 +239,5 @@ class SettingsViewModel(
             // Recreate the activity so attachBaseContext() re-applies the locale.
             (context as? Activity)?.recreate()
         }
-    }
-
-    companion object {
-        private const val SELINUX_HIDE_PREF = "selinux_hide_enabled"
     }
 }

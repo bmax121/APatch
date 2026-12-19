@@ -186,7 +186,23 @@ fn foreach_active_module(f: impl FnMut(&Path) -> Result<()>) -> Result<()> {
     foreach_module(ModuleType::Active, f)
 }
 
+pub fn load_sepolicy_rule_avc(superkey: Option<&str>) -> Result<()> {
+    let files = crate::avc_policy::collect_active_module_rule_files(Path::new(defs::MODULE_DIR));
+    if files.is_empty() {
+        info!("avc_mode enabled, no module sepolicy.rule found, keeping minimal base root rules");
+        return Ok(());
+    }
+    info!(
+        "avc_mode enabled, loading {} module sepolicy.rule file(s) into kernel AVC engine",
+        files.len()
+    );
+    crate::avc_policy::load_module_rule_files(&files, superkey)
+}
+
 pub fn load_sepolicy_rule() -> Result<()> {
+    if crate::sepolicy::is_avc_mode() {
+        return load_sepolicy_rule_avc(None);
+    }
     foreach_active_module(|path| {
         let rule_file = path.join("sepolicy.rule");
         if !rule_file.exists() {

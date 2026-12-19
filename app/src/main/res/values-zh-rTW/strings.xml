@@ -220,6 +220,11 @@
     <string name="search">搜尋</string>
     <string name="search_apps">搜尋應用程式</string>
     <string name="search_modules">搜尋模組</string>
+    <string name="settings_selinux_mode">SELinux 模式</string>
+    <string name="settings_selinux_mode_summary">選擇開機時 SELinux 規則的套用方式（重新開機後生效）。安全模式可停用核心隱藏/繞過。</string>
+    <string name="settings_selinux_mode_magiskpolicy">關閉</string>
+    <string name="settings_selinux_mode_hide">SELinux 隱藏</string>
+    <string name="settings_selinux_mode_avc">AVC 繞過</string>
     <string name="settings_selinux_hide">隱藏SELinux修改（測試）</string>
     <string name="settings_selinux_hide_summary">隱藏 SELinux 的修改以防止被使用者程序偵測到（此功能可能不穩定）。安全模式可停用此功能。</string>
     <string name="settings_selinux_hide_warning_title">警告</string>

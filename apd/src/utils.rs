@@ -212,3 +212,26 @@ pub fn get_tmp_path() -> &'static str {
     }
     ""
 }
+
+pub fn read_config_value(key: &str) -> Option<String> {
+    let content = std::fs::read_to_string(defs::CONFIG_FILE).ok()?;
+    for raw_line in content.lines() {
+        let line = raw_line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        if let Some((k, v)) = line.split_once('=')
+            && k.trim() == key
+        {
+            return Some(v.trim().to_string());
+        }
+    }
+    None
+}
+
+pub fn is_global_namespace_enabled() -> bool {
+    matches!(
+        read_config_value("global_namespace").as_deref(),
+        Some("1" | "true")
+    )
+}

@@ -1,5 +1,8 @@
 package me.bmax.apatch.ui.page.online
 
+import android.content.Context
+import android.content.Intent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,9 +12,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,11 +27,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.LocalUiMode
 import me.bmax.apatch.ui.UiMode
@@ -34,12 +44,14 @@ import me.bmax.apatch.ui.component.APButton
 import me.bmax.apatch.ui.component.APButtonVariant
 import me.bmax.apatch.ui.component.APCircularProgress
 import me.bmax.apatch.ui.component.APDivider
+import me.bmax.apatch.ui.component.APIcon
 import me.bmax.apatch.ui.component.APSurface
 import me.bmax.apatch.ui.component.APText
 import me.bmax.apatch.ui.theme.apatch.APatchTheme
 import me.bmax.apatch.util.ModuleRepo
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator as MiuixCircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
@@ -147,6 +159,8 @@ private fun OnlineDetailDialogAPatch(
 ) {
     val title = doc?.name?.ifBlank { module.id } ?: module.id
     val canUpdate = doc != null && updateAvailable(module, doc)
+    val context = LocalContext.current
+    val githubUrl = ModuleRepo.resolveGithubUrl(doc?.sourceUrl.orEmpty(), module.repo.rawUrlOrigin)
 
     APAlertDialog(
         onDismissRequest = onDismiss,
@@ -221,6 +235,13 @@ private fun OnlineDetailDialogAPatch(
                                         value = doc.license
                                     )
                                 }
+                                if (githubUrl != null) {
+                                    GithubLinkItemAPatch(
+                                        label = stringResource(R.string.about_github),
+                                        value = ModuleRepo.formatGithubLabel(githubUrl),
+                                        onClick = { openExternalUrl(context, githubUrl) }
+                                    )
+                                }
                                 val description =
                                     doc.descriptionText().ifBlank { doc.summaryText() }
                                 if (description.isNotBlank()) {
@@ -247,6 +268,14 @@ private fun OnlineDetailDialogAPatch(
                             )
                         }
                     }
+                }
+                if (doc == null && !loading && githubUrl != null) {
+                    Spacer(Modifier.height(10.dp))
+                    GithubLinkItemAPatch(
+                        label = stringResource(R.string.about_github),
+                        value = ModuleRepo.formatGithubLabel(githubUrl),
+                        onClick = { openExternalUrl(context, githubUrl) }
+                    )
                 }
             }
         },
@@ -297,6 +326,8 @@ private fun OnlineDetailDialogMiuix(
 ) {
     val title = doc?.name?.ifBlank { module.id } ?: module.id
     val canUpdate = doc != null && updateAvailable(module, doc)
+    val context = LocalContext.current
+    val githubUrl = ModuleRepo.resolveGithubUrl(doc?.sourceUrl.orEmpty(), module.repo.rawUrlOrigin)
 
     WindowDialog(
         show = true,
@@ -365,6 +396,13 @@ private fun OnlineDetailDialogMiuix(
                                 value = doc.license
                             )
                         }
+                        if (githubUrl != null) {
+                            GithubLinkItemMiuix(
+                                label = stringResource(R.string.about_github),
+                                value = ModuleRepo.formatGithubLabel(githubUrl),
+                                onClick = { openExternalUrl(context, githubUrl) }
+                            )
+                        }
                         val description = doc.descriptionText().ifBlank { doc.summaryText() }
                         if (description.isNotBlank()) {
                             MiuixText(
@@ -384,6 +422,17 @@ private fun OnlineDetailDialogMiuix(
                             color = colorScheme.error
                         )
                     }
+                }
+            }
+
+            if (doc == null && !loading && githubUrl != null) {
+                Spacer(Modifier.height(10.dp))
+                Box(modifier = Modifier.padding(horizontal = 12.dp)) {
+                    GithubLinkItemMiuix(
+                        label = stringResource(R.string.about_github),
+                        value = ModuleRepo.formatGithubLabel(githubUrl),
+                        onClick = { openExternalUrl(context, githubUrl) }
+                    )
                 }
             }
 
@@ -459,6 +508,101 @@ private fun InfoItemMiuix(label: String, value: String) {
             fontSize = 14.sp,
             color = colorScheme.onSurface,
             textAlign = TextAlign.End
+        )
+    }
+}
+
+@Composable
+private fun GithubLinkItemAPatch(label: String, value: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        APText(
+            text = label,
+            style = APatchTheme.typography.bodyMedium,
+            color = APatchTheme.colors.textSecondary
+        )
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            APText(
+                text = value,
+                style = APatchTheme.typography.bodyMedium.copy(
+                    textDecoration = TextDecoration.Underline
+                ),
+                color = APatchTheme.colors.accent,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.End,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            APIcon(
+                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                contentDescription = label,
+                tint = APatchTheme.colors.accent,
+                modifier = Modifier.size(15.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun GithubLinkItemMiuix(label: String, value: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        MiuixText(
+            text = label,
+            fontSize = 12.sp,
+            color = colorScheme.onSurfaceVariantSummary
+        )
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            MiuixText(
+                text = value,
+                fontSize = 14.sp,
+                color = colorScheme.primary,
+                textDecoration = TextDecoration.Underline,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.End,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            MiuixIcon(
+                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                contentDescription = label,
+                tint = colorScheme.primary,
+                modifier = Modifier.size(15.dp)
+            )
+        }
+    }
+}
+
+private fun openExternalUrl(context: Context, url: String) {
+    runCatching {
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
     }
 }

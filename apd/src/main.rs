@@ -1,5 +1,6 @@
 mod apd;
 mod assets;
+mod avc_policy;
 mod cli;
 mod defs;
 mod event;

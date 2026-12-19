@@ -110,15 +110,24 @@ fun SettingScreenMiuix(
                         )
                     }
 
-                    // Hide SELinux modification
+                    // SELinux mode
                     if (uiState.isKpatchReady && uiState.isApatchReady) {
-                        SwitchItem(
-                            title = stringResource(R.string.settings_selinux_hide),
-                            summary = stringResource(R.string.settings_selinux_hide_summary),
+                        val selinuxModeItems = listOf(
+                            stringResource(R.string.settings_selinux_mode_magiskpolicy),
+                            stringResource(R.string.settings_selinux_mode_hide),
+                            stringResource(R.string.settings_selinux_mode_avc),
+                        )
+                        DropdownItem(
+                            title = stringResource(R.string.settings_selinux_mode),
+                            summary = stringResource(R.string.settings_selinux_mode_summary),
+                            items = selinuxModeItems,
+                            selectedIndex = uiState.selinuxMode.ordinal,
                             icon = Icons.Filled.Security,
-                            checked = uiState.selinuxHideEnabled,
-                            enabled = uiState.kernelSupported || uiState.selinuxHideEnabled,
-                            onCheckedChange = { viewModel.requestSelinuxHide(it) }
+                            onSelectedIndexChange = { index ->
+                                SelinuxMode.entries.getOrNull(index)?.let {
+                                    viewModel.requestSelinuxMode(it)
+                                }
+                            }
                         )
                     }
 

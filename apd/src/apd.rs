@@ -268,16 +268,18 @@ pub fn root_shell() -> Result<()> {
     // escape from the current cgroup and become session leader
     // WARNING!!! This cause some root shell hang forever!
     // command = command.process_group(0);
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    let global_namespace_enable = utils::is_global_namespace_enabled();
+    #[cfg(not(any(target_os = "linux", target_os = "android")))]
+    let global_namespace_enable = false;
+
     command = unsafe {
         command.pre_exec(move || {
             umask(0o22);
             utils::switch_cgroups();
 
             // switch to global mount namespace
-            #[cfg(any(target_os = "linux", target_os = "android"))]
-            let global_namespace_enable =
-                std::fs::read_to_string(defs::GLOBAL_NAMESPACE_FILE).unwrap_or("0".to_string());
-            if global_namespace_enable.trim() == "1" || mount_master {
+            if global_namespace_enable || mount_master {
                 let _ = utils::switch_mnt_ns(1);
             }
 

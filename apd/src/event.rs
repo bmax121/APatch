@@ -47,11 +47,18 @@ pub fn on_post_data_fs(superkey: Option<String>) -> Result<()> {
     #[cfg(unix)]
     init_load_su_path(&superkey);
 
-    let mut sepol = get_policy_main(&["magiskpolicy".to_string(), "--live".to_string()])?;
-    sepol.magisk_rules();
-    sepol
-        .to_file("/sys/fs/selinux/load")
-        .context("Cannot apply policy")?;
+    if crate::sepolicy::is_avc_mode() {
+        info!("avc_mode enabled, loading minimal base root IPC rules via kernel AVC engine");
+        if let Err(e) = crate::avc_policy::init_base_root_rules(superkey.as_deref()) {
+            warn!("init avc base root rules failed: {e}");
+        }
+    } else {
+        let mut sepol = get_policy_main(&["magiskpolicy".to_string(), "--live".to_string()])?;
+        sepol.magisk_rules();
+        sepol
+            .to_file("/sys/fs/selinux/load")
+            .context("Cannot apply policy")?;
+    }
 
     info!("Re-privilege apd profile after injecting sepolicy");
     supercall::privilege_apd_profile(&superkey);
@@ -182,7 +189,11 @@ pub fn on_post_data_fs(superkey: Option<String>) -> Result<()> {
     }
 
     // load sepolicy.rule
-    if module::load_sepolicy_rule().is_err() {
+    if crate::sepolicy::is_avc_mode() {
+        if let Err(e) = module::load_sepolicy_rule_avc(superkey.as_deref()) {
+            warn!("load avc sepolicy.rule failed: {e}");
+        }
+    } else if module::load_sepolicy_rule().is_err() {
         warn!("load sepolicy.rule failed");
     }
 

@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.bmax.apatch.apApp
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
@@ -41,6 +42,7 @@ object ModuleRepo {
          * been read yet.
          */
         val stars: Int = 0,
+        val rawUrlOrigin: String = "",
     )
 
     /** Result of reading a module document: content, a server error, or no pointer yet. */
@@ -99,6 +101,7 @@ object ModuleRepo {
                 author = obj.optString("author"),
                 description = obj.optString("description"),
                 stars = obj.optInt("stars", 0),
+                rawUrlOrigin = obj.optString("raw_url_origin"),
             )
         }
     }
@@ -208,6 +211,38 @@ object ModuleRepo {
             summary = obj.optJSONObject("summary").toStringMap(),
             description = obj.optJSONObject("description").toStringMap(),
         )
+    }
+
+    fun resolveGithubUrl(sourceUrl: String, rawUrlOrigin: String = ""): String? {
+        val source = sourceUrl.trim()
+        source.toHttpUrlOrNull()?.let { httpUrl ->
+            val host = httpUrl.host.lowercase(Locale.ROOT)
+            if (host == "github.com" || host == "www.github.com") {
+                return source
+            }
+        }
+        val raw = rawUrlOrigin.trim()
+        raw.toHttpUrlOrNull()?.let { httpUrl ->
+            val host = httpUrl.host.lowercase(Locale.ROOT)
+            if (host == "raw.githubusercontent.com") {
+                val segments = httpUrl.pathSegments.filter { it.isNotBlank() }
+                if (segments.size >= 2) {
+                    return "https://github.com/${segments[0]}/${segments[1]}"
+                }
+            } else if (host == "github.com" || host == "www.github.com") {
+                val segments = httpUrl.pathSegments.filter { it.isNotBlank() }
+                if (segments.size >= 2) {
+                    return "https://github.com/${segments[0]}/${segments[1]}"
+                }
+            }
+        }
+        return null
+    }
+
+    fun formatGithubLabel(url: String): String {
+        val httpUrl = url.toHttpUrlOrNull() ?: return url
+        val segments = httpUrl.pathSegments.filter { it.isNotBlank() }
+        return if (segments.size >= 2) "${segments[0]}/${segments[1]}" else url
     }
 
     /**

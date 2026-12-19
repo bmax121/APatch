@@ -34,7 +34,8 @@ class ModuleCounts {
 fun rememberAvailablePages(): List<BottomBarDestination> {
     val apState by APApplication.apStateLiveData.observeAsState(APApplication.State.UNKNOWN_STATE)
     val kPatchReady = apState != APApplication.State.UNKNOWN_STATE
-    val aPatchReady = apState == APApplication.State.ANDROIDPATCH_INSTALLED
+    val aPatchReady = apState == APApplication.State.ANDROIDPATCH_INSTALLED ||
+        apState == APApplication.State.ANDROIDPATCH_NEED_UPDATE
     return remember(kPatchReady, aPatchReady) {
         BottomBarDestination.entries.filter { d ->
             !(d.kPatchRequired && !kPatchReady) && !(d.aPatchRequired && !aPatchReady)

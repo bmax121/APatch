@@ -500,17 +500,15 @@ fun hasMagisk(): Boolean {
 }
 
 fun isGlobalNamespaceEnabled(): Boolean {
-    val shell = getRootShell()
-    val result = ShellUtils.fastCmd(shell, "cat ${APApplication.GLOBAL_NAMESPACE_FILE}")
-    Log.i(TAG, "is global namespace enabled: $result")
-    return result == "1"
+    val enabled = APConfig.isGlobalNamespaceEnabled()
+    Log.i(TAG, "is global namespace enabled: $enabled")
+    return enabled
 }
 
 fun setGlobalNamespaceEnabled(value: String) {
-    getRootShell().newJob().add("echo $value > ${APApplication.GLOBAL_NAMESPACE_FILE}")
-        .submit { result ->
-            Log.i(TAG, "setGlobalNamespaceEnabled result: ${result.isSuccess} [${result.out}]")
-        }
+    val enabled = value.trim() == "1" || value.trim().equals("true", ignoreCase = true)
+    val success = APConfig.setGlobalNamespaceEnabled(enabled)
+    Log.i(TAG, "setGlobalNamespaceEnabled result: $success")
 }
 
 fun getFileNameFromUri(context: Context, uri: Uri): String? {

@@ -32,6 +32,11 @@
     <string name="system_default">System default</string>
     <string name="settings_global_namespace_mode">Global namespace mode</string>
     <string name="settings_global_namespace_mode_summary">All root sessions use the global mount namespace</string>
+    <string name="settings_selinux_mode">SELinux mode</string>
+    <string name="settings_selinux_mode_summary">"Choose how SELinux rules are applied on boot (reboot required). Safe mode disables kernel bypass/hide."</string>
+    <string name="settings_selinux_mode_magiskpolicy">Off</string>
+    <string name="settings_selinux_mode_hide">SELinux Hide</string>
+    <string name="settings_selinux_mode_avc">AVC Bypass</string>
     <string name="settings_selinux_hide">Hide SELinux modification (Test)</string>
     <string name="settings_selinux_hide_summary">"Hide SELinux changes from being detected by user processes (this feature may be unstable). Safe mode disables this feature."</string>
     <string name="settings_selinux_hide_warning_title">Warning</string>
