@@ -50,13 +50,11 @@ object ApModuleRepositoryImpl : ApModuleRepository {
             return Triple("", "", "")
         }
 
-        val response = runCatching {
-            val request = okhttp3.Request.Builder().url(module.updateJson).build()
-            apApp.okhttpClient.newCall(request).execute()
-        }.getOrNull()
-
         val body = runCatching {
-            response?.takeIf { it.isSuccessful }?.body?.string()
+            val request = okhttp3.Request.Builder().url(module.updateJson).build()
+            apApp.okhttpClient.newCall(request).execute().use { response ->
+                response.takeIf { it.isSuccessful }?.body?.string()
+            }
         }.getOrNull() ?: return Triple("", "", "")
         val updateJson = runCatching { JSONObject(body) }.getOrNull() ?: return Triple("", "", "")
 
