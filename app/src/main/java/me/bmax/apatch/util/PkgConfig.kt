@@ -9,9 +9,9 @@ import me.bmax.apatch.APApplication
 import me.bmax.apatch.Natives
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.io.OutputStreamWriter
 import java.io.RandomAccessFile
-import kotlin.concurrent.thread
 
 object PkgConfig {
     private const val TAG = "PkgConfig"
@@ -57,9 +57,8 @@ object PkgConfig {
         return columns.indices.all { columns[it].trim() == CSV_COLUMNS[it] }
     }
 
-    fun readConfigs(): HashMap<Int, Config> {
+    private fun readConfigs(file: File = File(APApplication.PACKAGE_CONFIG_FILE)): HashMap<Int, Config> {
         val configs = HashMap<Int, Config>()
-        val file = File(APApplication.PACKAGE_CONFIG_FILE)
         if (file.exists()) {
             file.readLines().filter { it.isNotBlank() }.forEach {
                 Log.d(TAG, it)
@@ -86,7 +85,7 @@ object PkgConfig {
             HashMap()
         }
 
-    private fun writeConfigs(configs: HashMap<Int, Config>) {
+    private fun writeConfigs(configs: HashMap<Int, Config>, change: Config) {
         val file = File(APApplication.PACKAGE_CONFIG_FILE)
         if (!file.parentFile?.exists()!!) file.parentFile?.mkdirs()
         // Write to a sibling temp file then rename into place: a concurrent
@@ -107,15 +106,16 @@ object PkgConfig {
                     fos.fd.sync()
                 }
             }
+            val uid = change.profile.uid
+            if (readConfigs(tmp)[uid] != change.takeUnless { it.isDefault() }) {
+                throw IOException("Failed to verify package config for uid $uid")
+            }
             if (!tmp.renameTo(file)) {
-                Log.e(TAG, "Failed to atomically replace ${file.path}")
-                // Don't leave a stale tmp behind to confuse the next write or
-                // a manual inspection; the original file is still intact.
-                tmp.delete()
+                throw IOException("Failed to atomically replace ${file.path}")
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to write package configs", e)
             tmp.delete()
+            throw e
         }
     }
 
@@ -142,13 +142,9 @@ object PkgConfig {
         }
     }
 
-    fun changeConfig(config: Config) {
-        thread {
+    suspend fun changeConfig(config: Config) {
+        RootIo.withRoot {
             synchronized(PkgConfig.javaClass) {
-                if (!Natives.su()) {
-                    Log.e(TAG, "su failed, abort change config")
-                    return@synchronized
-                }
                 withConfigLock {
                     val configs = readConfigs()
                     val uid = config.profile.uid
@@ -162,7 +158,7 @@ object PkgConfig {
                         Log.d(TAG, "change config: $config")
                         configs[uid] = config
                     }
-                    writeConfigs(configs)
+                    writeConfigs(configs, config)
                 }
             }
         }
