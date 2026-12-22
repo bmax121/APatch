@@ -72,8 +72,6 @@ class SuperUserViewModel(
         }
     }
 
-    private fun AppInfo.orderKey(): String = "$packageName#$uid"
-
     /** Recomputes the single visible list held in [SuperUserUiState]. */
     private fun SuperUserUiState.withVisibleApps(resort: Boolean = false): SuperUserUiState {
         val trimmedQuery = search.trim()
@@ -92,12 +90,12 @@ class SuperUserViewModel(
             .toList()
         return if (resort) {
             val sorted = visible.sortedWith(buildComparator(sortBy))
-            copy(filteredApps = sorted, orderKeys = sorted.map { it.orderKey() })
+            copy(filteredApps = sorted, orderKeys = sorted.map { it.orderKey })
         } else {
             val index = orderKeys.withIndex().associate { (i, key) -> key to i }
             copy(
                 filteredApps = visible.sortedWith(
-                    compareBy<AppInfo> { index[it.orderKey()] ?: Int.MAX_VALUE }
+                    compareBy<AppInfo> { index[it.orderKey] ?: Int.MAX_VALUE }
                         .then(buildComparator(sortBy))
                 )
             )
