@@ -252,29 +252,38 @@ find_boot_image() {
 }
 
 flash_image() {
-  local CMD1
   case "$1" in
-    *.gz) CMD1="gzip -d < '$1' 2>/dev/null";;
-    *)    CMD1="cat '$1'";;
+    *.gz)
+      local img rc
+      img=$(mktemp ./boot.XXXXXX) || return $?
+      gzip -dc < "$1" > "$img" && flash_image "$img" "$2"
+      rc=$?
+      rm -f "$img"
+      return $rc
+      ;;
   esac
   if [ -b "$2" ]; then {
       local img_sz=$(stat -c '%s' "$1")
       local blk_sz=$(blockdev --getsize64 "$2")
       local blk_bs=$(blockdev --getbsz "$2")
-      [ "$img_sz" -gt "$blk_sz" ] && return 1
+      [ "$img_sz" -gt "$blk_sz" ] && { >&2 echo "! Insufficient partition size"; return 1; }
       blockdev --setrw "$2"
       local blk_ro=$(blockdev --getro "$2")
-      [ "$blk_ro" -eq 1 ] && return 2
-      eval "$CMD1" | dd of="$2" bs="$blk_bs" iflag=fullblock conv=notrunc,fsync 2>/dev/null
-      sync
+      [ "$blk_ro" -eq 1 ] && { >&2 echo "! $2 is read only"; return 2; }
+      dd if="$1" of="$2" bs="$blk_bs" conv=notrunc,fsync || return $?
+      sync || return $?
+      cmp -s -n "$img_sz" "$1" "$2" || {
+        local rc=$?
+        >&2 echo "! Flash verification failed"
+        return $rc
+      }
   } elif [ -c "$2" ]; then {
-      flash_eraseall "$2" >&2
-      eval "$CMD1" | nandwrite -p "$2" - >&2
+      flash_eraseall "$2" >&2 || return $?
+      nandwrite -p "$2" - < "$1" >&2
   } else {
       echo "- Not block or char device, storing image"
-      eval "$CMD1" > "$2" 2>/dev/null
+      cat "$1" > "$2"
   } fi
-  return 0
 }
 
 setup_mntpoint() {
