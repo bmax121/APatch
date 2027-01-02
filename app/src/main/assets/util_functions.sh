@@ -270,8 +270,13 @@ flash_image() {
       blockdev --setrw "$2"
       local blk_ro=$(blockdev --getro "$2")
       [ "$blk_ro" -eq 1 ] && { >&2 echo "! $2 is read only"; return 2; }
-      dd if="$1" of="$2" bs="$blk_bs" iflag=fullblock conv=notrunc,fsync || return $?
-      sync
+      dd if="$1" of="$2" bs="$blk_bs" conv=notrunc,fsync || return $?
+      sync || return $?
+      cmp -s -n "$img_sz" "$1" "$2" || {
+        local rc=$?
+        >&2 echo "! Flash verification failed"
+        return $rc
+      }
   } elif [ -c "$2" ]; then {
       flash_eraseall "$2" >&2 || return $?
       nandwrite -p "$2" - < "$1" >&2
